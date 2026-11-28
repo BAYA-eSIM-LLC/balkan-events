@@ -110,6 +110,9 @@ jobs:
             echo "CANDIDATE_LOG_TAIL:"
             docker logs --tail=40 "$NAME" 2>&1 || true
             echo "LIVE_API_HEALTH=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:19000/health || true)"
+            echo "CANDIDATE_EVENTS_API_CHECK:"
+            docker exec "$NAME" node -e 'fetch("http://api:8000/events/search?").then(async r=>{const t=await r.text(); console.log("EVENTS_API_HTTP="+r.status); console.log("EVENTS_API_BODY="+t.slice(0,1800))}).catch(e=>{console.log("EVENTS_API_ERROR="+e.message);process.exitCode=1})'
+            echo "CANDIDATE_HTML_SIZE=$(wc -c </tmp/balkan-candidate-home.html)"
             echo "CANDIDATE_URL=http://127.0.0.1:$PORT"
             echo "PRODUCTION_UNCHANGED=yes"
           REMOTE

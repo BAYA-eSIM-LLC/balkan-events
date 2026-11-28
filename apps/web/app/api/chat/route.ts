@@ -3,17 +3,23 @@ import { NextRequest, NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+type ChatMessage = { role?: string; content?: string };
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const message = typeof body.message === 'string' ? body.message.trim().slice(0, 1200) : '';
-    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const history: ChatMessage[] = Array.isArray(body.history) ? body.history.slice(-8) : [];
     if (!message) return NextResponse.json({ reply: 'Napiši šta te zanima.' }, { status: 400 });
 
-    const key = process.env.OPENAI_API_KEY;
+    const key = process.env.GROQ_API_KEY;
     if (!key) {
-      return NextResponse.json({ reply: 'AI asistent je postavljen, ali još nije aktiviran. Potrebno je konfigurirati OPENAI_API_KEY na serveru.' }, { status: 503 });
+      return NextResponse.json(
+        { reply: 'AI asistent još nije aktiviran. Potrebno je sigurno postaviti GROQ_API_KEY na serveru.' },
+        { status: 503 },
+      );
     }
 
     let events: unknown[] = [];
@@ -37,25 +43,50 @@ export async function POST(request: NextRequest) {
       'Ne tvrdi da si kupio ili rezervisao ulaznice. Za kupovinu uputi korisnika na stranicu konkretnog događaja.',
     ].join(' ');
 
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const conversation = history
+      .filter((item) => (item.role === 'user' || item.role === 'assistant') && typeof item.content === 'string')
+      .map((item) => ({
+        role: item.role as 'user' | 'assistant',
+        content: String(item.content).slice(0, 1200),
+      }));
+
+    // The latest question is already included in the chat history sent by the client.
+    // Add it only when a caller did not include it there.
+    if (conversation.at(-1)?.role !== 'user' || conversation.at(-1)?.content !== message) {
+      conversation.push({ role: 'user', content: message });
+    }
+
+    const response = await fetch(GROQ_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: process.env.OPENAI_CHAT_MODEL || 'gpt-4.1-mini',
-        instructions,
-        input: [
-          { role: 'user', content: `AKTUELNI PODACI SA BALKAN EVENTS WEBA (JSON):\n${JSON.stringify(events).slice(0, 45000)}\n\nRAZGOVOR:\n${history.map((item: { role?: string; content?: string }) => `${item.role === 'assistant' ? 'Asistent' : 'Korisnik'}: ${String(item.content || '').slice(0, 1200)}`).join('\n')}\nKorisnik: ${message}` },
+        model: process.env.GROQ_CHAT_MODEL || 'openai/gpt-oss-20b',
+        messages: [
+          {
+            role: 'system',
+            content: `${instructions}\n\nAKTUELNI PODACI SA BALKAN EVENTS WEBA (JSON):\n${JSON.stringify(events).slice(0, 45000)}`,
+          },
+          ...conversation,
         ],
-        max_output_tokens: 500,
+        max_tokens: 500,
       }),
       cache: 'no-store',
     });
+
     if (!response.ok) {
-      return NextResponse.json({ reply: 'Trenutno ne mogu dohvatiti odgovor. Pokušaj ponovo za trenutak.' }, { status: 502 });
+      return NextResponse.json(
+        { reply: 'Trenutno ne mogu dohvatiti odgovor. Pokušaj ponovo za trenutak.' },
+        { status: 502 },
+      );
     }
+
     const result = await response.json();
-    const reply = result.output?.flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content || []).find((item: { type?: string }) => item.type === 'output_text')?.text;
-    return NextResponse.json({ reply: reply || 'Nemam dovoljno informacija za odgovor. Možeš li postaviti konkretnije pitanje?' });
+    const reply = result.choices?.[0]?.message?.content;
+    return NextResponse.json({
+      reply: typeof reply === 'string' && reply.trim()
+        ? reply.trim()
+        : 'Nemam dovoljno informacija za odgovor. Možeš li postaviti konkretnije pitanje?',
+    });
   } catch {
     return NextResponse.json({ reply: 'Došlo je do greške. Pokušaj ponovo.' }, { status: 500 });
   }

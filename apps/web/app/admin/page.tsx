@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 export default function Admin() {
   const [dash, setDash] = useState<any>(null);
@@ -22,7 +23,17 @@ export default function Admin() {
           <p className="text-white/70 mt-1">Upravljanje platformom</p>
         </div>
       </div>
-      <div className="max-w-5xl mx-auto px-5 py-8">
+      <div className="max-w-5xl mx-auto px-5 py-8 space-y-6">
+        <Link href="/admin/venues" className="block rounded-2xl border border-orange-200 bg-white p-6 shadow-sm hover:border-orange-400 transition">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-orange-600">Novi katalog</p>
+              <h2 className="mt-1 text-xl font-semibold text-slate-900">Dvorane i objekti Balkana</h2>
+              <p className="mt-1 text-sm text-slate-500">Pregled, filtriranje i uvoz objekata u bazu platforme</p>
+            </div>
+            <span className="text-2xl text-orange-500">→</span>
+          </div>
+        </Link>
         {missing && (
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-amber-900">
             <p className="font-medium">Admin API nije deployan</p>

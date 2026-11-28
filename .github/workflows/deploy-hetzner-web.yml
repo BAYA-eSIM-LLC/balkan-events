@@ -37,6 +37,11 @@ jobs:
             BASE_COMPOSE="$LIVE_DIR/docker-compose.live.yml"
             OVERRIDE_COMPOSE="$HOME/docker-compose.web-deploy.yml"
 
+            echo "Deploy SSH identity:"
+            id
+            echo "Production config permissions:"
+            ls -ld "$LIVE_DIR"
+            ls -l "$BASE_COMPOSE" "$LIVE_DIR/.env.live" 2>&1 || true
             test -f "$BASE_COMPOSE"
             command -v docker >/dev/null
             docker compose version >/dev/null

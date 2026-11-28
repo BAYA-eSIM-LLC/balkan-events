@@ -1,6 +1,9 @@
 name: Server Connection Check
 
 on:
+  push:
+    branches: [fix/frontend-production-polish]
+    paths: ['.github/workflows/server-connection-check.yml']
   workflow_dispatch:
 
 permissions:

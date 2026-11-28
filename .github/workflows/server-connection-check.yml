@@ -103,6 +103,13 @@ jobs:
             echo "LIVE_COMPOSE_WEB_SECTION_REDACTED:"
             awk 'BEGIN{p=0} /^  web:/{p=1} p{if ($0 ~ /^[^ ]/) exit; if (tolower($0) ~ /(password|secret|token|api[_-]?key|private[_-]?key)/) sub(/:.*/, ": [REDACTED]"); print}' /opt/balkan-live/docker-compose.live.yml
             echo "LIVE_HTTP=$(curl -sS -o /dev/null -w '%{http_code}' https://balkanevents.org/ || true)"
+            echo "CANDIDATE_HTML_EVENT_CHECK:"
+            grep -oiE 'Željko Joksimović|Joksimović|href="/events/[^"]+"' /tmp/balkan-candidate-home.html | head -20 || true
+            echo "CANDIDATE_RUNTIME_ENV:"
+            docker inspect "$NAME" --format '{{range .Config.Env}}{{if or (hasPrefix "INTERNAL_API_URL=" .) (hasPrefix "NEXT_PUBLIC_API_URL=" .)}}{{println .}}{{end}}{{end}}'
+            echo "CANDIDATE_LOG_TAIL:"
+            docker logs --tail=40 "$NAME" 2>&1 || true
+            echo "LIVE_API_HEALTH=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:19000/health || true)"
             echo "CANDIDATE_URL=http://127.0.0.1:$PORT"
             echo "PRODUCTION_UNCHANGED=yes"
           REMOTE

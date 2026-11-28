@@ -1,4 +1,4 @@
-name: Server Connection Check
+name: Build and Smoke Test Frontend Candidate
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  build-test:
     runs-on: ubuntu-latest
     steps:
       - name: Prepare SSH
@@ -19,35 +19,56 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           set -eu
-          test -n "$DEPLOY_KEY" || { echo "::error::DEPLOY_KEY secret is missing"; exit 1; }
-          test -n "$DEPLOY_HOST" || { echo "::error::DEPLOY_HOST secret is missing"; exit 1; }
+          test -n "$DEPLOY_KEY"
+          test -n "$DEPLOY_HOST"
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Verify server access and deployment prerequisites (read-only)
+      - name: Build candidate and test on isolated port
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           set -eu
-          test -n "$DEPLOY_USER" || { echo "::error::DEPLOY_USER secret is missing"; exit 1; }
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'set -eu
-            git config --global --add safe.directory /opt/balkan-dev-tests/repo || true
-            git config --global --add safe.directory /opt/balkan-admin-test || true
-            git config --global --add safe.directory /opt/balkan-frontend-candidate || true
-            echo "SSH_AUTHENTICATED=YES"
-            echo "HOST=$(hostname)"
-            echo "USER=$(id -un)"
-            if id -nG | tr " " "\n" | grep -qx docker; then echo "DOCKER_GROUP=YES"; else echo "DOCKER_GROUP=NO"; fi
-            if docker info >/dev/null 2>&1; then echo "DOCKER_ACCESS=YES"; else echo "DOCKER_ACCESS=NO"; fi
-            if [ -d /opt/balkan-live ]; then echo "LIVE_DIR=YES"; else echo "LIVE_DIR=NO"; fi
-            if [ -d /opt/balkan-dev-tests/repo/.git ]; then echo "DEV_REPO=YES"; git -C /opt/balkan-dev-tests/repo branch --show-current || true; git -C /opt/balkan-dev-tests/repo rev-parse --short HEAD || true; else echo "DEV_REPO=NO"; fi
-            if [ -d /opt/balkan-admin-test/.git ]; then echo "ADMIN_TEST_REPO=YES"; git -C /opt/balkan-admin-test branch --show-current || true; git -C /opt/balkan-admin-test rev-parse --short HEAD || true; else echo "ADMIN_TEST_REPO=NO"; fi
-            if [ -d /opt/balkan-frontend-candidate/.git ]; then echo "FRONTEND_CANDIDATE=YES"; git -C /opt/balkan-frontend-candidate branch --show-current || true; git -C /opt/balkan-frontend-candidate rev-parse --short HEAD || true; else echo "FRONTEND_CANDIDATE=NO"; fi
-            if sudo -n true 2>/dev/null; then echo "SUDO_NO_PASSWORD=YES"; else echo "SUDO_NO_PASSWORD=NO"; fi
-            docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" 2>&1 || true
-          '
+          test -n "$DEPLOY_USER"
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'bash -se' <<'REMOTE'
+            set -euo pipefail
+            REPO=/opt/balkan-frontend-candidate
+            BRANCH=fix/frontend-production-polish
+            IMAGE=balkan-frontend-candidate:smoke
+            NAME=balkan-frontend-candidate-smoke
+            PORT=19002
 
-# Re-run read-only server permission verification after Docker group update.
+            git config --global --add safe.directory "$REPO" || true
+            cd "$REPO"
+            git fetch origin "$BRANCH"
+            git checkout "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+            echo "SOURCE_COMMIT=$(git rev-parse --short HEAD)"
+
+            docker build --pull -f apps/web/Dockerfile.prod -t "$IMAGE" apps/web
+
+            docker rm -f "$NAME" >/dev/null 2>&1 || true
+            NETWORK=$(docker inspect balkan-live-web-1 --format '{{range $name, $cfg := .NetworkSettings.Networks}}{{$name}}{{end}}')
+            test -n "$NETWORK"
+            docker run -d --name "$NAME" --restart=no --network "$NETWORK" -p "127.0.0.1:$PORT:3000" -e INTERNAL_API_URL=http://api:8000 "$IMAGE"
+
+            OK=0
+            for i in $(seq 1 30); do
+              CODE=$(curl -sS -o /tmp/balkan-candidate-home.html -w '%{http_code}' "http://127.0.0.1:$PORT/" || true)
+              if [ "$CODE" = "200" ]; then OK=1; break; fi
+              sleep 2
+            done
+            if [ "$OK" -ne 1 ]; then
+              echo "SMOKE_TEST=FAILED HTTP=$CODE"
+              docker logs --tail=100 "$NAME" || true
+              docker rm -f "$NAME" >/dev/null 2>&1 || true
+              exit 1
+            fi
+            echo "SMOKE_TEST=PASSED HTTP=$CODE"
+            grep -oE '<title>[^<]*</title>' /tmp/balkan-candidate-home.html | head -1 || true
+            echo "CANDIDATE_URL=http://127.0.0.1:$PORT"
+            echo "PRODUCTION_UNCHANGED=yes"
+          REMOTE

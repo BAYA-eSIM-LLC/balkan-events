@@ -7,6 +7,7 @@ from app.routers.search import router as search_router
 from app.routers.admin_catalog import venues as admin_venues, performers as admin_performers, public_performers
 from app.routers.organizer import router as organizer_router, admin_org as admin_org_router
 from app.routers.admin_system import router as admin_system_router, public_support
+from app.routers.venue_catalog import router as venue_catalog_router
 
 app = FastAPI(title="Balkan Events API", version="0.1.0")
 
@@ -25,6 +26,7 @@ app.include_router(events_organizer)
 app.include_router(events_admin)
 app.include_router(venues_public)
 app.include_router(admin_venues)
+app.include_router(venue_catalog_router)
 app.include_router(admin_performers)
 app.include_router(public_performers)
 app.include_router(organizer_router)

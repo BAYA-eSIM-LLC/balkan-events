@@ -38,7 +38,7 @@ export default function EventChat() {
   return (
     <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[70] sm:right-6">
       {open && (
-        <section className="mb-3 flex h-[min( min(70vh,560px),calc(100dvh-7rem))] w-[min( calc(100vw-2rem),380px)] flex-col overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-2xl" aria-label="BALKAN EVENTS AI chat">
+        <section className="mb-3 flex h-[min(560px,70vh)] max-h-[calc(100dvh-7rem)] w-[calc(100vw-2rem)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-2xl" aria-label="BALKAN EVENTS AI chat">
           <header className="flex items-center justify-between bg-orange-600 px-4 py-3 text-white">
             <div><p className="font-bold">BALKAN EVENTS</p><p className="text-xs text-orange-100">AI asistent • Dostupan 24/7</p></div>
             <button onClick={() => setOpen(false)} aria-label="Zatvori chat" className="rounded-full px-2 py-1 text-xl hover:bg-orange-700">×</button>

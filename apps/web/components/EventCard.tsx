@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { EventItem, formatDate } from '@/lib/api';
 
 function isDemo(event: EventItem) {
-  return /(^|[-_\\s])demo([-_\\s]|$)/i.test(`${event.title} ${event.slug}`);
+  return /(^|[-_\s])demo([-_\s]|$)/i.test(`${event.title} ${event.slug}`);
 }
 
 export default function EventCard({ event }: { event: EventItem }) {

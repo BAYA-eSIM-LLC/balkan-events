@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/deploy-hetzner-web.yml'
+      - 'apps/web/**'
 
 concurrency:
   group: balkanevents-hetzner-web

@@ -65,7 +65,7 @@ jobs:
                   GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY is required}
             YAML
 
-            export GROQ_API_KEY
+            export GROQ_API_KEY RELEASE_DIR
             docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" config --quiet
             docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" up -d --build --no-deps web
 

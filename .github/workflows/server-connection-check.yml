@@ -69,6 +69,33 @@ jobs:
             fi
             echo "SMOKE_TEST=PASSED HTTP=$CODE"
             grep -oE '<title>[^<]*</title>' /tmp/balkan-candidate-home.html | head -1 || true
+
+            CSS=$(grep -oE 'href="[^"]+\.css[^"]*"' /tmp/balkan-candidate-home.html | head -1 | cut -d '"' -f2 || true)
+            if [ -n "$CSS" ]; then
+              CSS_CODE=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT$CSS")
+              echo "CSS_ASSET_HTTP=$CSS_CODE"
+              test "$CSS_CODE" = "200"
+            else
+              echo "CSS_ASSET=NOT_FOUND"
+              exit 1
+            fi
+
+            SLUG=$(grep -oE 'href="/events/[^"]+"' /tmp/balkan-candidate-home.html | head -1 | sed -E 's#href="/events/([^"]+)"#\1#' || true)
+            if [ -n "$SLUG" ]; then
+              EVENT_CODE=$(curl -sS -o /tmp/balkan-candidate-event.html -w '%{http_code}' "http://127.0.0.1:$PORT/events/$SLUG")
+              echo "EVENT_ROUTE_HTTP=$EVENT_CODE"
+              test "$EVENT_CODE" = "200"
+            else
+              echo "EVENT_ROUTE=NO_EVENT_LINK_ON_HOMEPAGE"
+            fi
+
+            echo "PRODUCTION_WEB_IMAGE=$(docker inspect balkan-live-web-1 --format '{{.Config.Image}}')"
+            echo "PRODUCTION_WEB_STATUS=$(docker inspect balkan-live-web-1 --format '{{.State.Status}}')"
+            echo "PRODUCTION_WEB_PORTS=$(docker inspect balkan-live-web-1 --format '{{json .NetworkSettings.Ports}}')"
+            echo "PRODUCTION_WEB_RESTART=$(docker inspect balkan-live-web-1 --format '{{.HostConfig.RestartPolicy.Name}}')"
+            echo "PRODUCTION_WEB_ENV_KEYS:"
+            docker inspect balkan-live-web-1 --format '{{range .Config.Env}}{{println (index (split . "=") 0)}}{{end}}' | sort
+            echo "CANDIDATE_CONTAINER=$(docker inspect "$NAME" --format '{{.State.Status}}')"
             echo "CANDIDATE_URL=http://127.0.0.1:$PORT"
             echo "PRODUCTION_UNCHANGED=yes"
           REMOTE

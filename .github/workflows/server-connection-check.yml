@@ -34,13 +34,18 @@ jobs:
           set -eu
           test -n "$DEPLOY_USER" || { echo "::error::DEPLOY_USER secret is missing"; exit 1; }
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'set -eu
+            git config --global --add safe.directory /opt/balkan-dev-tests/repo || true
+            git config --global --add safe.directory /opt/balkan-admin-test || true
+            git config --global --add safe.directory /opt/balkan-frontend-candidate || true
             echo "SSH_AUTHENTICATED=YES"
             echo "HOST=$(hostname)"
             echo "USER=$(id -un)"
             if id -nG | tr " " "\n" | grep -qx docker; then echo "DOCKER_GROUP=YES"; else echo "DOCKER_GROUP=NO"; fi
             if docker info >/dev/null 2>&1; then echo "DOCKER_ACCESS=YES"; else echo "DOCKER_ACCESS=NO"; fi
             if [ -d /opt/balkan-live ]; then echo "LIVE_DIR=YES"; else echo "LIVE_DIR=NO"; fi
-            if [ -d /opt/balkan-dev-tests/repo/.git ]; then echo "DEV_REPO=YES"; git -C /opt/balkan-dev-tests/repo branch --show-current; git -C /opt/balkan-dev-tests/repo rev-parse --short HEAD; else echo "DEV_REPO=NO"; fi
-            if [ -d /opt/balkan-admin-test/.git ]; then echo "ADMIN_TEST_REPO=YES"; git -C /opt/balkan-admin-test branch --show-current; git -C /opt/balkan-admin-test rev-parse --short HEAD; else echo "ADMIN_TEST_REPO=NO"; fi
+            if [ -d /opt/balkan-dev-tests/repo/.git ]; then echo "DEV_REPO=YES"; git -C /opt/balkan-dev-tests/repo branch --show-current || true; git -C /opt/balkan-dev-tests/repo rev-parse --short HEAD || true; else echo "DEV_REPO=NO"; fi
+            if [ -d /opt/balkan-admin-test/.git ]; then echo "ADMIN_TEST_REPO=YES"; git -C /opt/balkan-admin-test branch --show-current || true; git -C /opt/balkan-admin-test rev-parse --short HEAD || true; else echo "ADMIN_TEST_REPO=NO"; fi
+            if [ -d /opt/balkan-frontend-candidate/.git ]; then echo "FRONTEND_CANDIDATE=YES"; git -C /opt/balkan-frontend-candidate branch --show-current || true; git -C /opt/balkan-frontend-candidate rev-parse --short HEAD || true; else echo "FRONTEND_CANDIDATE=NO"; fi
+            if sudo -n true 2>/dev/null; then echo "SUDO_NO_PASSWORD=YES"; else echo "SUDO_NO_PASSWORD=NO"; fi
             docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" 2>&1 || true
           '

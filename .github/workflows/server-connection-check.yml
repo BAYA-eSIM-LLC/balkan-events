@@ -96,6 +96,13 @@ jobs:
             echo "PRODUCTION_WEB_ENV_KEYS:"
             docker inspect balkan-live-web-1 --format '{{range .Config.Env}}{{println (index (split . "=") 0)}}{{end}}' | sort
             echo "CANDIDATE_CONTAINER=$(docker inspect "$NAME" --format '{{.State.Status}}')"
+            echo "LIVE_WEB_COMPOSE_LABELS:"
+            docker inspect balkan-live-web-1 --format '{{json .Config.Labels}}'
+            echo "LIVE_COMPOSE_FILE_METADATA:"
+            ls -l /opt/balkan-live/docker-compose.live.yml
+            echo "LIVE_COMPOSE_WEB_SECTION_REDACTED:"
+            awk 'BEGIN{p=0} /^  web:/{p=1} p{if ($0 ~ /^[^ ]/) exit; if (tolower($0) ~ /(password|secret|token|api[_-]?key|private[_-]?key)/) sub(/:.*/, ": [REDACTED]"); print}' /opt/balkan-live/docker-compose.live.yml
+            echo "LIVE_HTTP=$(curl -sS -o /dev/null -w '%{http_code}' https://balkanevents.org/ || true)"
             echo "CANDIDATE_URL=http://127.0.0.1:$PORT"
             echo "PRODUCTION_UNCHANGED=yes"
           REMOTE

@@ -104,7 +104,8 @@ jobs:
             awk 'BEGIN{p=0} /^  web:/{p=1} p{if ($0 ~ /^[^ ]/) exit; if (tolower($0) ~ /(password|secret|token|api[_-]?key|private[_-]?key)/) sub(/:.*/, ": [REDACTED]"); print}' /opt/balkan-live/docker-compose.live.yml
             echo "LIVE_HTTP=$(curl -sS -o /dev/null -w '%{http_code}' https://balkanevents.org/ || true)"
             echo "CANDIDATE_HTML_EVENT_CHECK:"
-            grep -oiE 'Željko Joksimović|Joksimović|href="/events/[^"]+"' /tmp/balkan-candidate-home.html | head -20 || true
+            grep -oiE 'Željko|Joksimović|Ljubuški|href="/events/[^"]+"' /tmp/balkan-candidate-home.html | head -30 || true
+            echo "SSR_EVENT_MARKERS=$(grep -oiE 'zeljko-joksimovic-ljubuski|zeljko|ljubuški' /tmp/balkan-candidate-home.html | sort | uniq -c | tr '\n' ';' || true)"
             echo "CANDIDATE_RUNTIME_ENV:"
             docker inspect "$NAME" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^(INTERNAL_API_URL|NEXT_PUBLIC_API_URL)=' || true
             echo "CANDIDATE_LOG_TAIL:"

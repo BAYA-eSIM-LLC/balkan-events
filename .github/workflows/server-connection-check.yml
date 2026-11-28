@@ -48,7 +48,7 @@ jobs:
             PORT=19002
 
             echo "SOURCE_COMMIT=${GITHUB_SHA:-unknown}"
-            docker build --pull -f "$REPO/apps/web/Dockerfile.prod" -t "$IMAGE" "$REPO/apps/web"
+            docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://balkanevents.org/api -f "$REPO/apps/web/Dockerfile.prod" -t "$IMAGE" "$REPO/apps/web"
 
             docker rm -f "$NAME" >/dev/null 2>&1 || true
             NETWORK=$(docker inspect balkan-live-web-1 --format '{{range $name, $cfg := .NetworkSettings.Networks}}{{$name}}{{end}}')

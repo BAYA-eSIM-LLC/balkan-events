@@ -1,6 +1,9 @@
 import { fetchEvents, formatDate, EventItem } from '@/lib/api';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 const categories = [
   { name: 'Koncerti', icon: '♫', href: '/categories' },
   { name: 'Festivali', icon: '✳', href: '/categories' },

@@ -39,7 +39,8 @@ jobs:
           set -eu
           test -n "$DEPLOY_USER"
           set -o pipefail
-          tar -czf - apps/web | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p "$HOME/balkan-frontend-candidate-source" && tar -xzf - -C "$HOME/balkan-frontend-candidate-source" && bash -se' <<'REMOTE'
+          tar -czf - apps/web | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p "$HOME/balkan-frontend-candidate-source" && tar -xzf - -C "$HOME/balkan-frontend-candidate-source"'
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'bash -se' <<'REMOTE'
             set -euo pipefail
             REPO="$HOME/balkan-frontend-candidate-source"
             IMAGE=balkan-frontend-candidate:smoke

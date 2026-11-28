@@ -2,6 +2,10 @@ name: Deploy BALKAN EVENTS web to Hetzner
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-hetzner-web.yml'
 
 concurrency:
   group: balkanevents-hetzner-web

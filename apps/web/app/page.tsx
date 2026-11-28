@@ -29,6 +29,8 @@ function GooglePlayBadge() {
   return <a href="#" className="inline-flex items-center gap-2 bg-black text-white px-4 py-2.5 rounded-lg hover:bg-zinc-900 transition border border-zinc-800 shadow-sm"><span className="text-sm font-semibold">Google Play</span></a>;
 }
 
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const fetchedEvents = await fetchEvents('/events/search?');
   const events = fetchedEvents.filter(event => !isClearlyDemo(event));

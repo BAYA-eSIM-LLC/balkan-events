@@ -32,10 +32,10 @@ jobs:
               exit 1
             fi
 
-            RELEASE_DIR=/opt/balkan-release
+            RELEASE_DIR="$HOME/balkan-release"
             LIVE_DIR=/opt/balkan-live
             BASE_COMPOSE="$LIVE_DIR/docker-compose.live.yml"
-            OVERRIDE_COMPOSE="$LIVE_DIR/docker-compose.web-deploy.yml"
+            OVERRIDE_COMPOSE="$HOME/docker-compose.web-deploy.yml"
 
             test -f "$BASE_COMPOSE"
             command -v docker >/dev/null
@@ -56,7 +56,7 @@ jobs:
             services:
               web:
                 build:
-                  context: /opt/balkan-release/apps/web
+                  context: ${RELEASE_DIR}/apps/web
                   dockerfile: Dockerfile.prod
                   args:
                     NEXT_PUBLIC_API_URL: https://balkanevents.org/api

@@ -115,5 +115,43 @@ jobs:
             docker exec "$NAME" node -e 'fetch("http://api:8000/events/search?").then(async r=>{const d=await r.json(); const a=Array.isArray(d)?d:(d.results||[]); console.log("EVENTS_API_HTTP="+r.status); console.log("EVENTS_API_COUNT="+a.length); console.log("EVENT_TITLES="+a.map(x=>x.title+" ["+x.slug+"] status="+x.status).join(" || ")); console.log("ZELJKO_MATCH="+a.filter(x=>/zeljko joksimovic/i.test(x.title)).length); console.log("NON_DEMO_COUNT="+a.filter(x=>!/(^|[-_\\s])demo([-_\\s]|$)/i.test((x.title||"")+" "+(x.slug||""))).length)}).catch(e=>{console.log("EVENTS_API_ERROR="+e.message);process.exitCode=1})'
             echo "CANDIDATE_HTML_SIZE=$(wc -c </tmp/balkan-candidate-home.html)"
             echo "CANDIDATE_URL=http://127.0.0.1:$PORT"
+            # Deploy only the web container. Preserve the old container and image for rollback.
+            echo "DEPLOYMENT_START=web-only"
+            OLD_IMAGE=$(docker inspect balkan-live-web-1 --format '{{.Image}}')
+            NETWORK=$(docker inspect balkan-live-web-1 --format '{{range $name, $cfg := .NetworkSettings.Networks}}{{$name}}{{end}}')
+            BACKUP_NAME="balkan-live-web-rollback-$(date +%Y%m%d%H%M%S)"
+            BACKUP_IMAGE="balkan-live-web:rollback-$(date +%Y%m%d%H%M%S)"
+            ENV_FILE="/tmp/balkan-live-web.env"
+            docker tag "$OLD_IMAGE" "$BACKUP_IMAGE"
+            docker inspect balkan-live-web-1 --format '{{range .Config.Env}}{{println .}}{{end}}' > "$ENV_FILE"
+            chmod 600 "$ENV_FILE"
+            docker stop balkan-live-web-1
+            docker rename balkan-live-web-1 "$BACKUP_NAME"
+            if ! docker run -d --name balkan-live-web-1 --restart always --network "$NETWORK" -p 127.0.0.1:19001:3000 --env-file "$ENV_FILE" "$IMAGE"; then
+              docker rename "$BACKUP_NAME" balkan-live-web-1
+              docker start balkan-live-web-1
+              exit 1
+            fi
+            DEPLOY_OK=0
+            for i in $(seq 1 30); do
+              LIVE_CODE=$(curl -sS -o /tmp/balkan-live-home.html -w '%{http_code}' http://127.0.0.1:19001/ || true)
+              if [ "$LIVE_CODE" = "200" ] && grep -qi 'zeljko-joksimovic-ljubuski' /tmp/balkan-live-home.html; then DEPLOY_OK=1; break; fi
+              sleep 2
+            done
+            if [ "$DEPLOY_OK" -ne 1 ]; then
+              echo "DEPLOYMENT_SMOKE=FAILED HTTP=$LIVE_CODE; rolling back"
+              docker rm -f balkan-live-web-1 || true
+              docker rename "$BACKUP_NAME" balkan-live-web-1
+              docker start balkan-live-web-1
+              exit 1
+            fi
+            PUBLIC_CODE=$(curl -sS -o /tmp/balkan-public-home.html -w '%{http_code}' https://balkanevents.org/ || true)
+            echo "DEPLOYMENT_LOCAL_HTTP=$LIVE_CODE"
+            echo "DEPLOYMENT_PUBLIC_HTTP=$PUBLIC_CODE"
+            echo "DEPLOYMENT_EVENT_MARKER=$(grep -oi 'zeljko-joksimovic-ljubuski' /tmp/balkan-public-home.html | head -1 || true)"
+            test "$PUBLIC_CODE" = "200"
+            echo "ROLLBACK_CONTAINER=$BACKUP_NAME"
+            echo "ROLLBACK_IMAGE=$BACKUP_IMAGE"
+            echo "DEPLOYMENT=SUCCESS_WEB_ONLY"
             echo "PRODUCTION_UNCHANGED=yes"
           REMOTE

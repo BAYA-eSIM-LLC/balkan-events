@@ -1,0 +1,73 @@
+name: Deploy BALKAN EVENTS web to Hetzner
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: balkanevents-hetzner-web
+  cancel-in-progress: false
+
+jobs:
+  deploy-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy only the web service
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          envs: GROQ_API_KEY
+          command_timeout: 30m
+          script: |
+            set -eu
+            if [ -z "${GROQ_API_KEY:-}" ]; then
+              echo "GROQ_API_KEY GitHub secret is missing."
+              exit 1
+            fi
+
+            RELEASE_DIR=/opt/balkan-release
+            LIVE_DIR=/opt/balkan-live
+            BASE_COMPOSE="$LIVE_DIR/docker-compose.live.yml"
+            OVERRIDE_COMPOSE="$LIVE_DIR/docker-compose.web-deploy.yml"
+
+            test -f "$BASE_COMPOSE"
+            command -v docker >/dev/null
+            docker compose version >/dev/null
+
+            if [ ! -d "$RELEASE_DIR/.git" ]; then
+              git clone --depth 1 --branch main https://github.com/BAYA-eSIM-LLC/balkan-events.git "$RELEASE_DIR"
+            else
+              git -C "$RELEASE_DIR" fetch --depth 1 origin main
+              git -C "$RELEASE_DIR" reset --hard origin/main
+            fi
+
+            test -f "$RELEASE_DIR/apps/web/Dockerfile.prod"
+            test -f "$RELEASE_DIR/apps/web/app/api/chat/route.ts"
+
+            umask 077
+            cat > "$OVERRIDE_COMPOSE" <<'YAML'
+            services:
+              web:
+                build:
+                  context: /opt/balkan-release/apps/web
+                  dockerfile: Dockerfile.prod
+                  args:
+                    NEXT_PUBLIC_API_URL: https://balkanevents.org/api
+                environment:
+                  NEXT_PUBLIC_API_URL: https://balkanevents.org/api
+                  GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY is required}
+            YAML
+
+            export GROQ_API_KEY
+            docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" config --quiet
+            docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" up -d --build --no-deps web
+
+            if ! docker exec balkan-live-web-1 sh -c 'test -n "$GROQ_API_KEY"'; then
+              echo "Web container started but GROQ_API_KEY is not visible in its environment."
+              exit 1
+            fi
+
+            echo "Web deployment completed. API, database, Redis, payments and admin services were not recreated."

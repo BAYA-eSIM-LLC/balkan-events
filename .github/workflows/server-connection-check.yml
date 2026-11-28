@@ -49,3 +49,5 @@ jobs:
             if sudo -n true 2>/dev/null; then echo "SUDO_NO_PASSWORD=YES"; else echo "SUDO_NO_PASSWORD=NO"; fi
             docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" 2>&1 || true
           '
+
+# Re-run read-only server permission verification after Docker group update.

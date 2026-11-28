@@ -106,7 +106,7 @@ jobs:
             echo "CANDIDATE_HTML_EVENT_CHECK:"
             grep -oiE 'Željko Joksimović|Joksimović|href="/events/[^"]+"' /tmp/balkan-candidate-home.html | head -20 || true
             echo "CANDIDATE_RUNTIME_ENV:"
-            docker inspect "$NAME" --format '{{range .Config.Env}}{{if or (hasPrefix "INTERNAL_API_URL=" .) (hasPrefix "NEXT_PUBLIC_API_URL=" .)}}{{println .}}{{end}}{{end}}'
+            docker inspect "$NAME" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^(INTERNAL_API_URL|NEXT_PUBLIC_API_URL)=' || true
             echo "CANDIDATE_LOG_TAIL:"
             docker logs --tail=40 "$NAME" 2>&1 || true
             echo "LIVE_API_HEALTH=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:19000/health || true)"

@@ -3,20 +3,18 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 export default function Header() {
-  const [q, setQ] = useState('');
+  const [menu, setMenu] = useState(false);
   return (
-    <header className="bg-white border-b border-gray-200">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
-        <Link href="/" className="text-xl font-bold text-brand-700">BALKAN EVENTS</Link>
-        <form action="/search" className="flex-1 flex">
-          <input name="q" value={q} onChange={e => setQ(e.target.value)} placeholder="Pretraži događaje..." className="flex-1 border border-gray-300 rounded-l px-3 py-2 text-sm" />
-          <button type="submit" className="bg-brand-600 text-white px-4 rounded-r text-sm">Traži</button>
-        </form>
-        <nav className="flex gap-3 text-sm">
-          <Link href="/search">Događaji</Link>
-          <Link href="/categories">Kategorije</Link>
-          <Link href="/login">Prijava</Link>
-        </nav>
+    <header className="site-header">
+      <div className="header-inner">
+        <Link href="/" className="brand-mark" aria-label="BALKAN EVENTS početna">
+          <span className="brand-icon">✦</span><span className="brand-name">BALKAN<br/><b>EVENTS</b></span>
+        </Link>
+        <div className="header-actions">
+          <Link href="/search" className="header-icon" aria-label="Pretraga">⌕</Link>
+          <button className="header-icon" onClick={() => setMenu(!menu)} aria-label="Meni">{menu ? '×' : '☰'}</button>
+        </div>
+        {menu && <nav className="mobile-menu"><Link href="/search">Događaji</Link><Link href="/categories">Kategorije</Link><Link href="/login">Prijava</Link><Link href="/support">Podrška</Link></nav>}
       </div>
     </header>
   );

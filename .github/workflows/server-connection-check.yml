@@ -1,0 +1,43 @@
+name: Server Connection Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -eu
+          test -n "$DEPLOY_KEY" || { echo "::error::DEPLOY_KEY secret is missing"; exit 1; }
+          test -n "$DEPLOY_HOST" || { echo "::error::DEPLOY_HOST secret is missing"; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Verify server access and deployment prerequisites (read-only)
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -eu
+          test -n "$DEPLOY_USER" || { echo "::error::DEPLOY_USER secret is missing"; exit 1; }
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'set -eu
+            echo "SSH_AUTHENTICATED=YES"
+            echo "HOST=$(hostname)"
+            echo "USER=$(id -un)"
+            if id -nG | tr " " "\n" | grep -qx docker; then echo "DOCKER_GROUP=YES"; else echo "DOCKER_GROUP=NO"; fi
+            if docker info >/dev/null 2>&1; then echo "DOCKER_ACCESS=YES"; else echo "DOCKER_ACCESS=NO"; fi
+            if [ -d /opt/balkan-live ]; then echo "LIVE_DIR=YES"; else echo "LIVE_DIR=NO"; fi
+            if [ -d /opt/balkan-dev-tests/repo/.git ]; then echo "DEV_REPO=YES"; git -C /opt/balkan-dev-tests/repo branch --show-current; git -C /opt/balkan-dev-tests/repo rev-parse --short HEAD; else echo "DEV_REPO=NO"; fi
+            if [ -d /opt/balkan-admin-test/.git ]; then echo "ADMIN_TEST_REPO=YES"; git -C /opt/balkan-admin-test branch --show-current; git -C /opt/balkan-admin-test rev-parse --short HEAD; else echo "ADMIN_TEST_REPO=NO"; fi
+            docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}" 2>&1 || true
+          '

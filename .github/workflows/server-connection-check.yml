@@ -13,6 +13,11 @@ jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout frontend source
+        uses: actions/checkout@v4
+        with:
+          ref: fix/frontend-production-polish
+
       - name: Prepare SSH
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
@@ -33,22 +38,16 @@ jobs:
         run: |
           set -eu
           test -n "$DEPLOY_USER"
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'bash -se' <<'REMOTE'
+          set -o pipefail
+          tar -czf - apps/web | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p "$HOME/balkan-frontend-candidate-source" && tar -xzf - -C "$HOME/balkan-frontend-candidate-source" && bash -se' <<'REMOTE'
             set -euo pipefail
-            REPO=/opt/balkan-frontend-candidate
-            BRANCH=fix/frontend-production-polish
+            REPO="$HOME/balkan-frontend-candidate-source"
             IMAGE=balkan-frontend-candidate:smoke
             NAME=balkan-frontend-candidate-smoke
             PORT=19002
 
-            git config --global --add safe.directory "$REPO" || true
-            cd "$REPO"
-            git fetch origin "$BRANCH"
-            git checkout "$BRANCH"
-            git reset --hard "origin/$BRANCH"
-            echo "SOURCE_COMMIT=$(git rev-parse --short HEAD)"
-
-            docker build --pull -f apps/web/Dockerfile.prod -t "$IMAGE" apps/web
+            echo "SOURCE_COMMIT=${GITHUB_SHA:-unknown}"
+            docker build --pull -f "$REPO/apps/web/Dockerfile.prod" -t "$IMAGE" "$REPO/apps/web"
 
             docker rm -f "$NAME" >/dev/null 2>&1 || true
             NETWORK=$(docker inspect balkan-live-web-1 --format '{{range $name, $cfg := .NetworkSettings.Networks}}{{$name}}{{end}}')

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bs">
-      <body>
+      <body className="app-body">
         <Header />
         <EventChat />
         <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">{children}</main>

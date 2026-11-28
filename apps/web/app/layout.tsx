@@ -1,5 +1,6 @@
 import './globals.css';
 import Header from '@/components/Header';
+import EventChat from '@/components/EventChat';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="bs">
       <body>
         <Header />
+        <EventChat />
         <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">{children}</main>
         <footer className="mt-12 border-t border-orange-100 bg-white/80 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-8">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-6 px-5 sm:px-6">

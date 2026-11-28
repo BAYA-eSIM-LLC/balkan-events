@@ -40,7 +40,9 @@ export default async function Home() {
     fetchEvents('/events/popular?limit=8'),
     fetchEvents('/events/upcoming?limit=8'),
   ]);
-  const all = [...popular, ...upcoming].filter((event, index, list) => list.findIndex(item => item.id === event.id) === index);
+  const all = [...popular, ...upcoming]
+    .filter((event, index, list) => list.findIndex(item => item.id === event.id) === index)
+    .filter(event => !/\\bdemo\\b/i.test(event.title) && !/\\bdemo\\b/i.test(event.slug));
   const featured = all.find(event => /željko|joksimović/i.test(event.title)) || all.find(event => event.is_featured) || all[0];
   const remaining = all.filter(event => event.id !== featured?.id);
   return (

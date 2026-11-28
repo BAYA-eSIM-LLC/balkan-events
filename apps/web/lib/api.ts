@@ -23,7 +23,7 @@ export interface EventItem {
 
 export async function fetchEvents(path: string): Promise<EventItem[]> {
   try {
-    const res = await fetch(`${API}${path}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API}${path}`, { cache: 'no-store' });
     if (!res.ok) return [];
     const data = await res.json();
     return Array.isArray(data) ? data : data.results || [];

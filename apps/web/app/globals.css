@@ -5,3 +5,11 @@
 body { font-family: Inter, system-ui, -apple-system, sans-serif; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+:root { --floating-action-size: 52px; }
+html, body { max-width: 100%; overflow-x: clip; }
+main { padding-bottom: env(safe-area-inset-bottom); }
+section + section { scroll-margin-top: 4rem; }
+@media (max-width: 767px) {
+  footer { padding-bottom: env(safe-area-inset-bottom); }
+}

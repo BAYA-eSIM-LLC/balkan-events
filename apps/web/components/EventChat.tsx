@@ -21,7 +21,7 @@ export default function EventChat() {
     setInput('');
     setBusy(true);
     try {
-      const response = await fetch('/api/chat', {
+      const response = await fetch('/assistant/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: question, history: next.slice(-8) }),

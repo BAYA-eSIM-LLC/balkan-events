@@ -23,7 +23,7 @@ const cities = [
   { name: 'Mostar', image: 'https://images.unsplash.com/photo-1637739436963-023a1e4fd0ec?w=900&q=85' },
   { name: 'Sarajevo', image: 'https://images.unsplash.com/photo-1625404669401-43fe454fe70c?w=900&q=85' },
   { name: 'Beograd', image: 'https://images.unsplash.com/photo-1632343084054-5b108ffb8be3?w=900&q=85' },
-  { name: 'Zagreb', image: 'https://images.unsplash.com/photo-1730645612663-4c13badfc669?w=900&q=85' },
+  { name: 'Zagreb', image: 'https://images.unsplash.com/photo-1757780734347-011ee6063487?w=900&q=85' },
   { name: 'Split', image: 'https://images.unsplash.com/photo-1555990538-1149ac2dac44?w=900&q=85' },
 ];
 

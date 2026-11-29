@@ -462,3 +462,10 @@ button,input { font:inherit; }
   .be-v22-button { min-height:49px; margin-top:20px; }
   .be-v22-city { background-position:center; background-size:cover; }
 }
+
+
+/* Keep mobile section kickers on one line beside their section links. */
+@media(max-width:640px) {
+  .be-v22-section-heading>div { min-width:0; }
+  .be-v22-kicker { display:inline-block; max-width:100%; white-space:nowrap; font-size:9px; letter-spacing:.12em; }
+}

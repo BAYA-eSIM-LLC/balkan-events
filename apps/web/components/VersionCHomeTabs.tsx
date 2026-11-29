@@ -6,28 +6,39 @@ import { useLanguage } from "@/components/LanguageProvider";
 
 type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string };
 const colors = ["#23363F","#4A2A1C","#2E2A4A","#34402C","#4A302A","#2C3558","#34452E","#14506E"];
-const categories = ["Koncerti","Festivali","Sport","Teatar","Kultura","Noćni život"];
+const categories = [
+  { key:"categoryConcerts", slug:"concerts" },
+  { key:"categoryFestivals", slug:"festivals" },
+  { key:"categorySports", slug:"sports" },
+  { key:"categoryTheatre", slug:"theatre" },
+  { key:"categoryCulture", slug:"culture" },
+  { key:"categoryNightlife", slug:"nightlife" },
+] as const;
 const cities = ["Mostar","Sarajevo","Beograd","Zagreb","Split"];
+const dateLocales: Record<string,string> = {
+  BS:"bs-BA", HR:"hr-HR", SRB:"sr-RS", CG:"sr-ME", MKD:"mk-MK", SLO:"sl-SI", ENG:"en-US",
+};
 
-function dateParts(value:string, timezone?:string) {
+function dateParts(value:string, timezone:string | undefined, locale:string) {
   const date=new Date(value);
   if(Number.isNaN(date.getTime())) return {day:"",month:""};
   return {
-    day:new Intl.DateTimeFormat("bs-BA",{day:"2-digit",timeZone:timezone||"Europe/Sarajevo"}).format(date),
-    month:new Intl.DateTimeFormat("en",{month:"short",timeZone:timezone||"Europe/Sarajevo"}).format(date).toUpperCase()
+    day:new Intl.DateTimeFormat(locale,{day:"2-digit",timeZone:timezone||"Europe/Sarajevo"}).format(date),
+    month:new Intl.DateTimeFormat(locale,{month:"short",timeZone:timezone||"Europe/Sarajevo"}).format(date).toUpperCase()
   };
 }
-function time(value:string, timezone?:string) {
+function time(value:string, timezone:string | undefined, locale:string) {
   const date=new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("bs-BA",{hour:"2-digit",minute:"2-digit",timeZone:timezone||"Europe/Sarajevo"}).format(date);
+  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(locale,{hour:"2-digit",minute:"2-digit",timeZone:timezone||"Europe/Sarajevo"}).format(date);
 }
 export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const locale = dateLocales[language] || "bs-BA";
   const [tab,setTab]=useState<"pop"|"cat"|"city">("pop");
   const [mounted,setMounted]=useState(false);
   useEffect(()=>setMounted(true),[]);
-  const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone).day:"",month:mounted?dateParts(e.start_at,e.timezone).month:""})) :
-    tab==="cat" ? categories.map((name)=>({title:name,sub:t("viewEvents"),href:`/search?category=${encodeURIComponent(name==="Noćni život"?"nightlife":name.toLowerCase())}`,day:name[0],month:""})) :
+  const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone,locale):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone,locale).day:"",month:mounted?dateParts(e.start_at,e.timezone,locale).month:""})) :
+    tab==="cat" ? categories.map((category)=>({title:t(category.key),sub:t("viewEvents"),href:`/search?category=${category.slug}`,day:t(category.key).slice(0,1),month:""})) :
     cities.map((name)=>({title:name,sub:t("discoverEvents"),href:`/search?city=${encodeURIComponent(name)}`,day:name==="Mostar"?"MO":name==="Sarajevo"?"SA":name==="Beograd"?"BE":name==="Zagreb"?"ZA":"SP",month:""}));
   return <>
     <div className="be-c-tabs" role="tablist" aria-label={t("events")}>

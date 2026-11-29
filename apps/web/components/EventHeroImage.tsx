@@ -14,7 +14,7 @@ export default function EventHeroImage({ src, title }: { src: string; title: str
           <small>BALKAN EVENTS</small>
         </div>
       ) : (
-        <img src={src} alt={title} loading="eager" onError={() => setFailed(true)} />
+        <img src={src} alt={title} loading="eager" referrerPolicy="strict-origin-when-cross-origin" onError={() => setFailed(true)} />
       )}
     </div>
   );

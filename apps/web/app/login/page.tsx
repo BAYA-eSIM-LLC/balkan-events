@@ -21,29 +21,15 @@ export default function Login() {
     }
   }, []);
 
-  function roleFromToken(token: string): string | undefined {
-    try {
-      const payload = token.split('.')[1];
-      const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-      return json.role;
-    } catch {
-      return undefined;
-    }
-  }
-
   function finish(token: string, refresh?: string) {
     if (refresh) setTokens(token, refresh);
     else localStorage.setItem('token', token);
     const params = new URLSearchParams(window.location.search);
     const next = params.get('next');
-    if (next && next.startsWith('/')) {
+    // Normal sign-in always opens the customer account. Admin access stays on
+    // its separate /admin route and is preserved only when that route requested login.
+    if (next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')) {
       window.location.href = next;
-      return;
-    }
-    const role = roleFromToken(token);
-    const r = (role || '').toUpperCase();
-    if (r === 'ADMIN' || r === 'SUPERADMIN') {
-      window.location.href = '/admin';
       return;
     }
     window.location.href = '/profile';

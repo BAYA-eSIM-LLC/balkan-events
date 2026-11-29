@@ -91,8 +91,8 @@ export default function MyTickets() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const t = localStorage.getItem('token') || '';
-    if (!t) { setNeedLogin(true); setLoading(false); return; }
+    const token = localStorage.getItem('token') || '';
+    if (!token) { setNeedLogin(true); setLoading(false); return; }
     authFetch('/payments/my-tickets')
       .then(async response => {
         if (response.status === 401) { clearTokens(); setNeedLogin(true); return []; }

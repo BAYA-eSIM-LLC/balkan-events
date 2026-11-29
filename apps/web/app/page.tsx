@@ -50,7 +50,7 @@ export default async function HomePage() {
           <strong>{featured.title}</strong>
           <span>{formatDate(featured.start_at,featured.timezone||"Europe/Sarajevo")}{featured.city? ` · ${featured.city}`:""}</span>
         </span>
-        <span className="be-c-price-badge"><small><LocalizedText k="from" /></small><strong>{prices[featured.id]!==undefined?`${prices[featured.id].toFixed(2)} €` : "Ulaznice"}</strong></span>
+        <span className="be-c-price-badge"><small><LocalizedText k="from" /></small><strong>{prices[featured.id]!==undefined?`${prices[featured.id].toFixed(2)} €` : <LocalizedText k="tickets" />}</strong></span>
       </Link>}
       <VersionCHomeTabs events={list}/>
       <a href="https://bayaesim.com" target="_blank" rel="noopener noreferrer" className="be-c-esim-card">

@@ -2,6 +2,7 @@
 import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import BottomNav from '@/components/BottomNav';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname() || '';
@@ -11,8 +12,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main id="main" className="pt-16">{children}</main>
+      <main id="main" className="pt-16 pb-28 md:pb-8">{children}</main>
       <Footer />
+      <BottomNav />
     </>
   );
 }

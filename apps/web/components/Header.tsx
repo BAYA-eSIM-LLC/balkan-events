@@ -1,9 +1,12 @@
 'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
 
 export default function Header() {
+  const pathname = usePathname() || '';
+  const isLoginPage = pathname === '/login';
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
 
@@ -44,9 +47,11 @@ export default function Header() {
   return (
     <header className="be-site-header">
       <div className="be-site-header-inner">
-        <Link href="/" aria-label="BALKAN EVENTS početna" className="be-site-brand">
-          <span className="be-site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
-          <span className="be-site-brand-name"><b>BALKAN</b><strong>EVENTS</strong></span>
+        <Link href="/" aria-label="Balkan Events početna" className={isLoginPage ? "text-[28px] leading-none font-extrabold tracking-tight text-[#171717] no-underline" : "be-site-brand"}>
+          {isLoginPage ? "Balkan Events" : <>
+            <span className="be-site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
+            <span className="be-site-brand-name"><b>BALKAN</b><strong>EVENTS</strong></span>
+          </>}
         </Link>
         <nav className="be-site-desktop-nav" aria-label="Glavna navigacija">
           <Link href="/search">Događaji</Link><Link href="/categories">Kategorije</Link><Link href="/cities">Gradovi</Link>

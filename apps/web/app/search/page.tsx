@@ -94,7 +94,10 @@ function SearchContent() {
         return response.json();
       })
       .then(data => {
-        if (!controller.signal.aborted) setResults(Array.isArray(data) ? data : data.results || []);
+        const items = Array.isArray(data) ? data : data.results || [];
+        // Do not expose demo/test fixtures in public event search.
+        const publicItems = items.filter((event: any) => !/^demo(?:\\s|$)/i.test(String(event?.title || "").trim()));
+        if (!controller.signal.aborted) setResults(publicItems);
       })
       .catch(error => {
         if (error instanceof Error && error.name === 'AbortError') return;

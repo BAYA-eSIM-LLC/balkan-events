@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/components/LanguageProvider';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 export default function DiscoverPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [data, setData] = useState<any>(null);
   const [upcoming, setUpcoming] = useState<any[]>([]);
   const [page, setPage] = useState(1);
@@ -15,6 +15,11 @@ export default function DiscoverPage() {
   const [error, setError] = useState('');
   const sentinel = useRef<HTMLDivElement>(null);
   const loadingRef = useRef(false);
+  const dateLocale: Record<string, string> = { BS: 'bs-BA', HR: 'hr-HR', SRB: 'sr-RS', CG: 'sr-ME', MKD: 'mk-MK', SLO: 'sl-SI', ENG: 'en-US' };
+  const formatDate = (value: string) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(dateLocale[language] || 'bs-BA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Sarajevo' }).format(date);
+  };
 
   const load = async (p: number, append: boolean) => {
     if (loadingRef.current) return;
@@ -42,7 +47,7 @@ export default function DiscoverPage() {
     }
   };
 
-  useEffect(() => { load(1, false); }, []);
+  useEffect(() => { load(1, false); }, [language]);
 
   useEffect(() => {
     if (!sentinel.current || !hasMore) return;
@@ -64,7 +69,7 @@ export default function DiscoverPage() {
           {items.map((e: any) => (
             <a key={e.id} href={`/events/${e.slug}`} className="border rounded p-3 hover:shadow">
               <div className="font-medium">{e.title}</div>
-              <div className="text-xs text-gray-500">{e.city} · {e.start_at}</div>
+              <div className="text-xs text-gray-500">{e.city} · {formatDate(e.start_at)}</div>
             </a>
           ))}
         </div>

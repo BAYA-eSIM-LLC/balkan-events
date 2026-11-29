@@ -35,8 +35,17 @@ export default function BuyTickets({eventId}:{eventId:number}) {
     try{
       const r=await fetch(API+'/orders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({items:[{ticket_type_id:selected,quantity:1}]})});
       const d=await r.json();
-      if(r.ok){router.push('/checkout?order='+d.id);}
-      else if(r.status===401){localStorage.removeItem('token');localStorage.removeItem('refresh_token');router.push('/login?next=/events/'+eventId);}
+      if(r.ok){
+        if(d?.id===undefined||d?.id===null||String(d.id).trim()===''){
+          setMsg('Narudžba je kreirana, ali nedostaje referenca za nastavak. Obratite se podršci prije ponovnog pokušaja.');
+          setBuying(false);
+          return;
+        }
+        // Use a full document navigation so Safari cannot reuse a stale Next.js client route manifest.
+        window.location.assign('/checkout?order='+encodeURIComponent(String(d.id)));
+        return;
+      }
+      if(r.status===401){localStorage.removeItem('token');localStorage.removeItem('refresh_token');router.push('/login?next=/events/'+eventId);}
       else{setMsg(d.detail||'Kupovinu trenutno nije moguće pokrenuti.');setBuying(false);}
     }catch{setMsg('Greška pri kreiranju narudžbe. Pokušajte ponovo.');setBuying(false);}
   };

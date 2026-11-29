@@ -435,3 +435,30 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-search-error{margin:0;border-radius:14px;background:#fff;padding:14px;color:#9b2525;font-size:14px}
 @media(min-width:768px){.be-c-search-page{padding-top:12px}.be-c-search-container{gap:22px}.be-c-search-form{padding:24px}.be-c-search-result{min-height:96px}}
 @media(max-width:380px){.be-c-search-intro h1{font-size:27px}.be-c-search-form{padding:15px}}
+
+
+/* BALKAN EVENTS — subtle category-specific motion; layout and card dimensions stay unchanged */
+.be-c-date-category { position:relative; overflow:hidden; }
+.be-c-motion { display:block; width:34px; height:34px; color:#fff; overflow:visible; }
+.be-c-motion-concerts path:first-child { stroke-dasharray:92; stroke-dashoffset:0; animation:be-c-equalizer 2.8s ease-in-out infinite; }
+.be-c-motion-festivals { animation:be-c-sparkle-turn 8s linear infinite; }
+.be-c-motion-festivals path:last-child { transform-origin:24px 24px; animation:be-c-sparkle-pulse 1.9s ease-in-out infinite; }
+.be-c-motion-sport { animation:be-c-ball-bounce 1.8s ease-in-out infinite; }
+.be-c-motion-theatre path:first-child { transform-origin:24px 24px; animation:be-c-curtain 3.6s ease-in-out infinite; }
+.be-c-motion-culture path:first-child { stroke-dasharray:78; stroke-dashoffset:78; animation:be-c-brush 3.2s ease-in-out infinite; }
+.be-c-motion-nightlife path:first-child { animation:be-c-moon-glow 2.8s ease-in-out infinite; }
+.be-c-motion-nightlife path:last-child { animation:be-c-stars 2s ease-in-out infinite alternate; transform-origin:center; }
+@keyframes be-c-equalizer { 0%,100% { stroke-dashoffset:0; opacity:1; } 50% { stroke-dashoffset:18; opacity:.72; } }
+@keyframes be-c-sparkle-turn { to { transform:rotate(360deg); } }
+@keyframes be-c-sparkle-pulse { 0%,100% { transform:scale(.82); opacity:.72; } 50% { transform:scale(1.08); opacity:1; } }
+@keyframes be-c-ball-bounce { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-3px) rotate(9deg); } }
+@keyframes be-c-curtain { 0%,100% { transform:scaleX(1); } 50% { transform:scaleX(.88); } }
+@keyframes be-c-brush { 0%,15% { stroke-dashoffset:78; opacity:.65; } 55%,100% { stroke-dashoffset:0; opacity:1; } }
+@keyframes be-c-moon-glow { 0%,100% { opacity:.78; } 50% { opacity:1; } }
+@keyframes be-c-stars { from { opacity:.55; transform:scale(.88); } to { opacity:1; transform:scale(1.08); } }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .be-c-list-card:hover .be-c-motion { transform:translateY(-1px) scale(1.04); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .be-c-motion, .be-c-motion * { animation:none !important; }
+}

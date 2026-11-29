@@ -58,14 +58,14 @@ export default function Login() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
-    if (!res.ok) { const d = await res.json().catch(() => ({})); setErr(d.detail || 'Prijava nije uspjela. Provjeri podatke.'); return; }
+    if (!res.ok) { const d = await res.json().catch(() => ({})); setErr(d.detail || t('loginFailed')); return; }
     const data = await res.json();
     if (data.mfa_required && data.mfa_token) {
       setMfaToken(data.mfa_token);
       return;
     }
     finish(data.access_token, data.refresh_token);
-    } catch { setErr('Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.'); }
+    } catch { setErr(t('serverConnectionError')); }
   }
 
   async function confirm(e: React.FormEvent) {
@@ -77,17 +77,17 @@ export default function Login() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mfa_token: mfaToken, code }),
     });
-    if (!res.ok) { setErr('Kod nije ispravan ili je istekao.'); return; }
+    if (!res.ok) { setErr(t('invalidCode')); return; }
     const data = await res.json();
     finish(data.access_token, data.refresh_token);
-    } catch { setErr('Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.'); }
+    } catch { setErr(t('serverConnectionError')); }
   }
 
   return (
     <div className="min-h-screen bg-[#f2ebe4] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl">
-        <h1 className="text-2xl font-display font-extrabold text-[#0d0b1f]">{mfaToken ? 'MFA potvrda' : t('loginTitle')}</h1>
-        <p className="text-gray-500 text-sm mt-1">{mfaToken ? 'Unesi TOTP ili recovery kod' : t('welcomeBack')}</p>
+        <h1 className="text-2xl font-display font-extrabold text-[#0d0b1f]">{mfaToken ? t('mfaTitle') : t('loginTitle')}</h1>
+        <p className="text-gray-500 text-sm mt-1">{mfaToken ? t('mfaPrompt') : t('welcomeBack')}</p>
         {!mfaToken ? (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <input type="email" required placeholder={t("email")} value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#e98e4f] outline-none" />
@@ -97,9 +97,9 @@ export default function Login() {
           </form>
         ) : (
           <form onSubmit={confirm} className="mt-6 space-y-4">
-            <input required placeholder="Kod" value={code} onChange={e => setCode(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#e98e4f] outline-none" />
+            <input required placeholder={t("code")} value={code} onChange={e => setCode(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#e98e4f] outline-none" />
             {err && <p className="text-red-500 text-sm">{err}</p>}
-            <button type="submit" className="w-full bg-[#e98e4f] hover:bg-[#df8042] text-[#191923] py-3 rounded-xl font-medium transition">Potvrdi</button>
+            <button type="submit" className="w-full bg-[#e98e4f] hover:bg-[#df8042] text-[#191923] py-3 rounded-xl font-medium transition">{t("confirm")}</button>
           </form>
         )}
         <p className="text-center text-sm text-gray-500 mt-6">

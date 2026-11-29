@@ -17,7 +17,7 @@ export default function RegisterPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (password.length < 8) { setError('Lozinka mora imati najmanje 8 znakova.'); return; }
+    if (password.length < 8) { setError(t('passwordMinLength')); return; }
     setLoading(true);
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || '/api'}/auth/register`, {
@@ -25,12 +25,12 @@ export default function RegisterPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ full_name: fullName, email, password }),
       });
-      if (!res.ok) { const data = await res.json().catch(() => ({})); setError(data.detail || 'Registracija nije uspjela. Provjeri podatke.'); setLoading(false); return; }
+      if (!res.ok) { const data = await res.json().catch(() => ({})); setError(data.detail || t('registrationFailed')); setLoading(false); return; }
       const data = await res.json();
       setTokens(data.access_token, data.refresh_token);
       router.push('/profile');
     } catch {
-      setError('Greška pri registraciji');
+      setError(t('registrationError'));
       setLoading(false);
     }
   }
@@ -45,7 +45,7 @@ export default function RegisterPage() {
           <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t("email")} required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
           <input type="password" minLength={8} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={t("password")} required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
           {error && <p className="text-red-600 text-sm text-center">{error}</p>}
-          <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#e98e4f] px-4 py-3 font-bold text-[#191923] transition hover:bg-[#df8042] disabled:opacity-60">{loading ? 'Kreiranje...' : t('createAccountButton')}</button>
+          <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#e98e4f] px-4 py-3 font-bold text-[#191923] transition hover:bg-[#df8042] disabled:opacity-60">{loading ? t('creating') : t('createAccountButton')}</button>
         </form>
         <p className="mt-6 text-center text-sm"><Link href="/login" className="text-[#a45c34] hover:underline">{t("alreadyAccount")}</Link></p>
       </div>

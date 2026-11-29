@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '@/components/LanguageProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 export default function DiscoverPage() {
+  const { t } = useLanguage();
   const [data, setData] = useState<any>(null);
   const [upcoming, setUpcoming] = useState<any[]>([]);
   const [page, setPage] = useState(1);
@@ -21,7 +23,7 @@ export default function DiscoverPage() {
     setError('');
     try {
       const r = await fetch(`${API}/events/discover?page=${p}&limit=12`);
-      if (!r.ok) throw new Error('Failed to load');
+      if (!r.ok) throw new Error(t('error'));
       const d = await r.json();
       if (!append) setData(d);
       setUpcoming(prev => {
@@ -33,7 +35,7 @@ export default function DiscoverPage() {
       setHasMore(!!d.has_more);
       setPage(p);
     } catch (e: any) {
-      setError(e.message || 'Error');
+      setError(e.message || t('error'));
     } finally {
       setLoading(false);
       loadingRef.current = false;
@@ -51,7 +53,7 @@ export default function DiscoverPage() {
     return () => obs.disconnect();
   }, [page, hasMore]);
 
-  if (!data && loading) return <div className="p-8">Loading...</div>;
+  if (!data && loading) return <div className="p-8">{t("loadingEnglish")}</div>;
   if (error && !data) return <div className="p-8 text-red-600">{error}</div>;
 
   const Section = ({ title, items }: { title: string; items: any[] }) => (
@@ -66,16 +68,16 @@ export default function DiscoverPage() {
             </a>
           ))}
         </div>
-      ) : <p className="text-sm text-gray-500">No events yet.</p>}
+      ) : <p className="text-sm text-gray-500">{t("noEventsYet")}</p>}
     </section>
   );
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">Discover</h1>
-      <Section title="Popular" items={data?.popular || []} />
+      <h1 className="text-3xl font-bold mb-6">{t("discoverTitle")}</h1>
+      <Section title={t("popular")} items={data?.popular || []} />
       <section className="mb-8">
-        <h2 className="text-xl font-semibold mb-3">Upcoming</h2>
+        <h2 className="text-xl font-semibold mb-3">{t("upcoming")}</h2>
         {upcoming.length ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {upcoming.map(e => (
@@ -85,14 +87,14 @@ export default function DiscoverPage() {
               </a>
             ))}
           </div>
-        ) : <p className="text-sm text-gray-500">No upcoming events.</p>}
+        ) : <p className="text-sm text-gray-500">{t("noUpcoming")}</p>}
         {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
         {hasMore && <div ref={sentinel} className="h-8" />}
-        {loading && <p className="text-sm text-gray-500 mt-2">Loading...</p>}
-        {!hasMore && upcoming.length > 0 && <p className="text-xs text-gray-400 mt-2">End of list</p>}
+        {loading && <p className="text-sm text-gray-500 mt-2">{t("loadingEnglish")}</p>}
+        {!hasMore && upcoming.length > 0 && <p className="text-xs text-gray-400 mt-2">{t("endOfList")}</p>}
       </section>
-      <Section title="This Weekend" items={data?.this_weekend || []} />
-      <Section title="Recently Added" items={data?.recently_added || []} />
+      <Section title={t("thisWeekend")} items={data?.this_weekend || []} />
+      <Section title={t("recentlyAdded")} items={data?.recently_added || []} />
     </div>
   );
 }

@@ -10,17 +10,25 @@ export default function Header() {
   useEffect(() => {
     let active = true;
     async function loadUser() {
-      if (!localStorage.getItem('token')) return;
+      if (!localStorage.getItem('token')) {
+        if (active) setUser(null);
+        return;
+      }
       try {
         const response = await authFetch('/me');
         if (response.ok && active) setUser(await response.json());
-        else if (response.status === 401 && active) clearTokens();
+        else if (response.status === 401 && active) setUser(null);
       } catch {
         // Keep the public navigation usable if the account endpoint is temporarily unavailable.
       }
     }
-    loadUser();
-    return () => { active = false; };
+    const onAuthChange = () => { void loadUser(); };
+    void loadUser();
+    window.addEventListener('balkan-auth-change', onAuthChange);
+    return () => {
+      active = false;
+      window.removeEventListener('balkan-auth-change', onAuthChange);
+    };
   }, []);
 
   async function logout() {

@@ -19,7 +19,6 @@ function SearchContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [categoriesError, setCategoriesError] = useState(false);
-  const [requestVersion, setRequestVersion] = useState(0);
 
   const queryParam = params.get('q') || '';
   const cityParam = params.get('city') || '';
@@ -78,8 +77,6 @@ function SearchContent() {
     if (categorySlug && !resolvedCategory) return;
 
     const controller = new AbortController();
-    const version = requestVersion + 1;
-    setRequestVersion(version);
     setLoading(true);
     setError('');
 
@@ -133,11 +130,11 @@ function SearchContent() {
         <form className="be-c-search-form" onSubmit={submitSearch}>
           <label className="be-c-search-field">
             <span>Šta tražiš?</span>
-            <input value={q} onChange={event => setQ(event.target.value)} placeholder="Događaj, izvođač..." />
+            <input value={q} onChange={event => { setQ(event.target.value); updateUrl(event.target.value, city); }} placeholder="Događaj, izvođač..." />
           </label>
           <label className="be-c-search-field">
             <span>U kojem gradu?</span>
-            <input value={city} onChange={event => setCity(event.target.value)} placeholder="Unesi grad..." />
+            <input value={city} onChange={event => { setCity(event.target.value); updateUrl(q, event.target.value); }} placeholder="Unesi grad..." />
           </label>
           <button type="submit" className="be-c-search-submit">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>

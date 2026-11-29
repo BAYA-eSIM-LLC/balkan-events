@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import LanguageSelector from '@/components/LanguageSelector';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type Category = { id: number; slug: string; name: string };
@@ -120,7 +121,7 @@ function SearchContent() {
         <header className="be-c-search-header">
           <Link href="/" className="be-c-search-back" aria-label="Nazad na početnu">←</Link>
           <strong>Pretraga</strong>
-          <span />
+          <LanguageSelector />
         </header>
         <section className="be-c-search-intro">
           <span className="be-c-eyebrow">BALKAN EVENTS</span>

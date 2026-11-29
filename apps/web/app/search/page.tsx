@@ -96,7 +96,7 @@ function SearchContent() {
       .then(data => {
         const items = Array.isArray(data) ? data : data.results || [];
         // Do not expose demo/test fixtures in public event search.
-        const publicItems = items.filter((event: any) => !/^demo(?:\\s|$)/i.test(String(event?.title || "").trim()));
+        const publicItems = items.filter((event: any) => !/^demo(?:\s|$)/i.test(String(event?.title || "").trim()));
         if (!controller.signal.aborted) setResults(publicItems);
       })
       .catch(error => {

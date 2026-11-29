@@ -11,13 +11,13 @@ export default function Header() {
     async function loadUser() {
       let token = getAccessToken();
       if (!token) return;
-      let r = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
-      if (r.status === 401) {
+      let response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      if (response.status === 401) {
         token = await refreshAccessToken();
         if (!token) { clearTokens(); return; }
-        r = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+        response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
       }
-      if (r.ok) setUser(await r.json());
+      if (response.ok) setUser(await response.json());
     }
     loadUser();
   }, []);
@@ -29,52 +29,33 @@ export default function Header() {
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#FAF7F2]/95 backdrop-blur border-b border-[#e8e4df] text-[#1a1a1a]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[64px] flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <span className="w-10 h-10 bg-gradient-to-br from-[#FF6B35] to-[#F7931E] rounded-xl flex items-center justify-center shadow-md">
-            <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="text-[13px] font-black tracking-wide">BALKAN</span>
-            <span className="text-[11px] font-bold text-[#FF6B35]">EVENTS</span>
-          </span>
+    <header className="be-site-header">
+      <div className="be-site-header-inner">
+        <Link href="/" aria-label="BALKAN EVENTS početna" className="be-site-brand">
+          <span className="be-site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
+          <span className="be-site-brand-name"><b>BALKAN</b><strong>EVENTS</strong></span>
         </Link>
-
-        <nav className="hidden lg:flex items-center gap-6 text-sm text-[#444]">
-          <Link href="/search" className="hover:text-[#FF6B35] transition font-medium">Događaji</Link>
-          <Link href="/cities" className="hover:text-[#FF6B35] transition font-medium">Gradovi</Link>
-          <Link href="/categories" className="hover:text-[#FF6B35] transition font-medium">Kategorije</Link>
+        <nav className="be-site-desktop-nav" aria-label="Glavna navigacija">
+          <Link href="/search">Događaji</Link><Link href="/categories">Kategorije</Link><Link href="/cities">Gradovi</Link>
         </nav>
-
-        <div className="flex items-center gap-2">
+        <div className="be-site-header-actions">
           {user ? (
             <>
-              <Link href="/profile" className="text-sm font-medium hover:text-[#FF6B35]">{user.first_name || user.email?.split('@')[0]}</Link>
-              <button onClick={logout} className="text-sm px-3 py-1.5 rounded-full border border-[#ddd] hover:bg-white transition">Odjava</button>
+              <Link href="/profile" className="be-site-login">{user.first_name || user.email?.split('@')[0]}</Link>
+              <button onClick={logout} className="be-site-logout">Odjava</button>
             </>
-          ) : (
-            <Link href="/login" className="text-sm font-semibold hover:text-[#FF6B35] transition">Prijava</Link>
-          )}
-
-          <button onClick={() => setOpen(!open)} className="lg:hidden p-2 rounded-lg hover:bg-[#f0ebe5]" aria-label="Meni">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={open ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} /></svg>
+          ) : <Link href="/login" className="be-site-login">Prijava</Link>}
+          <button type="button" onClick={() => setOpen(!open)} className="be-site-menu" aria-label={open ? "Zatvori meni" : "Otvori meni"} aria-expanded={open}>
+            <span/><span/><span/>
           </button>
         </div>
       </div>
-
-      {open && (
-        <div className="lg:hidden border-t border-[#e8e4df] bg-[#FAF7F2]">
-          <nav className="flex flex-col px-4 py-3 gap-1 text-sm">
-            <Link href="/search" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Događaji</Link>
-            <Link href="/cities" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Gradovi</Link>
-            <Link href="/categories" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Kategorije</Link>
-            {!user && <Link href="/login" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Prijava</Link>}
-          </nav>
-        </div>
-      )}
+      {open && <nav className="be-site-mobile-menu" aria-label="Mobilna navigacija">
+        <Link href="/search" onClick={() => setOpen(false)}>Događaji</Link>
+        <Link href="/categories" onClick={() => setOpen(false)}>Kategorije</Link>
+        <Link href="/cities" onClick={() => setOpen(false)}>Gradovi</Link>
+        {user ? <Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link> : <Link href="/login" onClick={() => setOpen(false)}>Prijava</Link>}
+      </nav>}
     </header>
   );
 }

@@ -19,6 +19,11 @@ const failedRequests=[];
 const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
 page.on('pageerror',e=>errors.push(`${activeStep} at ${page.url()}: ${e.message}`));
 page.on('requestfailed', request => {
+  // Playwright reports requests canceled by a subsequent page navigation as
+  // requestfailed. These are expected for Next.js route prefetches/chunks and
+  // must not be confused with genuine network failures.
+  if (request.failure()?.errorText === 'net::ERR_ABORTED') return;
+
   const requestUrl = request.url();
   const wasIntentionallyBlocked = externalRequests.some(entry => entry.endsWith(requestUrl));
   if (wasIntentionallyBlocked) return;

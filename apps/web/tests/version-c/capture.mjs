@@ -145,11 +145,13 @@ await shot('profile-390');
 await page.getByRole('link',{name:/Moje ulaznice/}).click();
 await page.getByText('Test koncert').waitFor({state:'visible'});
 await shot('my-tickets-390');
-const pdfResponsePromise=page.waitForResponse(response =>
-  response.url().includes('/api/tickets/9001/pdf') && response.request().method()==='GET'
+const pdfRequestPromise=page.waitForRequest(request =>
+  request.url().includes('/api/tickets/9001/pdf') && request.method()==='GET'
 );
 await page.getByRole('button',{name:'Preuzmi PDF'}).click();
-const pdfResponse=await pdfResponsePromise;
+const pdfRequest=await pdfRequestPromise;
+const pdfResponse=await pdfRequest.response();
+if(!pdfResponse) throw new Error('Authenticated PDF request returned no HTTP response');
 if(!pdfResponse.ok()) throw new Error(`Authenticated PDF request failed: HTTP ${pdfResponse.status()}`);
 if(!(pdfResponse.headers()['content-type']||'').includes('application/pdf')) throw new Error('Authenticated ticket response is not a PDF');
 const pdfBytes=await pdfResponse.body();

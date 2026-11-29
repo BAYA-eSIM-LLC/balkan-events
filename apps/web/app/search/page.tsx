@@ -1,74 +1,172 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense, useCallback } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
-
-const CATEGORIES: Record<string, number> = {
-  koncerti: 1, festivali: 2, sport: 3, teatar: 4, kultura: 5, nightlife: 6
-};
+type Category = { id: number; slug: string; name: string };
 
 function SearchContent() {
   const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const [q, setQ] = useState('');
+  const [city, setCity] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  const [categoriesError, setCategoriesError] = useState(false);
+  const [requestVersion, setRequestVersion] = useState(0);
+
+  const queryParam = params.get('q') || '';
+  const cityParam = params.get('city') || '';
+  const categorySlug = params.get('category') || '';
+  const pageParam = Math.max(1, Number(params.get('page') || '1') || 1);
 
   useEffect(() => {
-    const cat = params.get('category');
-    const query = params.get('q');
-    if (query) setQ(query);
-    if (cat && CATEGORIES[cat]) {
-      setCategoryId(CATEGORIES[cat]);
-      load(CATEGORIES[cat], query || undefined);
-    } else if (query) {
-      load(undefined, query);
-    }
-  }, [params]);
+    setQ(queryParam);
+    setCity(cityParam);
+  }, [queryParam, cityParam]);
 
-  const load = async (catId?: number, query?: string) => {
+  // Resolve category slugs through the existing public GET /categories endpoint.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${API}/categories`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Kategorije nisu dostupne.');
+        return response.json();
+      })
+      .then(data => {
+        setCategories(Array.isArray(data) ? data : []);
+        setCategoriesLoaded(true);
+      })
+      .catch(error => {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        setCategoriesError(true);
+        setCategoriesLoaded(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const updateUrl = useCallback((nextQ: string, nextCity: string, push = false) => {
+    const next = new URLSearchParams(params.toString());
+    if (nextQ.trim()) next.set('q', nextQ.trim()); else next.delete('q');
+    if (nextCity.trim()) next.set('city', nextCity.trim()); else next.delete('city');
+    next.delete('page');
+    const query = next.toString();
+    const href = query ? `${pathname}?${query}` : pathname;
+    if (push) router.push(href, { scroll: false });
+    else router.replace(href, { scroll: false });
+  }, [params, pathname, router]);
+
+  const resolvedCategory = categorySlug
+    ? categories.find(category => category.slug === categorySlug)
+    : undefined;
+  const categoryUnknown = Boolean(categorySlug && categoriesLoaded && !resolvedCategory);
+
+  useEffect(() => {
+    if (!categoriesLoaded || categoriesError) return;
+    if (categorySlug && !resolvedCategory) {
+      setResults([]);
+      setLoading(false);
+      setError('');
+      return;
+    }
+    if (categorySlug && !resolvedCategory) return;
+
+    const controller = new AbortController();
+    const version = requestVersion + 1;
+    setRequestVersion(version);
     setLoading(true);
-    try {
-      const urlParams = new URLSearchParams({ limit: '20' });
-      const searchQ = query || q;
-      if (searchQ) urlParams.set('q', searchQ);
-      if (catId) urlParams.set('category_id', String(catId));
-      const r = await fetch(`${API}/events/search?${urlParams}`);
-      const d = await r.json();
-      setResults(d.results || d || []);
-    } catch { setResults([]); }
-    finally { setLoading(false); }
+    setError('');
+
+    const urlParams = new URLSearchParams({ page: String(pageParam), limit: '20' });
+    if (queryParam.trim()) urlParams.set('q', queryParam.trim());
+    if (cityParam.trim()) urlParams.set('city', cityParam.trim());
+    if (resolvedCategory) urlParams.set('category_id', String(resolvedCategory.id));
+
+    fetch(`${API}/events/search?${urlParams.toString()}`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error(`Pretraga nije uspjela (${response.status}).`);
+        return response.json();
+      })
+      .then(data => {
+        if (!controller.signal.aborted) setResults(Array.isArray(data) ? data : data.results || []);
+      })
+      .catch(error => {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        if (!controller.signal.aborted) {
+          setResults([]);
+          setError('Došlo je do greške pri pretrazi. Pokušaj ponovo.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [categoriesLoaded, categoriesError, categorySlug, resolvedCategory?.id, queryParam, cityParam, pageParam]);
+
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    updateUrl(q, city, true);
   };
 
+  const categoryTitle = resolvedCategory?.name || (categorySlug ? 'Kategorija nije pronađena' : 'Pronađi svoj događaj');
+
   return (
-    <div className="min-h-screen bg-gray-50 pt-20">
-      <div className="max-w-4xl mx-auto p-4">
-        <h1 className="text-2xl font-bold mb-4">{categoryId ? Object.keys(CATEGORIES).find(k => CATEGORIES[k] === categoryId)?.replace(/^\w/, c => c.toUpperCase()) : 'Pretraga'}</h1>
-        <div className="flex gap-2 mb-6">
-          <input className="flex-1 border rounded-lg px-4 py-2" placeholder="Događaj, izvođač..." value={q} onChange={e => setQ(e.target.value)} />
-          <button onClick={() => load(categoryId || undefined)} className="bg-purple-600 text-white px-6 py-2 rounded-lg">Pretraži</button>
+    <div className="be-c be-c-search-page">
+      <div className="be-c-search-container">
+        <header className="be-c-search-header">
+          <Link href="/" className="be-c-search-back" aria-label="Nazad na početnu">←</Link>
+          <strong>Pretraga</strong>
+          <span />
+        </header>
+        <section className="be-c-search-intro">
+          <span className="be-c-eyebrow">BALKAN EVENTS</span>
+          <h1>{categoryTitle}</h1>
+          <p>Pretraži događaje po nazivu i gradu.</p>
+        </section>
+        <form className="be-c-search-form" onSubmit={submitSearch}>
+          <label className="be-c-search-field">
+            <span>Šta tražiš?</span>
+            <input value={q} onChange={event => setQ(event.target.value)} placeholder="Događaj, izvođač..." />
+          </label>
+          <label className="be-c-search-field">
+            <span>U kojem gradu?</span>
+            <input value={city} onChange={event => setCity(event.target.value)} placeholder="Unesi grad..." />
+          </label>
+          <button type="submit" className="be-c-search-submit">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            Pretraži
+          </button>
+        </form>
+        <div className="be-c-search-results-heading">
+          <h2>Rezultati</h2>
+          {loading && <span>Učitavanje...</span>}
         </div>
-        {loading && <p className="text-gray-500">Učitavanje...</p>}
-        <div className="grid gap-4">
-          {results.map(e => (
-            <Link key={e.id} href={`/events/${e.slug}`} className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md flex gap-4">
-              {e.image_url && <img src={e.image_url} alt="" className="w-24 h-24 object-cover rounded-lg" />}
-              <div>
-                <h2 className="font-semibold">{e.title}</h2>
-                <p className="text-sm text-gray-500">{e.city} • {e.start_at ? new Date(e.start_at).toLocaleDateString('hr') : ''}</p>
-              </div>
+        {categoriesError && <p className="be-c-search-error">Nije moguće učitati kategorije. Pokušaj ponovo kasnije.</p>}
+        {categoryUnknown && <p className="be-c-search-empty">Nepoznata kategorija: {categorySlug}</p>}
+        {error && <p className="be-c-search-error">{error}</p>}
+        <div className="be-c-search-results">
+          {results.map(event => (
+            <Link key={event.id} href={`/events/${event.slug}`} className="be-c-search-result">
+              {event.image_url ? <img src={event.image_url} alt="" /> : <span className="be-c-search-result-placeholder" aria-hidden="true">BE</span>}
+              <span className="be-c-search-result-copy">
+                <strong>{event.title}</strong>
+                <small>{[event.city, event.start_at ? new Date(event.start_at).toLocaleDateString('hr') : ''].filter(Boolean).join(' · ')}</small>
+              </span>
+              <span className="be-c-chevron" aria-hidden="true">›</span>
             </Link>
           ))}
-          {!loading && results.length === 0 && (
-            <div className="text-center py-16">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#7C3AED]/10 flex items-center justify-center">
-                <svg className="w-8 h-8 text-[#7C3AED]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-              </div>
-              <p className="text-zinc-600 font-medium">Nema događaja</p>
-              <p className="text-sm text-zinc-400 mt-1">Pokušaj drugu pretragu ili kategoriju</p>
+          {!loading && !error && !categoryUnknown && !categoriesError && results.length === 0 && (
+            <div className="be-c-search-empty">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <strong>Nema događaja</strong>
+              <span>Pokušaj drugu pretragu ili grad.</span>
             </div>
           )}
         </div>
@@ -79,7 +177,7 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50 pt-20 p-4">Učitavanje...</div>}>
+    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">Učitavanje...</div></div>}>
       <SearchContent />
     </Suspense>
   );

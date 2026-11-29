@@ -3,8 +3,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { authFetch, clearTokens } from '@/lib/auth';
 
-const API = process.env.NEXT_PUBLIC_API_URL || '/api';
-
 function TicketCard({ t }: { t: any }) {
   const [full, setFull] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);

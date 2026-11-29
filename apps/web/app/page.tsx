@@ -103,7 +103,7 @@ export default async function Home() {
       </section>}
 
       <section className="be-premium-shell be-premium-cta-wrap">
-        <div className="be-premium-cta"><span>TVОЈ SLJEDEĆI IZLAZAK JE NA KLIK</span><h2>Vidimo se<br />ispred bine.</h2><Link href="/search">Pronađi ulaznice <b>↗</b></Link><div className="be-premium-cta-mark">B.</div></div>
+        <div className="be-premium-cta"><span>TVOJ SLJEDEĆI IZLAZAK JE NA KLIK</span><h2>Vidimo se<br />ispred bine.</h2><Link href="/search">Pronađi ulaznice <b>↗</b></Link><div className="be-premium-cta-mark">B.</div></div>
       </section>
     </div>
   );

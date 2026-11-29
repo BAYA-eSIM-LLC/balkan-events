@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import LanguageSelector from '@/components/LanguageSelector';
+import SearchResultImage from '@/components/SearchResultImage';
 import { useLanguage } from '@/components/LanguageProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
@@ -154,7 +155,7 @@ function SearchContent() {
         <div className="be-c-search-results">
           {results.map(event => (
             <Link key={event.id} href={`/events/${event.slug}`} className="be-c-search-result">
-              {event.image_url ? <img src={event.image_url} alt="" /> : <span className="be-c-search-result-placeholder" aria-hidden="true">BE</span>}
+              <SearchResultImage src={event.image_url} title={event.title} />
               <span className="be-c-search-result-copy">
                 <strong>{event.title}</strong>
                 <small>{[event.city, event.start_at ? new Date(event.start_at).toLocaleDateString('hr') : ''].filter(Boolean).join(' · ')}</small>

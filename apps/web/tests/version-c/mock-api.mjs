@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{
  console.log(`[${new Date().toISOString()}] ${req.method} ${u.pathname}`);
  if(req.method==='OPTIONS'){res.writeHead(204,{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type,authorization'});return res.end();}
  if(p==='/auth/register'||p==='/auth/login') return json(res,{access_token:'test-access-token',refresh_token:'test-refresh-token',token_type:'bearer'});
- if(p==='/me') return json(res,{id:77,email:'test.user@example.com',full_name:'Test Korisnik',phone:'',role:'user',is_verified:true,created_at:'2026-11-29T10:00:00Z'});
+ if(p==='/me') return json(res,{id:77,email:'test.user@example.com',full_name:'Test Korisnik' ,role:'user'});
  if(p==='/tickets/9001/pdf'&&req.method==='GET') {
   if(req.headers.authorization!=='Bearer test-access-token') return json(res,{detail:'Not authenticated'},401);
   res.writeHead(200,{'content-type':'application/pdf','content-disposition':'attachment; filename=ticket-BE-TEST-9001.pdf'});

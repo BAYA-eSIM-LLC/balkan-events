@@ -24,6 +24,8 @@ export default async function Home() {
   ]);
   const popular = popularRaw.filter(e => !isDemo(e));
   const upcoming = upcomingRaw.filter(e => !isDemo(e));
+  // Avoid showing the same event again in the upcoming section when it is already popular.
+  const upcomingDistinct = upcoming.filter(e => !popular.some(popularEvent => popularEvent.id === e.id));
   const featured = upcoming.find(e => e.is_featured) || popular[0] || upcoming[0];
   const heroImage = featured?.image_url || FALLBACK_IMAGE;
 
@@ -97,9 +99,9 @@ export default async function Home() {
         )}
       </section>
 
-      {upcoming.length > 0 && <section className="be-premium-shell be-premium-section be-premium-upcoming">
+      {upcomingDistinct.length > 0 && <section className="be-premium-shell be-premium-section be-premium-upcoming">
         <div className="be-premium-section-head"><div><span className="be-premium-kicker">STAVI U KALENDAR</span><h2>Uskoro na Balkanu</h2></div><Link href="/search?date_preset=next30">Pogledaj sve <b>↗</b></Link></div>
-        <div className="be-premium-events">{upcoming.slice(0, 3).map(e => <EventCard key={e.id} event={e} />)}</div>
+        <div className="be-premium-events">{upcomingDistinct.slice(0, 3).map(e => <EventCard key={e.id} event={e} />)}</div>
       </section>}
 
       <section className="be-premium-shell be-premium-cta-wrap">

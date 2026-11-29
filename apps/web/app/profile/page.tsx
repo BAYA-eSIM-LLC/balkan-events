@@ -9,10 +9,7 @@ type ProfileData = {
   id: number;
   email: string;
   full_name?: string | null;
-  phone?: string | null;
   role?: string;
-  is_verified?: boolean;
-  created_at?: string;
 };
 
 type TicketSummary = { id: number; is_used?: boolean; order_status?: string };
@@ -125,9 +122,7 @@ export default function Profile() {
           <p className="mt-1 text-xl font-semibold">{user.full_name || 'Nije uneseno'}</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div><p className="text-sm text-[#77716f]">Email</p><p className="mt-1 break-all font-medium">{user.email}</p></div>
-            <div><p className="text-sm text-[#77716f]">Telefon</p><p className="mt-1 font-medium">{user.phone || 'Nije unesen'}</p></div>
-            <div><p className="text-sm text-[#77716f]">Verifikacija emaila</p><p className="mt-1 font-medium">{user.is_verified ? 'Verificiran' : 'Nije verificiran'}</p></div>
-            <div><p className="text-sm text-[#77716f]">Član od</p><p className="mt-1 font-medium">{user.created_at ? new Date(user.created_at).toLocaleDateString('bs-BA') : '—'}</p></div>
+            <div><p className="text-sm text-[#77716f]">Vrsta računa</p><p className="mt-1 font-medium">{user.role === 'admin' || user.role === 'superadmin' ? 'Administrator' : 'Korisnik'}</p></div>
           </div>
         </section>
 

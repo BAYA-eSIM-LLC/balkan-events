@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
  if(p==='/me') return json(res,{id:77,email:'test.user@example.com',full_name:'Test Korisnik' ,role:'user'});
  if(p==='/tickets/9001/pdf'&&req.method==='GET') {
   if(req.headers.authorization!=='Bearer test-access-token') return json(res,{detail:'Not authenticated'},401);
-  res.writeHead(200,{'content-type':'application/pdf','content-disposition':'attachment; filename=ticket-BE-TEST-9001.pdf'});
+  res.writeHead(200,{'content-type':'application/pdf','access-control-allow-origin':'*','content-disposition':'attachment; filename=ticket-BE-TEST-9001.pdf'});
   return res.end('%PDF-1.4\\n% Version C authenticated PDF fixture\\n%%EOF');
  }
  if(p==='/payments/my-tickets') return json(res,[{id:9001,code:'BE-TEST-9001',is_used:false,order_status:'paid',ticket_type:'Regular',reference:'TEST-ORDER-9001',total_amount:35,currency:'EUR',event_title:'Test koncert',venue_name:'Demo dvorana',city:'Sarajevo',start_at:'2026-12-12T20:00:00+01:00',qr_png:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 21 21%22%3E%3Crect width=%2221%22 height=%2221%22 fill=%22white%22/%3E%3Cpath fill=%22black%22 d=%22M1 1h7v7H1zM3 3v3h3V3zM13 1h7v7h-7zM15 3v3h3V3zM1 13h7v7H1zM3 15v3h3v-3zM10 1h2v2h-2zM10 5h2v2h-2zM9 9h3v3H9zM13 10h2v2h-2zM17 10h3v2h-3zM10 14h2v2h-2zM13 14h2v2h-2zM16 15h4v2h-4zM10 18h2v2h-2zM13 18h2v2h-2z%22/%3E%3C/svg%3E'}]);

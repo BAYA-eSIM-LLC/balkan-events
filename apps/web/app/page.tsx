@@ -20,11 +20,11 @@ const categories = [
 ];
 
 const cities = [
-  { name: 'Mostar', colors: 'linear-gradient(135deg,#1D4E89,#F59E0B)' },
-  { name: 'Sarajevo', colors: 'linear-gradient(135deg,#4C2A85,#E8540A)' },
-  { name: 'Beograd', colors: 'linear-gradient(135deg,#0F3D5E,#E9A23B)' },
-  { name: 'Zagreb', colors: 'linear-gradient(135deg,#7A2E1D,#F4B860)' },
-  { name: 'Split', colors: 'linear-gradient(135deg,#0E7490,#7DD3FC)' },
+  { name: 'Mostar', image: 'https://images.unsplash.com/photo-1637739436963-023a1e4fd0ec?w=900&q=85' },
+  { name: 'Sarajevo', image: 'https://images.unsplash.com/photo-1625404669401-43fe454fe70c?w=900&q=85' },
+  { name: 'Beograd', image: 'https://images.unsplash.com/photo-1632343084054-5b108ffb8be3?w=900&q=85' },
+  { name: 'Zagreb', image: 'https://images.unsplash.com/photo-1730645612663-4c13badfc669?w=900&q=85' },
+  { name: 'Split', image: 'https://images.unsplash.com/photo-1555990538-1149ac2dac44?w=900&q=85' },
 ];
 
 export default async function Home() {
@@ -35,11 +35,10 @@ export default async function Home() {
   const popular = popularRaw.filter(e => !isDemo(e));
   const upcoming = upcomingRaw.filter(e => !isDemo(e));
   const upcomingDistinct = upcoming.filter(e => !popular.some(popularEvent => popularEvent.id === e.id));
-  const featured = upcoming.find(e => e.is_featured) || popular[0] || upcoming[0];
 
   return (
     <div className="be-v22-home">
-      <HomeHeroCarousel featured={featured} />
+      <HomeHeroCarousel />
 
       <section className="be-v22-wrap be-v22-search-section">
         <form action="/search" role="search" className="be-v22-search">
@@ -85,7 +84,7 @@ export default async function Home() {
       <section className="be-v22-wrap be-v22-section">
         <div className="be-v22-section-heading"><div><span className="be-v22-kicker">DOŽIVI GRADOVE</span><h2>Izdvojeni gradovi</h2></div><Link href="/cities" className="be-v22-heading-link">Svi gradovi <b>↗</b></Link></div>
         <div className="be-v22-cities">
-          {cities.map(city => <Link key={city.name} href={`/search?q=${encodeURIComponent(city.name)}`} className="be-v22-city" style={{ backgroundImage: `linear-gradient(180deg,transparent 20%,rgba(0,0,0,.65)),${city.colors}` }}><strong>{city.name}</strong><span>Otkrij događaje ↗</span></Link>)}
+          {cities.map(city => <Link key={city.name} href={`/search?q=${encodeURIComponent(city.name)}`} className="be-v22-city" style={{ backgroundImage: `linear-gradient(180deg,rgba(0,0,0,.02) 15%,rgba(0,0,0,.72) 100%),url("${city.image}")` }}><strong>{city.name}</strong><span>Otkrij događaje ↗</span></Link>)}
         </div>
       </section>
 

@@ -160,7 +160,7 @@ export default function SeatMapPage() {
                                 onClick={(e) => { e.stopPropagation(); toggle(seat); }}
                                 className="w-6 h-6 md:w-7 md:h-7 rounded-sm text-[9px] font-medium text-white disabled:opacity-50"
                                 style={{ background: bg }}
-                                title={`${sector.name} · red ${row.label} · ${seat.number} · ${seat.price} EUR`}
+                                title={`${sector.name} · ${t("rowLabel")} ${row.label} · ${t("seatLabel")} ${seat.number} · ${seat.price} EUR`}
                               >
                                 {seat.number}
                               </button>

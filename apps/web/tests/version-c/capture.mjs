@@ -129,6 +129,25 @@ for(const width of [768,1280]){
  await checkWidth('event '+width);
  await shot('event-'+width);
 }
+
+await navigate('/register','input[placeholder="Ime i prezime"]','registration page');
+await page.getByPlaceholder('Ime i prezime').fill('Test Korisnik');
+await page.getByPlaceholder('Email').fill('test.user@example.com');
+await page.getByPlaceholder('Lozinka').fill('StrongPass123');
+await page.getByRole('button',{name:'Registruj se'}).click();
+await page.waitForURL('**/profile');
+await page.getByRole('heading',{name:'Moj profil'}).waitFor({state:'visible'});
+await page.getByText('test.user@example.com').first().waitFor({state:'visible'});
+await page.getByText('Moje ulaznice').waitFor({state:'visible'});
+await shot('profile-390');
+await navigate('/login','input[placeholder="Email"]','login page');
+await page.getByPlaceholder('Email').fill('test.user@example.com');
+await page.getByPlaceholder('Lozinka').fill('StrongPass123');
+await page.getByRole('button',{name:'Prijavi se'}).click();
+await page.waitForURL('**/profile');
+await page.getByRole('heading',{name:'Moj profil'}).waitFor({state:'visible'});
+await shot('login-success-390');
+
 if(externalRequests.length)console.log('Blocked external requests (never sent):',externalRequests.join(' | '));
 if(errors.length)throw new Error('Browser errors: '+errors.join(' | '));
 if(failedRequests.length)throw new Error('Failed browser requests: '+failedRequests.join(' | '));

@@ -31,3 +31,5 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: /api
           INTERNAL_API_URL: http://api:8000
+
+# Re-run CI after the category row type fix.

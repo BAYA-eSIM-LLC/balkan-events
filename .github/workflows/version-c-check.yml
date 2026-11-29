@@ -1,0 +1,94 @@
+name: Version C checks and visual snapshots
+
+on:
+  push:
+    branches:
+      - feature/version-c-exact-reference
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-c-check
+  cancel-in-progress: true
+
+jobs:
+  version-c:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/version-c-exact-reference
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
+          INTERNAL_API_URL: http://127.0.0.1:8000
+
+      - name: Install Playwright in CI only
+        run: npm install --no-save --package-lock=false playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start isolated mock API
+        run: |
+          node tests/version-c/mock-api.mjs > /tmp/version-c-mock.log 2>&1 &
+          echo $! > /tmp/version-c-mock.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/categories && break || sleep 1; done
+        env:
+          NODE_OPTIONS: ''
+
+      - name: Start production Next.js build
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/version-c-next.log 2>&1 &
+          echo $! > /tmp/version-c-next.pid
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break || sleep 2; done
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
+          INTERNAL_API_URL: http://127.0.0.1:8000
+
+      - name: Capture responsive screenshots and verify route isolation
+        run: node tests/version-c/capture.mjs
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          ARTIFACT_DIR: artifacts/version-c
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
+
+      - name: Upload visual artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: version-c-visual-snapshots
+          path: apps/web/artifacts/version-c/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload diagnostic logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: version-c-diagnostics
+          path: |
+            /tmp/version-c-mock.log
+            /tmp/version-c-next.log
+          if-no-files-found: ignore
+          retention-days: 7

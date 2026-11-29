@@ -13,17 +13,17 @@ const LANGUAGES: { code: LanguageCode; label: string }[] = [
 ];
 
 export default function LanguageSelector() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, hasSelectedLanguage, t } = useLanguage();
 
   return (
     <label className="be-language-picker">
       <span className="sr-only">{t('chooseLanguage')}</span>
       <select
         aria-label={t('chooseLanguage')}
-        value={language}
+        value={hasSelectedLanguage ? language : ''}
         onChange={(event) => setLanguage(event.target.value as LanguageCode)}
       >
-        <option value="BS">{t('chooseLanguage')}</option>
+        <option value="" disabled>{t('chooseLanguage')}</option>
         {LANGUAGES.map((item) => (
           <option key={item.code} value={item.code}>{item.label}</option>
         ))}

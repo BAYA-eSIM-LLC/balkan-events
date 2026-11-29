@@ -38,6 +38,14 @@ page.on('requestfailed', request => {
 
 await page.route('**/*',async route=>{
   const requestUrl=new URL(route.request().url());
+  // Deterministic local artwork for fixture image URLs. The CI browser blocks
+  // external hosts, so serve these mock assets locally rather than showing
+  // broken-image icons in the visual snapshots.
+  if(requestUrl.origin===baseOrigin && /^\\/mock-event-[a-z-]+\\.jpg$/.test(requestUrl.pathname)) {
+    const label=requestUrl.pathname.replace('/mock-event-','').replace('.jpg','').replace(/-/g,' ').toUpperCase();
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#42251f"/><stop offset="1" stop-color="#e58a43"/></linearGradient></defs><rect width="1200" height="630" fill="url(#g)"/><circle cx="1000" cy="80" r="260" fill="#ffffff" opacity=".08"/><circle cx="100" cy="600" r="300" fill="#ffffff" opacity=".06"/><text x="80" y="330" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="700">'+label+'</text><text x="84" y="395" fill="#ffe6ce" font-family="Arial,sans-serif" font-size="24" letter-spacing="8">BALKAN EVENTS</text></svg>';
+    return route.fulfill({status:200,contentType:'image/svg+xml',body:svg});
+  }
   if(requestUrl.origin===baseOrigin) {
     if(requestUrl.pathname.startsWith('/api/')) {
       const target=new URL(requestUrl.pathname+requestUrl.search,mockOrigin).toString();

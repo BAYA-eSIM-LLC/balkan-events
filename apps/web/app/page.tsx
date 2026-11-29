@@ -38,7 +38,7 @@ export default async function HomePage() {
   return <div className="be-c be-c-home">
     <div className="be-c-container">
       <header className="be-c-home-header">
-        <Link href="/" className="be-c-brand">Balkan Events</Link>
+        <a href="/" className="be-c-brand">Balkan Events</a>
         <div className="be-c-home-header-actions">
           <LanguageSelector />
           <HomeAuthButton />

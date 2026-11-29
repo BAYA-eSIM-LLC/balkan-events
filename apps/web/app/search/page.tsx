@@ -67,8 +67,8 @@ function SearchContent() {
   const categoryUnknown = Boolean(categorySlug && categoriesLoaded && !resolvedCategory);
 
   useEffect(() => {
-    if (!categoriesLoaded || categoriesError) return;
-    if (categorySlug && !resolvedCategory) {
+    if (!categoriesLoaded) return;
+    if (categorySlug && (categoriesError || !resolvedCategory)) {
       setResults([]);
       setLoading(false);
       setError('');
@@ -143,7 +143,7 @@ function SearchContent() {
         </form>
         <div className="be-c-search-results-heading">
           <h2>Rezultati</h2>
-          {loading && <span>Učitavanje...</span>}
+          {(loading || (categorySlug && !categoriesLoaded)) && <span>Učitavanje...</span>}
         </div>
         {categoriesError && <p className="be-c-search-error">Nije moguće učitati kategorije. Pokušaj ponovo kasnije.</p>}
         {categoryUnknown && <p className="be-c-search-empty">Nepoznata kategorija: {categorySlug}</p>}

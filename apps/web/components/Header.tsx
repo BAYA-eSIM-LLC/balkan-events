@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
 import LanguageSelector from '@/components/LanguageSelector';
+import { useLanguage } from '@/components/LanguageProvider';
 
 export default function Header() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
 
@@ -48,27 +50,27 @@ export default function Header() {
         <Link href="/" aria-label="Balkan Events početna" className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline">
           Balkan Events
         </Link>
-        <nav className="be-site-desktop-nav" aria-label="Glavna navigacija">
-          <Link href="/search">Događaji</Link><Link href="/categories">Kategorije</Link><Link href="/cities">Gradovi</Link>
+        <nav className="be-site-desktop-nav" aria-label={t("events")}>
+          <Link href="/search">{t("events")}</Link><Link href="/categories">{t("categories")}</Link><Link href="/cities">{t("cities")}</Link>
         </nav>
         <div className="be-site-header-actions">
           <LanguageSelector />
           {user ? (
             <>
               <Link href="/profile" className="be-site-login">{user.full_name || user.first_name || user.email?.split('@')[0]}</Link>
-              <button onClick={logout} className="be-site-logout">Odjava</button>
+              <button onClick={logout} className="be-site-logout">{t("logout")}</button>
             </>
-          ) : <Link href="/login" className="be-site-login">Prijava</Link>}
-          <button type="button" onClick={() => setOpen(!open)} className="be-site-menu" aria-label={open ? "Zatvori meni" : "Otvori meni"} aria-expanded={open}>
+          ) : <Link href="/login" className="be-site-login">{t("login")}</Link>}
+          <button type="button" onClick={() => setOpen(!open)} className="be-site-menu" aria-label={open ? t("closeMenu") : t("openMenu")} aria-expanded={open}>
             <span/><span/><span/>
           </button>
         </div>
       </div>
-      {open && <nav className="be-site-mobile-menu" aria-label="Mobilna navigacija">
-        <Link href="/search" onClick={() => setOpen(false)}>Događaji</Link>
-        <Link href="/categories" onClick={() => setOpen(false)}>Kategorije</Link>
-        <Link href="/cities" onClick={() => setOpen(false)}>Gradovi</Link>
-        {user ? <Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link> : <Link href="/login" onClick={() => setOpen(false)}>Prijava</Link>}
+      {open && <nav className="be-site-mobile-menu" aria-label={t("events")}>
+        <Link href="/search" onClick={() => setOpen(false)}>{t("events")}</Link>
+        <Link href="/categories" onClick={() => setOpen(false)}>{t("categories")}</Link>
+        <Link href="/cities" onClick={() => setOpen(false)}>{t("cities")}</Link>
+        {user ? <Link href="/profile" onClick={() => setOpen(false)}>{t("profile")}</Link> : <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
       </nav>}
     </header>
   );

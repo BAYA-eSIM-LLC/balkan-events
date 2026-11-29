@@ -4,6 +4,7 @@ import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs from "@/components/VersionCHomeTabs";
 import LanguageSelector from "@/components/LanguageSelector";
+import LocalizedText from "@/components/LocalizedText";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;
@@ -36,37 +37,37 @@ export default async function HomePage() {
         <Link href="/" className="be-c-brand">Balkan Events</Link>
         <div className="be-c-home-header-actions">
           <LanguageSelector />
-          <Link href="/login" className="be-c-login">Prijava</Link>
+          <Link href="/login" className="be-c-login"><LocalizedText k="login" /></Link>
         </div>
       </header>
       <Link href="/search" className="be-c-search-link">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        Gdje idemo večeras?
+        <LocalizedText k="searchPrompt" />
       </Link>
       {featured&&<Link href={`/events/${featured.slug}`} className="be-c-featured">
         <span className="be-c-featured-copy">
-          <span className="be-c-eyebrow">IZDVOJENO</span>
+          <span className="be-c-eyebrow"><LocalizedText k="featured" /></span>
           <strong>{featured.title}</strong>
           <span>{formatDate(featured.start_at,featured.timezone||"Europe/Sarajevo")}{featured.city? ` · ${featured.city}`:""}</span>
         </span>
-        <span className="be-c-price-badge"><small>od</small><strong>{prices[featured.id]!==undefined?`${prices[featured.id].toFixed(2)} €`:"Ulaznice"}</strong></span>
+        <span className="be-c-price-badge"><small><LocalizedText k="from" /></small><strong>{prices[featured.id]!==undefined?`${prices[featured.id].toFixed(2)} €` : "Ulaznice"}</strong></span>
       </Link>}
       <VersionCHomeTabs events={list}/>
       <a href="https://bayaesim.com" target="_blank" rel="noopener noreferrer" className="be-c-esim-card">
-        <span><strong>Putuješ na događaj?</strong><small>Uzmi BAYA eSIM prije puta.</small></span><span aria-hidden="true">↗</span>
+        <span><strong><LocalizedText k="traveling" /></strong><small><LocalizedText k="esim" /></small></span><span aria-hidden="true">↗</span>
       </a>
       <nav className="be-c-footer-links" aria-label="Informacije">
-        <Link href="/organizer">Postani organizator</Link>
-        <Link href="/support">Podrška</Link>
-        <Link href="/refund">Povrat novca</Link>
-        <Link href="/terms">Uslovi korištenja</Link>
-        <Link href="/privacy">Privatnost</Link>
+        <Link href="/organizer"><LocalizedText k="becomeOrganizer" /></Link>
+        <Link href="/support"><LocalizedText k="support" /></Link>
+        <Link href="/refund"><LocalizedText k="refund" /></Link>
+        <Link href="/terms"><LocalizedText k="terms" /></Link>
+        <Link href="/privacy"><LocalizedText k="privacy" /></Link>
       </nav>
       <div className="be-c-copyright">© 2026 BALKAN EVENTS · BAYA eSIM LLC</div>
       <nav className="be-c-bottom-nav" aria-label="Brza navigacija">
-        <Link href="/" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Početna</Link>
-        <Link href="/search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Pretraga</Link>
-        <Link href="/cities"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Gradovi</Link>
+        <Link href="/" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 11l8-7 8 7v9H4z"/></svg><LocalizedText k="home" /></Link>
+        <Link href="/search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><LocalizedText k="search" /></Link>
+        <Link href="/cities"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><LocalizedText k="cities" /></Link>
       </nav>
     </div>
   </div>;

@@ -22,7 +22,11 @@ export default function Header() {
     loadUser();
   }, []);
 
-  function logout() {
+  async function logout() {
+    const refresh = typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
+    if (refresh) {
+      try { await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refresh }) }); } catch {}
+    }
     clearTokens();
     setUser(null);
     window.location.href = '/';
@@ -41,7 +45,7 @@ export default function Header() {
         <div className="be-site-header-actions">
           {user ? (
             <>
-              <Link href="/profile" className="be-site-login">{user.first_name || user.email?.split('@')[0]}</Link>
+              <Link href="/profile" className="be-site-login">{user.full_name || user.first_name || user.email?.split('@')[0]}</Link>
               <button onClick={logout} className="be-site-logout">Odjava</button>
             </>
           ) : <Link href="/login" className="be-site-login">Prijava</Link>}

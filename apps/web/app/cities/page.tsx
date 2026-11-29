@@ -44,7 +44,7 @@ export default async function CitiesPage() {
       if (res.ok) {
         const events = await res.json();
         if (Array.isArray(events)) {
-          const names = [...new Set(events.map((event) => event?.city).filter((name): name is string => typeof name === 'string' && name.trim()))];
+          const names = [...new Set(events.map((event) => event?.city).filter((name): name is string => typeof name === 'string' && Boolean(name.trim())))];
           cities = names.sort((a, b) => a.localeCompare(b, 'bs')).map((name) => ({ id: name, name }));
         }
       }

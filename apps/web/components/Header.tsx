@@ -9,7 +9,7 @@ export default function Header() {
     <header className="be-header">
       <div className="be-header-inner">
         <Link href="/" aria-label="BALKAN EVENTS početna" className="be-brand">
-          <span className="be-brand-mark" aria-hidden="true">B</span>
+          <span className="be-brand-mark" aria-hidden="true">▶</span>
           <span className="be-brand-name">BALKAN<span>EVENTS</span></span>
         </Link>
         <nav className="be-desktop-nav" aria-label="Glavna navigacija">

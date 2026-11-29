@@ -11,12 +11,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
   const isVersionC = path === '/' || path === '/search' || /^\/events\/[^/]+$/.test(path);
   if (isVersionC) return <main id="main" className="be-c-shell-main">{children}</main>;
+  const isAccountPage = path === '/profile' || path.startsWith('/profile/') || path === '/my-tickets' || path.startsWith('/my-tickets/');
   return (
     <>
       <Header />
       <main id="main" className="pt-[70px] pb-36 md:pb-8">{children}</main>
       <Footer />
-      <BottomNav />
+      {!isAccountPage && <BottomNav />}
     </>
   );
 }

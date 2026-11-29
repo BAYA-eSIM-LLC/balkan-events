@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { authFetch, clearTokens, getRefreshToken } from '@/lib/auth';
+import { authFetch, clearTokens } from '@/lib/auth';
 
 type ProfileData = {
   id: number;
@@ -13,8 +13,6 @@ type ProfileData = {
 };
 
 type TicketSummary = { id: number; is_used?: boolean; order_status?: string };
-
-const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 export default function Profile() {
   const router = useRouter();
@@ -80,20 +78,6 @@ export default function Profile() {
     }
   }
 
-  async function logout() {
-    const refresh = getRefreshToken();
-    if (refresh) {
-      try {
-        await fetch(`${API}/auth/logout`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh_token: refresh }),
-        });
-      } catch {}
-    }
-    clearTokens();
-    router.replace('/');
-  }
 
   if (loading) return <div className="min-h-screen bg-[#f2ebe4] px-5 py-20 text-center text-[#5d5652]">Učitavanje profila…</div>;
   if (error || !user) return (
@@ -107,7 +91,7 @@ export default function Profile() {
   const usedCount = tickets.filter(t => t.is_used).length;
 
   return (
-    <div className="min-h-screen bg-[#f2ebe4] pb-32 text-[#191923]">
+    <div className="min-h-screen bg-[#f2ebe4] pb-10 text-[#191923]">
       <section className="bg-[#f8e9dd] border-b border-[#eadfd6] px-5 py-10 text-[#191923]">
         <div className="mx-auto max-w-3xl">
           <p className="text-xs font-black tracking-[.2em] text-[#b95a3d]">BALKAN EVENTS · KORISNIČKI RAČUN</p>
@@ -151,9 +135,8 @@ export default function Profile() {
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-2">
+        <div className="px-1 pt-2">
           <Link href="/search" className="font-semibold text-[#8c4b2b]">Pronađi događaje</Link>
-          <button onClick={logout} className="rounded-full border border-[#d8ccc2] px-5 py-2.5 text-sm font-semibold">Odjavi se</button>
         </div>
       </main>
     </div>

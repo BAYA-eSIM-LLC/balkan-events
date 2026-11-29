@@ -45,7 +45,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
         <h2><LocalizedText k="performers" /></h2>
         {(event.performers??[]).map((person:any)=><div className="be-c-performer" key={person.id}>
           {person.image_url&&<img src={person.image_url} alt={person.name}/>}
-          <div><strong>{person.name}</strong><small>{person.role||"Izvođač"}</small>{person.bio&&<p>{person.bio}</p>}</div>
+          <div><strong>{person.name}</strong><small>{person.role||<LocalizedText k="performerRole" />}</small>{person.bio&&<p>{person.bio}</p>}</div>
         </div>)}
       </section>}
       {videoId&&<section className="be-c-event-panel">

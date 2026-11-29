@@ -34,7 +34,7 @@ export default function PublicTicket() {
           <p>{ticket.venue_name || ticket.city}</p>
           <p className="font-mono text-xs">{ticket.code}</p>
         </div>
-        <p className="mt-4 text-emerald-400 text-sm">{ticket.status}</p>
+        <p className="mt-4 text-emerald-400 text-sm">{ticket.status === 'used' ? t('used') : ticket.status === 'valid' ? t('valid') : ticket.status}</p>
       </div>
     </div>
   );

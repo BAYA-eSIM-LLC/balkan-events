@@ -4,7 +4,7 @@ import { fetchEvents, EventItem } from '@/lib/api';
 import Link from 'next/link';
 
 function isDemo(event: EventItem) {
-  return /(^|[-_\\s])demo([-_\\s]|$)/i.test(`${event.title} ${event.slug}`) ||
+  return /(^|[-_\s])demo([-_\s]|$)/i.test(`${event.title} ${event.slug}`) ||
     /ovaj događaj se ne održava|služi samo za prikaz/i.test(event.short_description || '');
 }
 

@@ -525,3 +525,8 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-bottom-nav a[aria-current=page]{background:#EFE5DB}
 .be-c-bottom-nav svg{display:block;flex:none}
 @media(min-width:768px){.be-c-bottom-nav{display:none}}
+
+/* Branded fallback artwork for missing public event thumbnails. */
+.be-c-search-result-placeholder{flex-direction:column;gap:3px;background:radial-gradient(circle at 50% 25%,#79503c 0,#4a302a 55%,#211b22 100%);border:1px solid #d5a66b55;color:#fff8ed}
+.be-c-search-result-placeholder strong{font-size:20px;font-weight:950;letter-spacing:-.06em}
+.be-c-search-result-placeholder small{font-size:5px;font-weight:900;letter-spacing:.12em;color:#f4c77b}

@@ -4,7 +4,7 @@ on:
   push:
     branches: [develop, super-admin-dashboard]
   pull_request:
-    branches: [develop, main, super-admin-dashboard]
+    branches: [develop, main, super-admin-dashboard, fix/production-homepage-warm-design]
   workflow_dispatch:
 
 jobs:

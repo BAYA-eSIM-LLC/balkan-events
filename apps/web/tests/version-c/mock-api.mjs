@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{
  if(req.method==='OPTIONS'){res.writeHead(204,{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type,authorization'});return res.end();}
  if(p==='/auth/register'||p==='/auth/login') return json(res,{access_token:'test-access-token',refresh_token:'test-refresh-token',token_type:'bearer'});
  if(p==='/me') return json(res,{id:77,email:'test.user@example.com',full_name:'Test Korisnik',phone:'',role:'user',is_verified:true,created_at:'2026-11-29T10:00:00Z'});
- if(p==='/payments/my-tickets') return json(res,[{id:9001,code:'BE-TEST-9001',is_used:false,order_status:'paid',ticket_type:'Regular',reference:'TEST-ORDER-9001',total_amount:35,currency:'EUR',event_title:'Test koncert',venue_name:'Demo dvorana',city:'Sarajevo',start_at:'2026-12-12T20:00:00+01:00',qr_png:''}]);
+ if(p==='/payments/my-tickets') return json(res,[{id:9001,code:'BE-TEST-9001',is_used:false,order_status:'paid',ticket_type:'Regular',reference:'TEST-ORDER-9001',total_amount:35,currency:'EUR',event_title:'Test koncert',venue_name:'Demo dvorana',city:'Sarajevo',start_at:'2026-12-12T20:00:00+01:00',qr_png:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 21 21%22%3E%3Crect width=%2221%22 height=%2221%22 fill=%22white%22/%3E%3Cpath fill=%22black%22 d=%22M1 1h7v7H1zM3 3v3h3V3zM13 1h7v7h-7zM15 3v3h3V3zM1 13h7v7H1zM3 15v3h3v-3zM10 1h2v2h-2zM10 5h2v2h-2zM9 9h3v3H9zM13 10h2v2h-2zM17 10h3v2h-3zM10 14h2v2h-2zM13 14h2v2h-2zM16 15h4v2h-4zM10 18h2v2h-2zM13 18h2v2h-2z%22/%3E%3C/svg%3E'}]);
  if(p==='/categories') return json(res,categories);
  if(p==='/events/upcoming'||p==='/events') return json(res,events);
  if(p==='/events/search'){

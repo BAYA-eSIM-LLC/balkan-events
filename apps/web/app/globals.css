@@ -484,3 +484,44 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   .be-c-home-header-actions,.be-c-event-header-actions{gap:5px}
   .be-c-home-header-actions .be-c-login,.be-c-event-header-actions .be-c-login{font-size:15px}
 }
+
+
+/* Version C mobile navigation: keep it in document flow so it never covers event cards or search results. */
+.be-c-home{padding-bottom:24px;scroll-padding-bottom:24px}
+.be-c-search-page{padding-bottom:24px}
+.be-c-search-container{padding-bottom:24px}
+.be-c-bottom-nav{
+  position:relative;
+  z-index:5;
+  left:auto;
+  bottom:auto;
+  transform:none;
+  display:flex;
+  width:min(calc(100% - 32px),528px);
+  align-items:center;
+  gap:4px;
+  margin:18px auto calc(20px + env(safe-area-inset-bottom));
+  padding:5px;
+  border:1px solid #eadfd6;
+  border-radius:999px;
+  background:rgba(255,252,249,.96);
+  box-shadow:0 10px 30px rgba(60,40,20,.12);
+  backdrop-filter:blur(18px);
+}
+.be-c-bottom-nav a{
+  display:flex;
+  flex:1;
+  min-width:0;
+  min-height:62px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  border-radius:999px;
+  color:#191923;
+  font-size:13px;
+  font-weight:700;
+}
+.be-c-bottom-nav a[aria-current=page]{background:#EFE5DB}
+.be-c-bottom-nav svg{display:block;flex:none}
+@media(min-width:768px){.be-c-bottom-nav{display:none}}

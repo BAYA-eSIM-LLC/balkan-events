@@ -1,29 +1,30 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { getAccessToken, refreshAccessToken, clearTokens } from '@/lib/auth';
+import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
+    let active = true;
     async function loadUser() {
-      let token = getAccessToken();
-      if (!token) return;
-      let response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
-      if (response.status === 401) {
-        token = await refreshAccessToken();
-        if (!token) { clearTokens(); return; }
-        response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      if (!localStorage.getItem('token')) return;
+      try {
+        const response = await authFetch('/me');
+        if (response.ok && active) setUser(await response.json());
+        else if (response.status === 401 && active) clearTokens();
+      } catch {
+        // Keep the public navigation usable if the account endpoint is temporarily unavailable.
       }
-      if (response.ok) setUser(await response.json());
     }
     loadUser();
+    return () => { active = false; };
   }, []);
 
   async function logout() {
-    const refresh = typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
+    const refresh = getRefreshToken();
     if (refresh) {
       try { await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refresh }) }); } catch {}
     }

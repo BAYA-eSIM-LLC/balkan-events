@@ -105,10 +105,17 @@ export default function SeatMapPage() {
   if (loading) return <div className="min-h-screen bg-[#101B35] text-white flex items-center justify-center">Učitavanje mape...</div>;
   if (err && !map) return <div className="min-h-screen bg-[#101B35] text-white p-8">{err}</div>;
   if (!map) return (
-    <div className="min-h-screen bg-[#101B35] text-white p-8 text-center">
-      <p>Ovaj događaj nema mapu sjedišta.</p>
-      <a href={`/events/${slug}`} className="mt-4 inline-block text-[#E5AD54]">Nazad na događaj</a>
-    </div>
+    <main className="be-seat-empty-page">
+      <section className="be-seat-empty-card">
+        <span className="be-seat-empty-icon" aria-hidden="true">⌖</span>
+        <p className="be-seat-empty-eyebrow">BALKAN EVENTS · SJEDIŠTA</p>
+        <h1>Mapa sjedišta nije dostupna</h1>
+        <p className="be-seat-empty-copy">
+          Za ovaj događaj organizator nije postavio raspored sjedišta. Vrati se na stranicu događaja i provjeri dostupne informacije o ulaznicama.
+        </p>
+        <a href={`/events/${slug}`} className="be-seat-empty-back">← Nazad na događaj</a>
+      </section>
+    </main>
   );
 
   return (

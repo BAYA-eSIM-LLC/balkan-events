@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/version-c-exact-reference
+      - feature/version-c-mobile-polish
 
 permissions:
   contents: read
@@ -19,10 +20,8 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - name: Checkout feature branch
+      - name: Checkout current branch
         uses: actions/checkout@v4
-        with:
-          ref: feature/version-c-exact-reference
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

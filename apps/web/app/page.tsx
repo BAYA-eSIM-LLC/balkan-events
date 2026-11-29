@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
+import SafeEventImage from "@/components/SafeEventImage";
 
 type EventItem = {
   id: number; title: string; slug: string; city?: string; country?: string;
@@ -126,7 +127,7 @@ export default async function HomePage() {
       {heroEvent && (
         <section className="be-home-container be-featured-event-wrap">
           <div className="be-featured-event">
-            <div className="be-featured-event-image"><img src={heroEvent.image_url || "/hero-festival.jpg"} alt={heroEvent.title} /></div>
+            <div className="be-featured-event-image"><SafeEventImage src={heroEvent.image_url} title={heroEvent.title} /></div>
             <div className="be-featured-event-copy">
               <span>IZDVOJENI DOGAĐAJ</span>
               <h2>{heroEvent.title}</h2>

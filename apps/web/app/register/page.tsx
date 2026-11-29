@@ -2,9 +2,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { setTokens } from '@/lib/auth';\nimport { useLanguage } from '@/components/LanguageProvider';
+import { setTokens } from '@/lib/auth';
+import { useLanguage } from '@/components/LanguageProvider';
 
-export default function RegisterPage() {\n  const { t } = useLanguage();
+export default function RegisterPage() {
+  const { t } = useLanguage();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

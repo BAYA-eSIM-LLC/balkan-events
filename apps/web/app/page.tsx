@@ -4,6 +4,7 @@ import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs from "@/components/VersionCHomeTabs";
 import LanguageSelector from "@/components/LanguageSelector";
+import HomeAuthButton from "@/components/HomeAuthButton";
 import LocalizedText from "@/components/LocalizedText";
 
 type EventItem = {
@@ -37,7 +38,7 @@ export default async function HomePage() {
         <Link href="/" className="be-c-brand">Balkan Events</Link>
         <div className="be-c-home-header-actions">
           <LanguageSelector />
-          <Link href="/login" className="be-c-login"><LocalizedText k="login" /></Link>
+          <HomeAuthButton />
         </div>
       </header>
       <Link href="/search" className="be-c-search-link">

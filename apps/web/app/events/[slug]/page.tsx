@@ -6,6 +6,7 @@ import Countdown from "@/components/Countdown";
 import ShareButtons from "@/components/ShareButtons";
 import Sponsors from "@/components/Sponsors";
 import EventHeroImage from "@/components/EventHeroImage";
+import EventVideo from "@/components/EventVideo";
 import type { Metadata } from "next";
 import LanguageSelector from "@/components/LanguageSelector";
 import LocalizedText from "@/components/LocalizedText";
@@ -48,9 +49,9 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
           <div><strong>{person.name}</strong><small>{person.role||"Izvođač"}</small>{person.bio&&<p>{person.bio}</p>}</div>
         </div>)}
       </section>}
-      {videoId&&<section className="be-c-event-panel">
+      {videoId&&<section className="be-c-event-panel be-c-video-panel">
         <h2><LocalizedText k="video" /></h2>
-        <div className="be-c-video"><iframe src={`https://www.youtube.com/embed/${videoId}`} title={`${event.title} video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
+        <EventVideo videoId={videoId} title={event.title}/>
       </section>}
       <Sponsors position="EVENT_PAGE" eventId={event.id} title="Sponzori"/>
       <section className="be-c-event-panel be-c-share-panel">

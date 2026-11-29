@@ -103,6 +103,17 @@ await navigate('/search?category=unknown-slug','.be-c-search-page','unknown cate
 await page.getByText('Nepoznata kategorija: unknown-slug').waitFor({state:'visible'});
 await shot('search-unknown-category');
 
+await navigate('/login','form input[type="email"]','login form');
+await page.locator('form input[type="password"]').waitFor({state:'visible'});
+await checkWidth('login form');
+await shot('login-390');
+await navigate('/register','form input[type="email"]','registration form');
+await page.locator('form input[type="password"]').waitFor({state:'visible'});
+const passwordMinLength=await page.locator('form input[type="password"]').getAttribute('minlength');
+if(Number(passwordMinLength)<8)throw new Error('Registration password must require at least 8 characters');
+await checkWidth('registration form');
+await shot('register-390');
+
 for(const route of ['/events/zeljko-joksimovic-ljubuski/seats','/checkout']){
  activeStep=`route isolation ${route}`;
  await page.goto(base+route,{waitUntil:'domcontentloaded'});

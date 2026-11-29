@@ -35,6 +35,7 @@ const translations = {
     video: 'Video', sponsors: 'Sponzori', share: 'PODIJELI',
     seatMap: 'Provjeri mapu sjedišta', backToEvents: 'Nazad na događaje',
     skipContent: 'Preskoči na sadržaj',
+    mfaTitle:'MFA potvrda',mfaPrompt:'Unesi TOTP ili recovery kod',code:'Kod',confirm:'Potvrdi',loginFailed:'Prijava nije uspjela. Provjeri podatke.',serverConnectionError:'Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.',invalidCode:'Kod nije ispravan ili je istekao.',passwordMinLength:'Lozinka mora imati najmanje 8 znakova.',registrationFailed:'Registracija nije uspjela. Provjeri podatke.',registrationError:'Greška pri registraciji',creating:'Kreiranje...',categoriesLoadError:'Nije moguće učitati kategorije. Pokušaj ponovo kasnije.',unknownCategory:'Kategorija nije pronađena',citiesIntro:'Pronađi događaje u svom gradu.',categoriesIntro:'Istraži događaje po tipu.',noCategories:'Nema kategorija',catalogUnavailable:'Katalog se učitava ili API nije dostupan.',supportTitle:'Podrška',subject:'Naslov',message:'Poruka',send:'Pošalji',loginToSend:'Prijavite se za slanje upita',sendFailed:'Slanje nije uspjelo',sendError:'Greška pri slanju',supportSent:'Vaš upit je poslan. Odgovorićemo uskoro.',
   },
   HR: {
     chooseLanguage: 'Odaberi jezik', login: 'Prijava', logout: 'Odjava',
@@ -64,6 +65,7 @@ const translations = {
     video: 'Video', sponsors: 'Sponzori', share: 'PODIJELI',
     seatMap: 'Provjeri kartu sjedenja', backToEvents: 'Natrag na događaje',
     skipContent: 'Preskoči na sadržaj',
+    mfaTitle:'MFA potvrda',mfaPrompt:'Unesi TOTP ili recovery kod',code:'Kod',confirm:'Potvrdi',loginFailed:'Prijava nije uspjela. Provjeri podatke.',serverConnectionError:'Trenutačno se nije moguće povezati s poslužiteljem. Pokušaj ponovno.',invalidCode:'Kod nije točan ili je istekao.',passwordMinLength:'Lozinka mora sadržavati najmanje 8 znakova.',registrationFailed:'Registracija nije uspjela. Provjeri podatke.',registrationError:'Pogreška pri registraciji',creating:'Kreiranje...',categoriesLoadError:'Nije moguće učitati kategorije. Pokušaj ponovno kasnije.',unknownCategory:'Kategorija nije pronađena',citiesIntro:'Pronađi događaje u svom gradu.',categoriesIntro:'Istraži događaje prema vrsti.',noCategories:'Nema kategorija',catalogUnavailable:'Katalog se učitava ili API nije dostupan.',supportTitle:'Podrška',subject:'Naslov',message:'Poruka',send:'Pošalji',loginToSend:'Prijavite se za slanje upita',sendFailed:'Slanje nije uspjelo',sendError:'Pogreška pri slanju',supportSent:'Vaš upit je poslan. Odgovorit ćemo uskoro.',
   },
   SRB: {
     chooseLanguage: 'Izaberi jezik', login: 'Prijava', logout: 'Odjava',
@@ -93,6 +95,7 @@ const translations = {
     video: 'Video', sponsors: 'Sponzori', share: 'PODELI',
     seatMap: 'Proveri mapu sedišta', backToEvents: 'Nazad na događaje',
     skipContent: 'Preskoči na sadržaj',
+    mfaTitle:'MFA potvrda',mfaPrompt:'Unesi TOTP ili recovery kod',code:'Kod',confirm:'Potvrdi',loginFailed:'Prijava nije uspela. Proveri podatke.',serverConnectionError:'Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.',invalidCode:'Kod nije ispravan ili je istekao.',passwordMinLength:'Lozinka mora imati najmanje 8 znakova.',registrationFailed:'Registracija nije uspela. Proveri podatke.',registrationError:'Greška pri registraciji',creating:'Kreiranje...',categoriesLoadError:'Nije moguće učitati kategorije. Pokušaj ponovo kasnije.',unknownCategory:'Kategorija nije pronađena',citiesIntro:'Pronađi događaje u svom gradu.',categoriesIntro:'Istraži događaje po tipu.',noCategories:'Nema kategorija',catalogUnavailable:'Katalog se učitava ili API nije dostupan.',supportTitle:'Podrška',subject:'Naslov',message:'Poruka',send:'Pošalji',loginToSend:'Prijavite se za slanje upita',sendFailed:'Slanje nije uspelo',sendError:'Greška pri slanju',supportSent:'Vaš upit je poslat. Odgovorićemo uskoro.',
   },
   CG: {
     chooseLanguage: 'Izaberi jezik', login: 'Prijava', logout: 'Odjava',
@@ -122,6 +125,7 @@ const translations = {
     video: 'Video', sponsors: 'Sponzori', share: 'PODIJELI',
     seatMap: 'Provjeri mapu sjedišta', backToEvents: 'Nazad na događaje',
     skipContent: 'Preskoči na sadržaj',
+    mfaTitle:'MFA potvrda',mfaPrompt:'Unesi TOTP ili recovery kod',code:'Kod',confirm:'Potvrdi',loginFailed:'Prijava nije uspjela. Provjeri podatke.',serverConnectionError:'Trenutno se nije moguće povezati sa serverom. Pokušaj ponovo.',invalidCode:'Kod nije ispravan ili je istekao.',passwordMinLength:'Lozinka mora imati najmanje 8 znakova.',registrationFailed:'Registracija nije uspjela. Provjeri podatke.',registrationError:'Greška pri registraciji',creating:'Kreiranje...',categoriesLoadError:'Nije moguće učitati kategorije. Pokušaj ponovo kasnije.',unknownCategory:'Kategorija nije pronađena',citiesIntro:'Pronađi događaje u svom gradu.',categoriesIntro:'Istraži događaje po tipu.',noCategories:'Nema kategorija',catalogUnavailable:'Katalog se učitava ili API nije dostupan.',supportTitle:'Podrška',subject:'Naslov',message:'Poruka',send:'Pošalji',loginToSend:'Prijavite se za slanje upita',sendFailed:'Slanje nije uspjelo',sendError:'Greška pri slanju',supportSent:'Vaš upit je poslat. Odgovorićemo uskoro.',
   },
   MKD: {
     chooseLanguage: 'Избери јазик', login: 'Најава', logout: 'Одјава',
@@ -151,6 +155,7 @@ const translations = {
     video: 'Видео', sponsors: 'Спонзори', share: 'СПОДЕЛИ',
     seatMap: 'Провери ја мапата на седишта', backToEvents: 'Назад кон настаните',
     skipContent: 'Прескокни до содржината',
+    mfaTitle:'MFA потврда',mfaPrompt:'Внеси TOTP или recovery код',code:'Код',confirm:'Потврди',loginFailed:'Најавата не успеа. Провери ги податоците.',serverConnectionError:'Во моментов не може да се воспостави врска со серверот. Обиди се повторно.',invalidCode:'Кодот е неточен или истечен.',passwordMinLength:'Лозинката мора да има најмалку 8 знаци.',registrationFailed:'Регистрацијата не успеа. Провери ги податоците.',registrationError:'Грешка при регистрација',creating:'Се креира...',categoriesLoadError:'Категориите не може да се вчитаат. Обиди се повторно подоцна.',unknownCategory:'Категоријата не е пронајдена',citiesIntro:'Пронајди настани во твојот град.',categoriesIntro:'Истражи настани по тип.',noCategories:'Нема категории',catalogUnavailable:'Каталогот се вчитува или API не е достапен.',supportTitle:'Поддршка',subject:'Наслов',message:'Порака',send:'Испрати',loginToSend:'Најавете се за да испратите барање',sendFailed:'Испраќањето не успеа',sendError:'Грешка при испраќање',supportSent:'Вашето барање е испратено. Наскоро ќе добиете одговор.',
   },
   SLO: {
     chooseLanguage: 'Izberi jezik', login: 'Prijava', logout: 'Odjava',
@@ -180,6 +185,7 @@ const translations = {
     video: 'Video', sponsors: 'Sponzorji', share: 'DELI',
     seatMap: 'Preveri razpored sedežev', backToEvents: 'Nazaj na dogodke',
     skipContent: 'Preskoči na vsebino',
+    mfaTitle:'Potrditev MFA',mfaPrompt:'Vnesi TOTP ali obnovitveno kodo',code:'Koda',confirm:'Potrdi',loginFailed:'Prijava ni uspela. Preveri podatke.',serverConnectionError:'Povezava s strežnikom trenutno ni mogoča. Poskusi znova.',invalidCode:'Koda ni pravilna ali je potekla.',passwordMinLength:'Geslo mora vsebovati vsaj 8 znakov.',registrationFailed:'Registracija ni uspela. Preveri podatke.',registrationError:'Napaka pri registraciji',creating:'Ustvarjanje...',categoriesLoadError:'Kategorij trenutno ni mogoče naložiti. Poskusi znova pozneje.',unknownCategory:'Kategorija ni bila najdena',citiesIntro:'Poišči dogodke v svojem mestu.',categoriesIntro:'Razišči dogodke po vrsti.',noCategories:'Ni kategorij',catalogUnavailable:'Katalog se nalaga ali API ni na voljo.',supportTitle:'Podpora',subject:'Zadeva',message:'Sporočilo',send:'Pošlji',loginToSend:'Za pošiljanje vprašanja se prijavite',sendFailed:'Pošiljanje ni uspelo',sendError:'Napaka pri pošiljanju',supportSent:'Vaše vprašanje je bilo poslano. Kmalu bomo odgovorili.',
   },
   ENG: {
     chooseLanguage: 'Choose language', login: 'Log in', logout: 'Log out',
@@ -209,6 +215,7 @@ const translations = {
     video: 'Video', sponsors: 'Sponsors', share: 'SHARE',
     seatMap: 'View seating map', backToEvents: 'Back to events',
     skipContent: 'Skip to content',
+    mfaTitle:'MFA verification',mfaPrompt:'Enter your TOTP or recovery code',code:'Code',confirm:'Confirm',loginFailed:'Login failed. Please check your details.',serverConnectionError:'Unable to connect to the server right now. Please try again.',invalidCode:'The code is incorrect or has expired.',passwordMinLength:'Your password must contain at least 8 characters.',registrationFailed:'Registration failed. Please check your details.',registrationError:'Registration error',creating:'Creating...',categoriesLoadError:'Unable to load categories. Please try again later.',unknownCategory:'Category not found',citiesIntro:'Find events in your city.',categoriesIntro:'Explore events by type.',noCategories:'No categories',catalogUnavailable:'The catalogue is loading or the API is unavailable.',supportTitle:'Support',subject:'Subject',message:'Message',send:'Send',loginToSend:'Please log in to submit a request',sendFailed:'Sending failed',sendError:'Error sending your request',supportSent:'Your request has been sent. We will reply soon.',
   },
 } as const;
 

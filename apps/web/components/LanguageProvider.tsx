@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export type LanguageCode = 'BS' | 'HR' | 'SRB' | 'CG' | 'MKD' | 'SLO' | 'ENG';
 
@@ -241,18 +241,18 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = htmlLanguages[language];
   }, [language]);
 
-  const setLanguage = (next: LanguageCode) => {
+  const setLanguage = useCallback((next: LanguageCode) => {
     setLanguageState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
     setHasSelectedLanguage(true);
-  };
+  }, []);
 
   const value = useMemo<LanguageContextValue>(() => ({
     language,
     setLanguage,
     hasSelectedLanguage,
     t: (key) => translations[language][key] || translations.BS[key],
-  }), [language, hasSelectedLanguage]);
+  }), [language, hasSelectedLanguage, setLanguage]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

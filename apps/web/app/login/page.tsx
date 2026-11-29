@@ -84,13 +84,6 @@ export default function Login() {
   return (
     <div className="min-h-screen bg-[#f2ebe4] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl">
-        <div className="flex items-center justify-between mb-8">
-          <Link href="/" aria-label="BALKAN EVENTS početna" className="be-site-brand">
-            <span className="be-site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
-            <span className="be-site-brand-name"><b>BALKAN</b><strong>EVENTS</strong></span>
-          </Link>
-          {process.env.NEXT_PUBLIC_ENV === "test" && <span className="text-[10px] font-bold bg-amber-400 text-black px-1.5 py-0.5 rounded">TEST</span>}
-        </div>
         <h1 className="text-2xl font-display font-extrabold text-[#0d0b1f]">{mfaToken ? 'MFA potvrda' : 'Prijava'}</h1>
         <p className="text-gray-500 text-sm mt-1">{mfaToken ? 'Unesi TOTP ili recovery kod' : 'Dobrodošao nazad'}</p>
         {!mfaToken ? (

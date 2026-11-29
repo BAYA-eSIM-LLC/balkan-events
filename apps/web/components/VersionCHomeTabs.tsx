@@ -1,0 +1,41 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string };
+const colors = ["#23363F","#4A2A1C","#2E2A4A","#34402C","#4A302A","#2C3558","#34452E","#14506E"];
+const categories = ["Koncerti","Festivali","Sport","Teatar","Kultura","Noćni život"];
+const cities = ["Mostar","Sarajevo","Beograd","Zagreb","Split","Banja Luka","Ljubuški"];
+
+function dateParts(value:string, timezone?:string) {
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime())) return {day:"",month:""};
+  return {
+    day:new Intl.DateTimeFormat("bs-BA",{day:"2-digit",timeZone:timezone||"Europe/Sarajevo"}).format(date),
+    month:new Intl.DateTimeFormat("en",{month:"short",timeZone:timezone||"Europe/Sarajevo"}).format(date).toUpperCase()
+  };
+}
+function time(value:string, timezone?:string) {
+  const date=new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("bs-BA",{hour:"2-digit",minute:"2-digit",timeZone:timezone||"Europe/Sarajevo"}).format(date);
+}
+export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
+  const [tab,setTab]=useState<"pop"|"cat"|"city">("pop");
+  const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,time(e.start_at,e.timezone)].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:dateParts(e.start_at,e.timezone).day,month:dateParts(e.start_at,e.timezone).month})) :
+    tab==="cat" ? categories.map((name)=>({title:name,sub:"Pogledaj događaje",href:`/search?category=${encodeURIComponent(name.toLowerCase())}`,day:name[0],month:""})) :
+    cities.map((name)=>({title:name,sub:"Otkrij događaje",href:`/search?city=${encodeURIComponent(name)}`,day:name.slice(0,2).toUpperCase(),month:""}));
+  return <>
+    <div className="be-c-tabs" role="tablist" aria-label="Istraži događaje">
+      {([{id:"pop",label:"Popularno"},{id:"cat",label:"Kategorije"},{id:"city",label:"Gradovi"}] as const).map(x=><button key={x.id} type="button" role="tab" data-tab={x.id} aria-selected={tab===x.id} onClick={()=>setTab(x.id)}>{x.label}</button>)}
+    </div>
+    <p className="be-c-tab-description">{tab==="pop"?"Odaberi svoj sljedeći nezaboravan izlazak.":tab==="cat"?"Šta te pokreće?":"Izaberi grad i otkrij događaje."}</p>
+    <div className="be-c-list" role="tabpanel">
+      {rows.slice(0, tab==="pop"?4:7).map((row,i)=><Link href={row.href} className="be-c-list-card" key={row.href}>
+        <span className="be-c-date" style={{background:colors[i%colors.length]}}><strong>{row.day}</strong>{row.month&&<small>{row.month}</small>}</span>
+        <span className="be-c-list-copy"><strong>{row.title}</strong><small>{row.sub}</small></span><span className="be-c-chevron" aria-hidden="true">›</span>
+      </Link>)}
+      {!rows.length&&<p className="be-c-empty">Trenutno nema objavljenih događaja.</p>}
+    </div>
+  </>;
+}

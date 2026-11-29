@@ -86,7 +86,7 @@ export default async function Home() {
         {featured.image_url && <div className="v5-featured-image"><img src={featured.image_url} alt={featured.title} /></div>}
       </section>}
 
-      <main className="v5-shell">
+      <div className="v5-shell">
         <form action="/search" role="search" className="v5-search">
           <label><span>ŠTA TRAŽIŠ?</span><input name="q" placeholder="Koncert, izvođač, festival..." aria-label="Naziv događaja ili izvođač" /></label>
           <label><span>GDJE?</span><input name="city" placeholder="Grad ili lokacija" aria-label="Grad ili lokacija" /></label>
@@ -118,7 +118,7 @@ export default async function Home() {
         <section className="v5-organizer"><span>ZA ORGANIZATORE</span><h2>Organizuješ događaj?</h2><p>Objavi događaj, prodaj ulaznice i dođi do posjetilaca širom Balkana.</p><Link href="/organizer">Postani organizator <b>↗</b></Link></section>
 
         <section className="v5-final"><span>TVOJ SLJEDEĆI IZLAZAK JE NA KLIK</span><h2>Vidimo se<br/>ispred bine.</h2><Link href="/search">Pronađi ulaznice <b>↗</b></Link></section>
-      </main>
+      </div>
       <MobileBottomNav />
     </div>
   );

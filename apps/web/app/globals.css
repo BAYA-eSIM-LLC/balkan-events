@@ -458,3 +458,10 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-seat-empty-back{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:6px;border-radius:999px;background:#F08C46;padding:0 24px;color:#191923;font-size:14px;font-weight:900}
 .be-seat-empty-back:hover{background:#e47c35;color:#191923}
 @media(max-width:480px){.be-c-event-image{height:210px}.be-seat-empty-card{padding:30px 20px}}
+
+/* Mobile header safe-area alignment: keep the full brand mark inside the viewport */
+.be-site-header { left:0; right:0; width:100%; overflow-x:clip; }
+.be-site-header-inner { width:100%; max-width:1200px; margin-inline:auto; padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); }
+@media (min-width: 1232px) {
+  .be-site-header-inner { width:calc(100% - 32px); padding-left:0; padding-right:0; }
+}

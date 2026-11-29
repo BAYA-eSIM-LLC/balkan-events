@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
+import LanguageSelector from '@/components/LanguageSelector';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -51,6 +52,7 @@ export default function Header() {
           <Link href="/search">Događaji</Link><Link href="/categories">Kategorije</Link><Link href="/cities">Gradovi</Link>
         </nav>
         <div className="be-site-header-actions">
+          <LanguageSelector />
           {user ? (
             <>
               <Link href="/profile" className="be-site-login">{user.full_name || user.first_name || user.email?.split('@')[0]}</Link>

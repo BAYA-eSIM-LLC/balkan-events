@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs from "@/components/VersionCHomeTabs";
+import LanguageSelector from "@/components/LanguageSelector";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;
@@ -33,7 +34,10 @@ export default async function HomePage() {
     <div className="be-c-container">
       <header className="be-c-home-header">
         <Link href="/" className="be-c-brand">Balkan Events</Link>
-        <Link href="/login" className="be-c-login">Prijava</Link>
+        <div className="be-c-home-header-actions">
+          <LanguageSelector />
+          <Link href="/login" className="be-c-login">Prijava</Link>
+        </div>
       </header>
       <Link href="/search" className="be-c-search-link">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>

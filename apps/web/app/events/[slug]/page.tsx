@@ -7,6 +7,7 @@ import ShareButtons from "@/components/ShareButtons";
 import Sponsors from "@/components/Sponsors";
 import EventHeroImage from "@/components/EventHeroImage";
 import type { Metadata } from "next";
+import LanguageSelector from "@/components/LanguageSelector";
 
 const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};
 
@@ -29,7 +30,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       <header className="be-c-event-header">
         <Link href="/" aria-label="Nazad na događaje" className="be-c-back">←</Link>
         <strong>Balkan Events</strong>
-        <Link href="/login" className="be-c-login">Prijava</Link>
+        <div className="be-c-event-header-actions"><LanguageSelector /><Link href="/login" className="be-c-login">Prijava</Link></div>
       </header>
       <EventHeroImage src={img} title={event.title}/>
       <section className="be-c-event-panel be-c-event-summary">

@@ -465,3 +465,22 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media (min-width: 1232px) {
   .be-site-header-inner { width:calc(100% - 32px); padding-left:0; padding-right:0; }
 }
+
+
+/* Persistent language selector — shared public header and Version C screens. */
+.be-language-picker{display:inline-flex;align-items:center;flex:none}
+.be-language-picker select{max-width:112px;min-height:34px;border:1px solid #e8dcd2;border-radius:999px;background:#fffdfa;padding:0 25px 0 11px;color:#28242a;font:700 11px Arial,Helvetica,sans-serif;outline:none}
+.be-language-picker select:focus{border-color:#bd654b;box-shadow:0 0 0 2px #bd654b22}
+.be-site-header-actions{gap:8px}
+.be-site-header-actions .be-language-picker select{max-width:92px}
+.be-c-home-header-actions,.be-c-event-header-actions{display:flex;align-items:center;gap:8px}
+.be-c-home-header-actions .be-c-login,.be-c-event-header-actions .be-c-login{padding-left:5px;white-space:nowrap}
+.be-c-search-header .be-language-picker select{max-width:112px}
+@media(max-width:380px){
+  .be-language-picker select{max-width:92px;padding-left:9px;padding-right:20px;font-size:10px}
+  .be-site-header-actions{gap:5px}
+  .be-site-header-actions .be-site-login{padding-inline:13px}
+  .be-c-brand{font-size:22px}
+  .be-c-home-header-actions,.be-c-event-header-actions{gap:5px}
+  .be-c-home-header-actions .be-c-login,.be-c-event-header-actions .be-c-login{font-size:15px}
+}

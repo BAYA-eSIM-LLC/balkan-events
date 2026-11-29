@@ -1,19 +1,55 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+
 const base=process.env.BASE_URL||'http://127.0.0.1:3000';
+const mock=process.env.MOCK_API_URL||'http://127.0.0.1:8000';
 const out=process.env.ARTIFACT_DIR||'artifacts/version-c';
+const baseOrigin=new URL(base).origin;
+const mockOrigin=new URL(mock).origin;
+if(new URL(base).hostname!=='127.0.0.1'||new URL(mock).hostname!=='127.0.0.1') {
+  throw new Error('CI safety guard: BASE_URL and MOCK_API_URL must use 127.0.0.1');
+}
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const errors=[];
+const externalRequests=[];
+const failedRequests=[];
 const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
 page.on('pageerror',e=>errors.push(e.message));
-const checkWidth=async(label)=>{const result=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));if(result.scroll>result.client)throw new Error(`Horizontal scroll at ${label}: ${JSON.stringify(result)}`);};
+page.on('requestfailed',request=>failedRequests.push(`${request.method()} ${request.url()} :: ${request.failure()?.errorText||'unknown'}`));
+
+await page.route('**/*',async route=>{
+  const requestUrl=new URL(route.request().url());
+  if(requestUrl.origin===baseOrigin) {
+    if(requestUrl.pathname.startsWith('/api/')) {
+      const target=new URL(requestUrl.pathname+requestUrl.search,mockOrigin).toString();
+      return route.continue({url:target});
+    }
+    return route.continue();
+  }
+  if(requestUrl.origin===mockOrigin) return route.continue();
+  externalRequests.push(`${route.request().method()} ${requestUrl.toString()}`);
+  return route.abort('blockedbyclient');
+});
+
+const checkWidth=async(label)=>{
+  const result=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+  if(result.scroll>result.client)throw new Error(`Horizontal scroll at ${label}: ${JSON.stringify(result)}`);
+};
 const shot=async(name,fullPage=false)=>page.screenshot({path:path.join(out,name+'.png'),fullPage});
-await page.goto(base+'/',{waitUntil:'networkidle'});
+const navigate=async(route,selector,label)=>{
+  const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+  if(!response||!response.ok())throw new Error(`Navigation failed for ${label}: HTTP ${response?.status()??'no response'} at ${base+route}`);
+  await page.locator(selector).waitFor({state:'visible'});
+};
+
+await navigate('/','.be-c-home','home 390');
 await checkWidth('home 390');
 await shot('home-390-top');
-await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await shot('home-390-bottom');await checkWidth('home bottom');
+await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+await shot('home-390-bottom');
+await checkWidth('home bottom');
 for(const [id,label] of [['pop','popularno'],['cat','kategorije'],['city','gradovi']]){
  const tab=page.getByRole('tab',{name:new RegExp(label,'i')});
  const count=await tab.count();
@@ -24,16 +60,22 @@ for(const [id,label] of [['pop','popularno'],['cat','kategorije'],['city','grado
  await checkWidth('home tab '+id);
 }
 await page.setViewportSize({width:390,height:844});
-await page.goto(base+'/events/zeljko-joksimovic-ljubuski',{waitUntil:'networkidle'});
-await checkWidth('event 390');await shot('event-390-top');
-await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await shot('event-390-bottom');await checkWidth('event bottom');
-await page.goto(base+'/search?q=jazz&city=Sarajevo&category=koncerti',{waitUntil:'networkidle'});
-await page.waitForTimeout(500);await shot('search-q-city-category');
-if(!(await page.locator('input').count()>=2))throw new Error('Search page does not expose both q and city inputs');
-await page.goto(base+'/search?category=unknown-slug',{waitUntil:'networkidle'});
-await page.waitForTimeout(400);
-if(await page.getByText('Nepoznata kategorija: unknown-slug').count()!==1)throw new Error('Unknown category slug did not show empty state');
+await navigate('/events/zeljko-joksimovic-ljubuski','.be-c-event','event 390');
+await checkWidth('event 390');
+await shot('event-390-top');
+await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+await shot('event-390-bottom');
+await checkWidth('event bottom');
+
+await navigate('/search?q=jazz&city=Sarajevo&category=koncerti','.be-c-search-page','search q/city/category');
+await page.locator('.be-c-search-form').waitFor({state:'visible'});
+await page.locator('.be-c-search-results-heading').waitFor({state:'visible'});
+await shot('search-q-city-category');
+if(await page.locator('input').count()<2)throw new Error('Search page does not expose both q and city inputs');
+await navigate('/search?category=unknown-slug','.be-c-search-page','unknown category search');
+await page.getByText('Nepoznata kategorija: unknown-slug').waitFor({state:'visible'});
 await shot('search-unknown-category');
+
 for(const route of ['/events/zeljko-joksimovic-ljubuski/seats','/checkout']){
  await page.goto(base+route,{waitUntil:'domcontentloaded'});
  const has=await page.locator('.be-c').count();
@@ -41,9 +83,15 @@ for(const route of ['/events/zeljko-joksimovic-ljubuski/seats','/checkout']){
 }
 for(const width of [768,1280]){
  await page.setViewportSize({width,height:844});
- await page.goto(base+'/',{waitUntil:'networkidle'});await checkWidth('home '+width);await shot('home-'+width);
- await page.goto(base+'/events/zeljko-joksimovic-ljubuski',{waitUntil:'networkidle'});await checkWidth('event '+width);await shot('event-'+width);
+ await navigate('/','.be-c-home',`home ${width}`);
+ await checkWidth('home '+width);
+ await shot('home-'+width);
+ await navigate('/events/zeljko-joksimovic-ljubuski','.be-c-event',`event ${width}`);
+ await checkWidth('event '+width);
+ await shot('event-'+width);
 }
+if(externalRequests.length)throw new Error('External requests were blocked (CI must remain localhost-only): '+externalRequests.join(' | '));
 if(errors.length)throw new Error('Browser errors: '+errors.join(' | '));
+if(failedRequests.length)throw new Error('Failed browser requests: '+failedRequests.join(' | '));
 await browser.close();
 console.log('Visual checks and screenshots completed:',out);

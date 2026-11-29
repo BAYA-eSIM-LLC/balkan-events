@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string };
 const colors = ["#23363F","#4A2A1C","#2E2A4A","#34402C","#4A302A","#2C3558","#34452E","#14506E"];
@@ -22,7 +22,9 @@ function time(value:string, timezone?:string) {
 }
 export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
   const [tab,setTab]=useState<"pop"|"cat"|"city">("pop");
-  const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,time(e.start_at,e.timezone)].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:dateParts(e.start_at,e.timezone).day,month:dateParts(e.start_at,e.timezone).month})) :
+  const [mounted,setMounted]=useState(false);
+  useEffect(()=>setMounted(true),[]);
+  const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone).day:"",month:mounted?dateParts(e.start_at,e.timezone).month:""})) :
     tab==="cat" ? categories.map((name)=>({title:name,sub:"Pogledaj događaje",href:`/search?category=${encodeURIComponent(name==="Noćni život"?"nightlife":name.toLowerCase())}`,day:name[0],month:""})) :
     cities.map((name)=>({title:name,sub:"Otkrij događaje",href:`/search?city=${encodeURIComponent(name)}`,day:name==="Mostar"?"MO":name==="Sarajevo"?"SA":name==="Beograd"?"BE":name==="Zagreb"?"ZA":"SP",month:""}));
   return <>

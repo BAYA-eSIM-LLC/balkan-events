@@ -29,9 +29,9 @@ async function getMinimumPrices(events:EventItem[]) {
 export default async function HomePage() {
   const events:EventItem[]=await fetchEvents("/events/upcoming");
   // Demo fixtures are useful in staging but must never appear in the public storefront.
-  const publicEvents=events.filter(e=>!/^demo(?:\\s|$)/i.test(e.title.trim()));
+  const publicEvents=events.filter(e=>!/^demo(?:\s|$)/i.test(e.title.trim()));
   // Normalize diacritics so Željko Joksimović is reliably recognized as the featured live event.
-  const zeljko=publicEvents.find(e=>e.title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().includes("zeljko joksimovic"));
+  const zeljko=publicEvents.find(e=>e.title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes("zeljko joksimovic"));
   const featured=zeljko||publicEvents.find(e=>e.is_featured)||publicEvents[0]||null;
   const list=publicEvents.filter(e=>e.id!==featured?.id).slice(0,4);
   const prices=await getMinimumPrices([...(featured?[featured]:[]),...list]);

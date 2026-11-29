@@ -145,10 +145,15 @@ await shot('profile-390');
 await page.getByRole('link',{name:/Moje ulaznice/}).click();
 await page.getByText('Test koncert').waitFor({state:'visible'});
 await shot('my-tickets-390');
-const pdfDownloadPromise=page.waitForEvent('download');
+const pdfResponsePromise=page.waitForResponse(response =>
+  response.url().includes('/api/tickets/9001/pdf') && response.request().method()==='GET'
+);
 await page.getByRole('button',{name:'Preuzmi PDF'}).click();
-const pdfDownload=await pdfDownloadPromise;
-if(pdfDownload.suggestedFilename()!=='balkan-events-ulaznica-BE-TEST-9001.pdf') throw new Error('Authenticated PDF download filename is incorrect');
+const pdfResponse=await pdfResponsePromise;
+if(!pdfResponse.ok()) throw new Error(`Authenticated PDF request failed: HTTP ${pdfResponse.status()}`);
+if(!(pdfResponse.headers()['content-type']||'').includes('application/pdf')) throw new Error('Authenticated ticket response is not a PDF');
+const pdfBytes=await pdfResponse.body();
+if(pdfBytes.length<8 || pdfBytes.subarray(0,5).toString()!=='%PDF-') throw new Error('Authenticated ticket response does not contain a valid PDF payload');
 await page.evaluate(()=>localStorage.clear());
 await navigate('/login','input[placeholder="Email"]','login page');
 await page.getByPlaceholder('Email').fill('test.user@example.com');

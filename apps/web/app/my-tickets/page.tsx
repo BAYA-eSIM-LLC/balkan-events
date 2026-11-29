@@ -14,18 +14,18 @@ function TicketCard({ t, token }: { t: any; token: string }) {
   
   return (
     <>
-      <article className="bg-gradient-to-b from-[#1a1230] to-[#0d0b1f] border border-white/10 rounded-3xl overflow-hidden shadow-xl">
+      <article className="bg-white text-[#191923] border border-black/5 rounded-3xl overflow-hidden shadow-xl">
         {t.event_image && <img src={t.event_image} alt="" className="w-full h-40 object-cover" />}
         <div className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[#d4af77] text-xs tracking-widest">ULAZNICA</p>
+              <p className="text-[#b66c3d] text-xs tracking-widest">ULAZNICA</p>
               <h2 className="text-xl font-bold mt-1">{t.event_title}</h2>
             </div>
             <span className="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300">{status}</span>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-zinc-300">
-            <div><span className="text-zinc-500">Datum</span><p>{t.start_at ? new Date(t.start_at).toLocaleString('bs-BA') : '—'}</p></div>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-[#5d5652]">
+            <div><span className="text-[#88817d]">Datum</span><p>{t.start_at ? new Date(t.start_at).toLocaleString('bs-BA') : '—'}</p></div>
             <div><span className="text-zinc-500">Lokacija</span><p>{t.venue_name || t.city || '—'}</p></div>
             <div><span className="text-zinc-500">Tip</span><p>{t.ticket_type}</p></div>
             <div><span className="text-zinc-500">Broj</span><p className="font-mono text-xs">{t.code}</p></div>
@@ -42,7 +42,7 @@ function TicketCard({ t, token }: { t: any; token: string }) {
           </div>
           <div className="mt-2 flex gap-2">
             <button onClick={() => setFull(true)} className="flex-1 bg-white/10 hover:bg-white/15 rounded-xl py-2 text-sm">Puni ekran</button>
-            <a href={`${API}/tickets/${t.id}/pdf`} className="flex-1 bg-violet-600 hover:bg-violet-500 text-center rounded-xl py-2 text-sm">PDF</a>
+            <a href={`${API}/tickets/${t.id}/pdf`} className="flex-1 bg-[#e98e4f] hover:bg-[#df8042] text-[#191923] text-center rounded-xl py-2 text-sm">PDF</a>
           </div>
         </div>
       </article>
@@ -50,7 +50,7 @@ function TicketCard({ t, token }: { t: any; token: string }) {
         <div className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-4" onClick={() => setFull(false)}>
           <img src={qrUrl} alt="QR" className="w-72 h-72 bg-white rounded-2xl p-4" />
           <p className="mt-4 text-white text-sm">{t.event_title} · {t.code}</p>
-          <button className="mt-4 text-zinc-400 text-sm">Zatvori</button>
+          <button className="mt-4 text-[#77716f] text-sm">Zatvori</button>
         </div>
       )}
     </>
@@ -79,25 +79,25 @@ export default function MyTickets() {
 
   if (needLogin) {
     return (
-      <div className="min-h-screen bg-[#0b0b1f] text-white p-6 flex items-center justify-center">
+      <div className="min-h-screen bg-[#f2ebe4] text-[#191923] p-6 flex items-center justify-center">
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">Moje ulaznice</h1>
-          <p className="text-zinc-400 mb-6">Prijavite se da vidite svoje ulaznice.</p>
-          <Link href="/login?next=/my-tickets" className="inline-block bg-violet-600 text-white px-6 py-3 rounded-xl font-semibold">Prijavi se</Link>
+          <p className="text-[#77716f] mb-6">Prijavite se da vidite svoje ulaznice.</p>
+          <Link href="/login?next=/my-tickets" className="inline-block bg-[#e98e4f] text-[#191923] px-6 py-3 rounded-xl font-semibold">Prijavi se</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#07071a] text-white px-4 py-8">
+    <div className="min-h-screen bg-[#f2ebe4] text-[#191923] px-4 py-8">
       <div className="max-w-lg mx-auto">
-        <div className="mb-6 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold">Moje ulaznice</h1><Link href="/profile" className="text-sm text-violet-300">Moj profil</Link></div>
+        <div className="mb-6 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold">Moje ulaznice</h1><Link href="/profile" className="text-sm text-[#a45c34]">Moj profil</Link></div>
         {loading && <p className="text-zinc-400">Učitavanje...</p>}
         {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</p>}
         <div className="space-y-6">
           {tickets.map(t => <TicketCard key={t.id} t={t} token="" />)}
-          {!loading && !error && tickets.length === 0 && <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center"><p className="text-zinc-200">Još nemaš kupljenih ulaznica.</p><Link href="/search" className="mt-4 inline-block rounded-full bg-[#e98e4f] px-5 py-3 font-bold text-[#191923]">Pronađi događaje</Link></div>}
+          {!loading && !error && tickets.length === 0 && <div className="rounded-2xl border border-black/5 bg-white p-6 text-center"><p className="text-[#191923]">Još nemaš kupljenih ulaznica.</p><Link href="/search" className="mt-4 inline-block rounded-full bg-[#e98e4f] px-5 py-3 font-bold text-[#191923]">Pronađi događaje</Link></div>}
         </div>
       </div>
     </div>

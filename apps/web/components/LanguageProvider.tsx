@@ -243,6 +243,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<LanguageContextValue>(() => ({
     language,
     setLanguage,
+    hasSelectedLanguage,
     t: (key) => translations[language][key] || translations.BS[key],
   }), [language, hasSelectedLanguage]);
 

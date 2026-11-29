@@ -309,3 +309,5 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   .be-bottom-nav { min-height:62px; }
   .be-bottom-nav a { min-height:50px; }
 }
+
+/* Approved homepage release: web-only deploy trigger. */

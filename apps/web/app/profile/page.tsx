@@ -55,7 +55,7 @@ export default function Profile() {
     }
     load();
     return () => { active = false; };
-  }, [router]);
+  }, [router, t]);
 
   async function changePassword() {
     setPwMsg('');
@@ -81,11 +81,11 @@ export default function Profile() {
   }
 
 
-  if (loading) return <div className="min-h-screen bg-[#f2ebe4] px-5 py-20 text-center text-[#5d5652]">Učitavanje profila…</div>;
+  if (loading) return <div className="min-h-screen bg-[#f2ebe4] px-5 py-20 text-center text-[#5d5652]">{t("loadingProfile")}</div>;
   if (error || !user) return (
     <div className="min-h-screen bg-[#f2ebe4] px-5 py-20 text-center">
       <p className="text-[#5d5652]">{error || t('profileLoginRequired')}</p>
-      <Link href="/login?next=%2Fprofile" className="mt-5 inline-flex rounded-full bg-[#e98e4f] px-7 py-3 font-bold text-[#191923]">Prijavi se</Link>
+      <Link href="/login?next=%2Fprofile" className="mt-5 inline-flex rounded-full bg-[#e98e4f] px-7 py-3 font-bold text-[#191923]">{t("signIn")}</Link>
     </div>
   );
 
@@ -107,7 +107,7 @@ export default function Profile() {
           <p className="text-sm text-[#77716f]">{t('fullNameLabel')}</p>
           <p className="mt-1 text-xl font-semibold">{user.full_name || t('notProvided')}</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div><p className="text-sm text-[#77716f]">Email</p><p className="mt-1 break-all font-medium">{user.email}</p></div>
+            <div><p className="text-sm text-[#77716f]">{t("email")}</p><p className="mt-1 break-all font-medium">{user.email}</p></div>
             <div><p className="text-sm text-[#77716f]">{t('accountType')}</p><p className="mt-1 font-medium">{user.role === 'admin' || user.role === 'superadmin' ? t('administrator') : t('userRole')}</p></div>
           </div>
         </section>

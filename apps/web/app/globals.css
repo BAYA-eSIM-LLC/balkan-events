@@ -143,7 +143,7 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 ::-webkit-scrollbar-track { background:#fff5eb; }
 ::-webkit-scrollbar-thumb { background:#d9a18c; }
 .be-site-header { position:fixed; z-index:60; top:0; right:0; left:0; border-bottom:1px solid #eadfd6; background:rgba(255,251,246,.96); color:#191923; backdrop-filter:blur(18px); }
-.be-site-header-inner { display:flex; width:min(100% - 2rem,1200px); min-height:70px; align-items:center; justify-content:space-between; gap:14px; margin:auto; }
+.be-site-header-inner { display:flex; width:calc(100% - 32px); max-width:1200px; min-height:70px; align-items:center; justify-content:space-between; gap:14px; margin-inline:auto; padding-inline:0; box-sizing:border-box; }
 .be-site-brand { display:flex; align-items:center; gap:10px; flex-shrink:0; }
 .be-site-brand-mark { display:grid; width:42px; height:42px; place-items:center; border-radius:12px; background:#ef6847; box-shadow:0 6px 16px #e6532f28; }
 .be-site-brand-mark svg { width:22px; height:22px; color:#fff; }

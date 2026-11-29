@@ -1,6 +1,6 @@
 'use client';
 
-import { useLanguage, type LanguageCode } from '@/components/LanguageProvider';
+import { useLanguage } from '@/components/LanguageProvider';
 
 type TranslationKey = Parameters<ReturnType<typeof useLanguage>['t']>[0];
 

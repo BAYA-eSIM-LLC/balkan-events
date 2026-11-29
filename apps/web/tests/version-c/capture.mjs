@@ -16,7 +16,7 @@ const errors=[];
 let activeStep='browser setup';
 const externalRequests=[];
 const failedRequests=[];
-const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const page=await browser.newPage({acceptDownloads:true,viewport:{width:390,height:844},deviceScaleFactor:1});
 page.on('pageerror',e=>errors.push(`${activeStep} at ${page.url()}: ${e.message}`));
 page.on('requestfailed', request => {
   // Playwright reports requests canceled by a subsequent page navigation as

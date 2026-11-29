@@ -1,11 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
 
 export default function Header() {
-  const pathname = usePathname() || '';
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
 
@@ -46,11 +44,7 @@ export default function Header() {
   return (
     <header className="be-site-header">
       <div className="be-site-header-inner">
-        <Link
-          href="/"
-          aria-label="Balkan Events početna"
-          className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline"
-        >
+        <Link href="/" aria-label="Balkan Events početna" className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline">
           Balkan Events
         </Link>
         <nav className="be-site-desktop-nav" aria-label="Glavna navigacija">

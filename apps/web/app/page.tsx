@@ -25,7 +25,8 @@ async function getMinimumPrices(events:EventItem[]) {
 
 export default async function HomePage() {
   const events:EventItem[]=await fetchEvents("/events/upcoming");
-  const featured=events.find(e=>e.is_featured)||events[0]||null;
+  const zeljko=events.find(e=>e.title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().includes("zeljko joksimovic"));
+  const featured=zeljko||events.find(e=>e.is_featured)||events[0]||null;
   const list=events.filter(e=>e.id!==featured?.id).slice(0,4);
   const prices=await getMinimumPrices([...(featured?[featured]:[]),...list]);
   return <div className="be-c be-c-home">

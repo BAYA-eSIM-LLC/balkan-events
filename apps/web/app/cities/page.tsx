@@ -1,5 +1,5 @@
 export const dynamic = 'force-dynamic';
-import { EmptyState } from '@/components/ui';
+import CitiesDirectory from '@/components/CitiesDirectory';
 
 export const metadata = { title: 'Gradovi · BALKAN EVENTS' };
 
@@ -58,23 +58,8 @@ export default async function CitiesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fff5eb] pb-8 pt-20 text-[#191923]">
-      <div className="mx-auto max-w-6xl px-5">
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Gradovi</h1>
-        <p className="mt-1 text-[#81766f]">Pronađi događaje u svom gradu.</p>
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {cities.map((city) => (
-            <a
-              key={city.id}
-              href={`/search?city=${encodeURIComponent(city.name)}`}
-              className="flex min-h-24 items-center justify-between rounded-2xl border border-[#eadfd6] bg-white px-5 py-4 text-[#191923] shadow-sm transition hover:-translate-y-0.5 hover:border-[#e6532f]/40 hover:shadow-md"
-            >
-              <span className="font-semibold">{city.name}</span>
-              <span aria-hidden="true" className="text-xl text-[#c6532e]">↗</span>
-            </a>
-          ))}
-        </div>
-      </div>
+    <div className="bg-[#fff5eb] py-10 text-[#191923]">
+      <CitiesDirectory cities={cities} />
     </div>
   );
 }

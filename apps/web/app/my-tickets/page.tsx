@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { adminFetch } from '@/lib/admin-api';
+import { authFetch, clearTokens } from '@/lib/auth';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -58,27 +58,22 @@ function TicketCard({ t, token }: { t: any; token: string }) {
 }
 
 export default function MyTickets() {
-  const [walletStatus, setWalletStatus] = useState<any>(null);
-  useEffect(() => {
-    fetch((process.env.NEXT_PUBLIC_API_URL || '/api') + '/wallets/status').then(r => r.json()).then(setWalletStatus).catch(() => {});
-  }, []);
   const [tickets, setTickets] = useState<any[]>([]);
   const [needLogin, setNeedLogin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const t = localStorage.getItem('token') || '';
-    setToken(t);
     if (!t) { setNeedLogin(true); setLoading(false); return; }
-    adminFetch('/payments/my-tickets')
-      .then(setTickets)
-      .catch(e => {
-        if (String(e.message).includes('401') || String(e.message).includes('Invalid token')) {
-          localStorage.removeItem('token');
-          setNeedLogin(true);
-        }
+    authFetch('/payments/my-tickets')
+      .then(async response => {
+        if (response.status === 401) { clearTokens(); setNeedLogin(true); return []; }
+        if (!response.ok) throw new Error('Ulaznice trenutno nije moguće učitati.');
+        return response.json();
       })
+      .then(data => { if (Array.isArray(data)) setTickets(data); })
+      .catch(e => setError(e instanceof Error ? e.message : 'Greška pri učitavanju ulaznica.'))
       .finally(() => setLoading(false));
   }, []);
 
@@ -97,11 +92,12 @@ export default function MyTickets() {
   return (
     <div className="min-h-screen bg-[#07071a] text-white px-4 py-8">
       <div className="max-w-lg mx-auto">
-        <h1 className="text-2xl font-bold mb-6">Moje ulaznice</h1>
+        <div className="mb-6 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold">Moje ulaznice</h1><Link href="/profile" className="text-sm text-violet-300">Moj profil</Link></div>
         {loading && <p className="text-zinc-400">Učitavanje...</p>}
+        {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</p>}
         <div className="space-y-6">
-          {tickets.map(t => <TicketCard key={t.id} t={t} token={token} />)}
-          {!loading && tickets.length === 0 && <p className="text-zinc-400">Nema ulaznica.</p>}
+          {tickets.map(t => <TicketCard key={t.id} t={t} token="" />)}
+          {!loading && !error && tickets.length === 0 && <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center"><p className="text-zinc-200">Još nemaš kupljenih ulaznica.</p><Link href="/search" className="mt-4 inline-block rounded-full bg-[#e98e4f] px-5 py-3 font-bold text-[#191923]">Pronađi događaje</Link></div>}
         </div>
       </div>
     </div>

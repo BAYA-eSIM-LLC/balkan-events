@@ -9,6 +9,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (path.startsWith('/admin')) {
     return <div className="min-h-screen bg-[#07071a] text-white">{children}</div>;
   }
+  const isVersionC = path === '/' || /^\/events\/[^/]+\/?$/.test(path);
+  if (isVersionC) return <main id="main" className="be-c-shell-main">{children}</main>;
   return (
     <>
       <Header />

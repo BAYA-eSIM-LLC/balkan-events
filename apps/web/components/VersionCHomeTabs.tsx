@@ -42,7 +42,7 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
   const [tab,setTab]=useState<"pop"|"cat"|"city">("pop");
   const [mounted,setMounted]=useState(false);
   useEffect(()=>setMounted(true),[]);
-  const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone).day:"",month:mounted?dateParts(e.start_at,e.timezone).month:""})) :
+  const rows: Array<{title:string;sub:string;href:string;day:string;month:string;category?:string}> = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone).day:"",month:mounted?dateParts(e.start_at,e.timezone).month:""})) :
     tab==="cat" ? categories.map((category)=>({title:category.labels[["BS","HR","SRB","CG","MKD","SLO","ENG"].indexOf(language)] || category.labels[0],sub:t("viewEvents"),href:`/search?category=${encodeURIComponent(category.slug)}`,day:category.labels[0][0],month:"",category:category.slug})) :
     cities.map((name)=>({title:name,sub:t("discoverEvents"),href:`/search?city=${encodeURIComponent(name)}`,day:name==="Mostar"?"MO":name==="Sarajevo"?"SA":name==="Beograd"?"BE":name==="Zagreb"?"ZA":"SP",month:""}));
   return <>

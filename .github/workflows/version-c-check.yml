@@ -51,17 +51,48 @@ jobs:
 
       - name: Start isolated mock API
         run: |
+          set -eu
           node tests/version-c/mock-api.mjs > /tmp/version-c-mock.log 2>&1 &
           echo $! > /tmp/version-c-mock.pid
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/categories && break || sleep 1; done
+          ready=0
+          for i in $(seq 1 20); do
+            if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:8000/categories >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Mock API health check failed on 127.0.0.1:8000"
+            ss -ltnp || true
+            cat /tmp/version-c-mock.log || true
+            exit 1
+          fi
+          echo "Mock API health check passed: 127.0.0.1:8000/categories"
         env:
           NODE_OPTIONS: ''
 
       - name: Start production Next.js build
         run: |
-          npm run start -- --hostname 127.0.0.1 > /tmp/version-c-next.log 2>&1 &
+          set -eu
+          npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/version-c-next.log 2>&1 &
           echo $! > /tmp/version-c-next.pid
-          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break || sleep 2; done
+          ready=0
+          for i in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:3000/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Next.js health check failed on 127.0.0.1:3000"
+            ss -ltnp || true
+            cat /tmp/version-c-next.log || true
+            cat /tmp/version-c-mock.log || true
+            exit 1
+          fi
+          echo "Next.js health check passed: 127.0.0.1:3000/"
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
           INTERNAL_API_URL: http://127.0.0.1:8000
@@ -70,6 +101,7 @@ jobs:
         run: node tests/version-c/capture.mjs
         env:
           BASE_URL: http://127.0.0.1:3000
+          MOCK_API_URL: http://127.0.0.1:8000
           ARTIFACT_DIR: artifacts/version-c
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
 

@@ -22,7 +22,8 @@ function TicketCard({ t }: { t: any }) {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      // Allow the browser to begin consuming the blob before releasing its URL.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       setPdfError(error instanceof Error ? error.message : 'Greška pri preuzimanju PDF-a.');
     } finally {

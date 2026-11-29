@@ -15,7 +15,26 @@ jobs:
   deploy-web:
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy approved homepage branch to Hetzner (web only)
+      - name: Checkout approved public web release
+        uses: actions/checkout@v4
+        with:
+          ref: fix/production-homepage-warm-design
+          sparse-checkout: apps/web
+          sparse-checkout-cone-mode: true
+
+      - name: Package web source
+        run: tar -czf web.tar.gz -C apps/web .
+
+      - name: Upload web source to Hetzner
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          source: web.tar.gz
+          target: ./
+
+      - name: Build and deploy web service only
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -25,9 +44,8 @@ jobs:
           script: |
             set -eu
 
-            RELEASE_BRANCH=fix/production-homepage-warm-design
-            RELEASE_DIR="$HOME/balkan-release"
             LIVE_DIR=/opt/balkan-live
+            RELEASE_DIR="$HOME/balkan-release"
             BASE_COMPOSE="$LIVE_DIR/docker-compose.live.yml"
             OVERRIDE_COMPOSE="$HOME/docker-compose.web-deploy.yml"
 
@@ -36,25 +54,20 @@ jobs:
             test -f "$BASE_COMPOSE"
             command -v docker >/dev/null
             docker compose version >/dev/null
+            test -f "$HOME/web.tar.gz"
 
-            if [ ! -d "$RELEASE_DIR/.git" ]; then
-              git clone --depth 1 --branch "$RELEASE_BRANCH" https://github.com/BAYA-eSIM-LLC/balkan-events.git "$RELEASE_DIR"
-            else
-              git -C "$RELEASE_DIR" fetch --depth 1 origin "$RELEASE_BRANCH"
-              git -C "$RELEASE_DIR" checkout -B "$RELEASE_BRANCH" FETCH_HEAD
-            fi
-
-            test -f "$RELEASE_DIR/apps/web/Dockerfile.prod"
-            echo "Release branch: $RELEASE_BRANCH"
-            echo "Release commit:"
-            git -C "$RELEASE_DIR" rev-parse --short HEAD
+            mkdir -p "$RELEASE_DIR"
+            tar -xzf "$HOME/web.tar.gz" -C "$RELEASE_DIR"
+            rm -f "$HOME/web.tar.gz"
+            test -f "$RELEASE_DIR/Dockerfile.prod"
+            echo "Release source uploaded and unpacked."
 
             umask 077
             cat > "$OVERRIDE_COMPOSE" <<'YAML'
             services:
               web:
                 build:
-                  context: ${RELEASE_DIR}/apps/web
+                  context: ${RELEASE_DIR}
                   dockerfile: Dockerfile.prod
                   args:
                     NEXT_PUBLIC_API_URL: https://balkanevents.org/api
@@ -72,7 +85,7 @@ jobs:
             echo "Waiting for Next.js HTTP 200..."
             HEALTH_OK=0
             for attempt in $(seq 1 20); do
-              if docker exec balkan-live-web-1 node -e 'fetch("http://127.0.0.1:3000").then(r => { console.log("Homepage HTTP status:", r.status); process.exit(r.status === 200 ? 0 : 1); }).catch(e => { console.error(e); process.exit(1); })'; then
+              if docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" exec -T web node -e 'fetch("http://127.0.0.1:3000").then(r => { console.log("Homepage HTTP status:", r.status); process.exit(r.status === 200 ? 0 : 1); }).catch(e => { console.error(e); process.exit(1); })'; then
                 HEALTH_OK=1
                 break
               fi
@@ -80,11 +93,11 @@ jobs:
             done
 
             if [ "$HEALTH_OK" -ne 1 ]; then
-              echo "Homepage health check failed; recent logs:"
-              docker logs --tail 200 balkan-live-web-1 || true
-              docker ps -a --filter name=balkan-live-web-1
+              echo "Homepage health check failed; recent web logs:"
+              docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" logs --tail 200 web || true
+              docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" ps
               exit 1
             fi
 
-            echo "SUCCESS: public web returned HTTP 200."
-            echo "API, PostgreSQL, Redis, Stripe/payments and admin services were not recreated.
+            echo "SUCCESS: web service returned HTTP 200."
+            echo "Only web was built/recreated. API, database, Redis, payments and admin were not recreated."

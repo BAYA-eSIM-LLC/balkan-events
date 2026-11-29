@@ -34,12 +34,11 @@ function SearchContent() {
     setCity(cityParam);
   }, [queryParam, cityParam]);
 
-  // Resolve category slugs through the existing public GET /categories endpoint.
   useEffect(() => {
     const controller = new AbortController();
     fetch(`${API}/categories`, { signal: controller.signal })
       .then(response => {
-        if (!response.ok) throw new Error(t('categories') + ' unavailable.');
+        if (!response.ok) throw new Error('Categories unavailable');
         return response.json();
       })
       .then(data => {
@@ -91,7 +90,7 @@ function SearchContent() {
 
     fetch(`${API}/events/search?${urlParams.toString()}`, { signal: controller.signal })
       .then(response => {
-        if (!response.ok) throw new Error(`Pretraga nije uspjela (${response.status}).`);
+        if (!response.ok) throw new Error(`Search failed (${response.status}).`);
         return response.json();
       })
       .then(data => {
@@ -109,14 +108,14 @@ function SearchContent() {
       });
 
     return () => controller.abort();
-  }, [categoriesLoaded, categoriesError, categorySlug, resolvedCategory?.id, queryParam, cityParam, pageParam]);
+  }, [categoriesLoaded, categoriesError, categorySlug, resolvedCategory?.id, queryParam, cityParam, pageParam, t]);
 
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     updateUrl(q, city, true);
   };
 
-  const categoryTitle = resolvedCategory?.name || (categorySlug ? 'Kategorija nije pronađena' : t('findEvent'));
+  const categoryTitle = resolvedCategory?.name || (categorySlug ? t('noResults') : t('findEvent'));
 
   return (
     <div className="be-c be-c-search-page">
@@ -149,8 +148,8 @@ function SearchContent() {
           <h2>{t("results")}</h2>
           {(loading || (categorySlug && !categoriesLoaded)) && <span>{t("loading")}</span>}
         </div>
-        {categoriesError && <p className="be-c-search-error">Nije moguće učitati kategorije. Pokušaj ponovo kasnije.</p>}
-        {categoryUnknown && <p className="be-c-search-empty">Nepoznata kategorija: {categorySlug}</p>}
+        {categoriesError && <p className="be-c-search-error">{t("tryAnotherSearch")}</p>}
+        {categoryUnknown && <p className="be-c-search-empty">{t("noResults")}</p>}
         {error && <p className="be-c-search-error">{error}</p>}
         <div className="be-c-search-results">
           {results.map(event => (
@@ -178,7 +177,7 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">Učitavanje...</div></div>}>
+    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">Loading...</div></div>}>
       <SearchContent />
     </Suspense>
   );

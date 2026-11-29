@@ -111,11 +111,11 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-[#f2ebe4] pb-32 text-[#191923]">
-      <section className="bg-[#101124] px-5 py-12 text-white">
+      <section className="bg-[#f8e9dd] border-b border-[#eadfd6] px-5 py-10 text-[#191923]">
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-black tracking-[.2em] text-[#f0a36e]">BALKAN EVENTS · KORISNIČKI RAČUN</p>
+          <p className="text-xs font-black tracking-[.2em] text-[#b95a3d]">BALKAN EVENTS · KORISNIČKI RAČUN</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight">Moj profil</h1>
-          <p className="mt-2 text-base text-white/70">{user.email}</p>
+          <p className="mt-2 text-base text-[#77716f]">{user.email}</p>
         </div>
       </section>
 
@@ -151,7 +151,7 @@ export default function Profile() {
           <div className="mt-4 space-y-3">
             <input type="password" autoComplete="current-password" value={curPw} onChange={e => setCurPw(e.target.value)} placeholder="Trenutna lozinka" className="w-full rounded-xl border border-[#ded6cf] px-4 py-3 outline-none focus:border-[#e98e4f]" />
             <input type="password" autoComplete="new-password" minLength={8} value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="Nova lozinka (najmanje 8 znakova)" className="w-full rounded-xl border border-[#ded6cf] px-4 py-3 outline-none focus:border-[#e98e4f]" />
-            <button onClick={changePassword} disabled={savingPw || !curPw || !newPw} className="rounded-full bg-[#191923] px-6 py-3 font-bold text-white disabled:opacity-50">{savingPw ? 'Spremanje…' : 'Promijeni lozinku'}</button>
+            <button onClick={changePassword} disabled={savingPw || !curPw || !newPw} className="rounded-full bg-[#e98e4f] px-6 py-3 font-bold text-[#191923] disabled:opacity-50">{savingPw ? 'Spremanje…' : 'Promijeni lozinku'}</button>
             {pwMsg && <p role="status" className="text-sm text-[#5d5652]">{pwMsg}</p>}
           </div>
         </section>

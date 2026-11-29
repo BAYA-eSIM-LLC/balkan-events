@@ -305,7 +305,7 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-bottom-nav small { font-size:9px; }
 @media (max-width:767px) {
   .be-home-page { padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
-  .be-site-footer { padding-bottom:calc(112px + env(safe-area-inset-bottom)); }
+  .be-site-footer { padding-bottom:calc(164px + env(safe-area-inset-bottom)); }
   .be-bottom-nav { min-height:62px; }
   .be-bottom-nav a { min-height:50px; }
 }

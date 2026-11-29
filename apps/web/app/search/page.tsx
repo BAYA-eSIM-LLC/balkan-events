@@ -175,9 +175,14 @@ function SearchContent() {
   );
 }
 
+function SearchLoading() {
+  const { t } = useLanguage();
+  return <div className="be-c be-c-search-page"><div className="be-c-search-container">{t('loading')}</div></div>;
+}
+
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">{t("loading")}</div></div>}>
+    <Suspense fallback={<SearchLoading />}>
       <SearchContent />
     </Suspense>
   );

@@ -400,3 +400,5 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-ticket-panel button{width:100%;padding:17px;border:0;border-radius:999px;background:#F08C46!important;color:#141210!important;font-size:17px;font-weight:800;box-shadow:none!important}
 .be-c-ticket-panel button:disabled{opacity:.55}
 .be-c-share>div{margin:0!important}
+
+.be-c-event .be-c-container{gap:16px}

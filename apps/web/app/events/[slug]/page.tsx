@@ -7,7 +7,7 @@ import ShareButtons from "@/components/ShareButtons";
 import Sponsors from "@/components/Sponsors";
 import EventHeroImage from "@/components/EventHeroImage";
 import type { Metadata } from "next";
-import LanguageSelector from "@/components/LanguageSelector";
+import LanguageSelector from "@/components/LanguageSelector";\nimport LocalizedText from "@/components/LocalizedText";
 
 const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};
 
@@ -30,38 +30,38 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       <header className="be-c-event-header">
         <Link href="/" aria-label="Nazad na događaje" className="be-c-back">←</Link>
         <strong>Balkan Events</strong>
-        <div className="be-c-event-header-actions"><LanguageSelector /><Link href="/login" className="be-c-login">Prijava</Link></div>
+        <div className="be-c-event-header-actions"><LanguageSelector /><Link href="/login" className="be-c-login"><LocalizedText k="login" /></Link></div>
       </header>
       <EventHeroImage src={img} title={event.title}/>
       <section className="be-c-event-panel be-c-event-summary">
-        <span className="be-c-eyebrow">DOGAĐAJ</span>
+        <span className="be-c-eyebrow"><LocalizedText k="event" /></span>
         <h1>{event.title}</h1>
         <div>{event.city&&<span>{event.city}{event.country?`, ${event.country}`:""}<br/></span>}{formatDate(event.start_at,event.timezone)}{event.venue_name?<><br/>{event.venue_name}</>:null}</div>
         {event.start_at&&<div className="be-c-countdown"><Countdown date={event.start_at}/></div>}
         {event.short_description&&<p>{event.short_description}</p>}
       </section>
       {(event.performers?.length??0)>0&&<section className="be-c-event-panel be-c-description">
-        <h2>Izvođači</h2>
+        <h2><LocalizedText k="performers" /></h2>
         {(event.performers??[]).map((person:any)=><div className="be-c-performer" key={person.id}>
           {person.image_url&&<img src={person.image_url} alt={person.name}/>}
           <div><strong>{person.name}</strong><small>{person.role||"Izvođač"}</small>{person.bio&&<p>{person.bio}</p>}</div>
         </div>)}
       </section>}
       {videoId&&<section className="be-c-event-panel">
-        <h2>Video</h2>
+        <h2><LocalizedText k="video" /></h2>
         <div className="be-c-video"><iframe src={`https://www.youtube.com/embed/${videoId}`} title={`${event.title} video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
       </section>}
       <Sponsors position="EVENT_PAGE" eventId={event.id} title="Sponzori"/>
       <section className="be-c-event-panel be-c-share-panel">
-        <span className="be-c-eyebrow">PODIJELI</span>
+        <span className="be-c-eyebrow"><LocalizedText k="share" /></span>
         <ShareButtons title={event.title} url={shareUrl}/>
       </section>
       <section className="be-c-event-panel be-c-ticket-panel" id="buy">
-        <h2>Ulaznice</h2>
-        <Link href={`/events/${slug}/seats`} className="be-c-seats-link">Provjeri mapu sjedišta →</Link>
+        <h2><LocalizedText k="tickets" /></h2>
+        <Link href={`/events/${slug}/seats`} className="be-c-seats-link"><LocalizedText k="seatMap" /> →</Link>
         <BuyTickets eventId={event.id}/>
       </section>
-      <Link href="/search" className="be-c-back-to-events">← Nazad na događaje</Link>
+      <Link href="/search" className="be-c-back-to-events">← <LocalizedText k="backToEvents" /></Link>
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
   </div>;

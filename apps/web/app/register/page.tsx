@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui';
+import { setTokens } from '@/lib/auth';
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
@@ -15,6 +16,7 @@ export default function RegisterPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    if (password.length < 8) { setError('Lozinka mora imati najmanje 8 znakova.'); return; }
     setLoading(true);
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || '/api'}/auth/register`, {
@@ -22,10 +24,9 @@ export default function RegisterPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ full_name: fullName, email, password }),
       });
-      if (!res.ok) { setError('Registracija nije uspjela'); setLoading(false); return; }
+      if (!res.ok) { const data = await res.json().catch(() => ({})); setError(data.detail || 'Registracija nije uspjela. Provjeri podatke.'); setLoading(false); return; }
       const data = await res.json();
-      localStorage.setItem('access_token', data.access_token);
-      if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
+      setTokens(data.access_token, data.refresh_token);
       router.push('/profile');
     } catch {
       setError('Greška pri registraciji');
@@ -40,8 +41,8 @@ export default function RegisterPage() {
         <p className="text-center text-gray-500 text-sm mb-8">Kreiraj račun i otkrij događaje</p>
         <form onSubmit={submit} className="space-y-4">
           <input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Ime i prezime" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Lozinka" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
+          <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
+          <input type="password" minLength={8} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Lozinka" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
           {error && <p className="text-red-600 text-sm text-center">{error}</p>}
           <Button type="submit" disabled={loading} className="w-full btn-gradient text-white py-3">{loading ? 'Kreiranje...' : 'Registruj se'}</Button>
         </form>

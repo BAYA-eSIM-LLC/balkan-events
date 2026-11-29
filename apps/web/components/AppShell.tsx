@@ -17,7 +17,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Header />
       <main id="main" className="pt-[70px] pb-36 md:pb-8">{children}</main>
       <Footer />
-      {!isAccountPage && <BottomNav />}
+      {!isAccountPage && path !== '/login' && <BottomNav />}
     </>
   );
 }

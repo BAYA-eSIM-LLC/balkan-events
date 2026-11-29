@@ -389,3 +389,14 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-sticky-buy{position:sticky;bottom:0;margin:0 -16px;padding:16px;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -8px 26px rgba(60,40,20,.14);z-index:50}
 .be-c-sticky-buy a{display:block;text-align:center;padding:19px;border-radius:999px;background:#F08C46;color:#141210;font-size:18px;font-weight:800}
 @media(max-width:380px){.be-c-featured{padding:18px;gap:10px}.be-c-price-badge{width:86px;height:86px}.be-c-featured-copy>strong{font-size:20px}}
+
+
+/* Preserve ticketing behaviour while matching the Version C ticket panel. */
+.be-c-ticket-panel .mt-6.space-y-3{display:flex;flex-direction:column;gap:12px;margin:0!important}
+.be-c-ticket-panel label.flex{min-height:60px;padding:14px 16px;border:1px solid #B9B2AB!important;border-radius:14px;background:#F2EBE4!important;color:#141210;box-shadow:none}
+.be-c-ticket-panel label p{color:#141210!important}
+.be-c-ticket-panel label p.text-sm{color:#5F5852!important}
+.be-c-ticket-panel label input[type=radio]{accent-color:#F08C46}
+.be-c-ticket-panel button{width:100%;padding:17px;border:0;border-radius:999px;background:#F08C46!important;color:#141210!important;font-size:17px;font-weight:800;box-shadow:none!important}
+.be-c-ticket-panel button:disabled{opacity:.55}
+.be-c-share>div{margin:0!important}

@@ -13,10 +13,11 @@ if(new URL(base).hostname!=='127.0.0.1'||new URL(mock).hostname!=='127.0.0.1') {
 fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const errors=[];
+let activeStep='browser setup';
 const externalRequests=[];
 const failedRequests=[];
 const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-page.on('pageerror',e=>errors.push(e.message));
+page.on('pageerror',e=>errors.push(`${activeStep} at ${page.url()}: ${e.message}`));
 page.on('requestfailed', request => {
   const requestUrl = request.url();
   const wasIntentionallyBlocked = externalRequests.some(entry => entry.endsWith(requestUrl));
@@ -50,6 +51,7 @@ const checkWidth=async(label)=>{
 };
 const shot=async(name,fullPage=false)=>page.screenshot({path:path.join(out,name+'.png'),fullPage});
 const navigate=async(route,selector,label)=>{
+  activeStep=label;
   const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
   if(!response||!response.ok())throw new Error(`Navigation failed for ${label}: HTTP ${response?.status()??'no response'} at ${base+route}`);
   await page.locator(selector).waitFor({state:'visible'});
@@ -62,6 +64,7 @@ await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
 await shot('home-390-bottom');
 await checkWidth('home bottom');
 for(const [id,label] of [['pop','popularno'],['cat','kategorije'],['city','gradovi']]){
+ activeStep=`home tab ${label}`;
  const tab=page.getByRole('tab',{name:new RegExp(label,'i')});
  const count=await tab.count();
  if(count!==1)throw new Error(`Expected exactly one "${label}" tab, found ${count}`);
@@ -88,6 +91,7 @@ await page.getByText('Nepoznata kategorija: unknown-slug').waitFor({state:'visib
 await shot('search-unknown-category');
 
 for(const route of ['/events/zeljko-joksimovic-ljubuski/seats','/checkout']){
+ activeStep=`route isolation ${route}`;
  await page.goto(base+route,{waitUntil:'domcontentloaded'});
  const has=await page.locator('.be-c').count();
  if(has)throw new Error(`Version C .be-c leaked into ${route}`);

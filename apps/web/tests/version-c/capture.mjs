@@ -130,6 +130,8 @@ for(const width of [768,1280]){
  await shot('event-'+width);
 }
 
+// Account portal captures must run at the intended mobile viewport, not inherit the 1280px desktop viewport from the preceding responsive pass.
+await page.setViewportSize({width:390,height:844});
 await navigate('/register','input[placeholder="Ime i prezime"]','registration page');
 await page.getByPlaceholder('Ime i prezime').fill('Test Korisnik');
 await page.getByPlaceholder('Email').fill('test.user@example.com');

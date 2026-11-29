@@ -5,6 +5,7 @@ on:
     branches:
       - feature/version-c-exact-reference
       - feature/version-c-mobile-polish
+      - feature/version-c-event-page-fixes
 
 permissions:
   contents: read

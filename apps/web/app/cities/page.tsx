@@ -58,7 +58,7 @@ export default async function CitiesPage() {
   }
 
   return (
-    <div className="bg-[#fff5eb] py-10 text-[#191923]">
+    <div className="min-h-screen bg-[#fff5eb] pb-[calc(180px+env(safe-area-inset-bottom))] pt-10 text-[#191923]">
       <CitiesDirectory cities={cities} />
     </div>
   );

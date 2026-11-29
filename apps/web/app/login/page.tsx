@@ -1,11 +1,13 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getAccessToken, setTokens } from '@/lib/auth';\nimport { useLanguage } from '@/components/LanguageProvider';
+import { getAccessToken, setTokens } from '@/lib/auth';
+import { useLanguage } from '@/components/LanguageProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
-export default function Login() {\n  const { t } = useLanguage();
+export default function Login() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');

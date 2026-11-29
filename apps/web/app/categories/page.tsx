@@ -1,5 +1,5 @@
 export const dynamic = 'force-dynamic';
-import { EmptyState } from '@/components/ui';
+import { DirectoryIntro, DirectoryEmptyState } from '@/components/LocalizedDirectory';
 
 export const metadata = { title: 'Kategorije · BALKAN EVENTS' };
 
@@ -12,10 +12,9 @@ export default async function CategoriesPage() {
   return (
     <div className="min-h-screen bg-[#fff5eb] pb-8 pt-20 text-[#191923]">
       <div className="mx-auto max-w-6xl px-5">
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Kategorije</h1>
-        <p className="mt-1 text-[#81766f]">Istraži događaje po tipu.</p>
+        <DirectoryIntro type="categories" />
         {cats.length === 0 ? (
-          <div className="mt-10"><EmptyState title="Nema kategorija" description="Katalog se učitava ili API nije dostupan." /></div>
+          <DirectoryEmptyState />
         ) : (
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {cats.map(c => (

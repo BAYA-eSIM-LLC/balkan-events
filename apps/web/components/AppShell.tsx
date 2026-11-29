@@ -12,7 +12,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main id="main" className="pt-16 pb-28 md:pb-8">{children}</main>
+      <main id="main" className="pt-[70px] pb-28 md:pb-8">{children}</main>
       <Footer />
       <BottomNav />
     </>

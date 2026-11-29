@@ -1,3 +1,4 @@
+'use client';
 import Link from 'next/link';
 import { useLanguage } from '@/components/LanguageProvider';
 
@@ -6,11 +7,11 @@ export default function Footer() {
   return (
     <footer className="be-site-footer">
       <div className="be-site-footer-inner">
-        <nav aria-label="Informacije">
+        <nav aria-label={t("terms")}>
           <Link href="/privacy">{t("privacy")}</Link>
           <Link href="/terms">{t("terms")}</Link>
         </nav>
-        <nav aria-label="Podrška">
+        <nav aria-label={t("support")}>
           <Link href="/refund">{t("refund")}</Link>
           <Link href="/support">{t("support")}</Link>
         </nav>

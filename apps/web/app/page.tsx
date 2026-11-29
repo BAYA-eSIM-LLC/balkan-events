@@ -88,7 +88,7 @@ function EventTile({ event, price }: { event: EventItem; price?: number }) {
   return (
     <Link href={`/events/${event.slug}`} className="be-home-event-card">
       <div className="be-home-event-image">
-        <img src={event.image_url || "/hero-festival.jpg"} alt={event.title} loading="lazy" />
+        <SafeEventImage src={event.image_url} title={event.title} loading="lazy" />
         <span className="be-home-event-date"><strong>{day}</strong><small>{month}</small></span>
       </div>
       <div className="be-home-event-body">

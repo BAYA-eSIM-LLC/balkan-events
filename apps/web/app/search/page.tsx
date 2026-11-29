@@ -9,7 +9,8 @@ import { useLanguage } from '@/components/LanguageProvider';
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type Category = { id: number; slug: string; name: string };
 
-function SearchContent() {\n  const { t } = useLanguage();
+function SearchContent() {
+  const { t } = useLanguage();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();

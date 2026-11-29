@@ -324,7 +324,7 @@ button,input { font:inherit; }
 .be-v22-wrap { width:min(100% - 2.5rem,1180px); margin-inline:auto; }
 .be-v22-hero { width:100vw; margin:-24px calc(50% - 50vw) 0; padding:7px max(1.25rem,calc((100vw - 1180px)/2)) 0; }
 .be-v22-carousel { position:relative; isolation:isolate; min-height:clamp(340px,38vw,470px); overflow:hidden; border-radius:26px; background:#2a1209; color:#fff; box-shadow:0 14px 36px #3c140033; }
-.be-v22-slide { position:absolute; inset:0; z-index:-1; background-position:center; background-size:cover; opacity:0; transition:opacity .65s ease; }
+.be-v22-slide { position:absolute; inset:0; z-index:0; background-position:center; background-size:cover; opacity:0; transition:opacity .65s ease; }
 .be-v22-slide.is-active { opacity:1; }
 .be-v22-slide-copy { position:relative; z-index:1; display:flex; min-height:clamp(340px,38vw,470px); flex-direction:column; align-items:flex-start; justify-content:center; padding:clamp(2rem,7vw,5.5rem); animation:be-v22-enter .45s ease both; }
 @keyframes be-v22-enter { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }

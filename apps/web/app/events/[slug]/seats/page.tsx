@@ -44,7 +44,7 @@ export default function SeatMapPage() {
       } catch { setErr(t('seatMapLoadError')); }
       setLoading(false);
     })();
-  }, [slug]);
+  }, [slug, t]);
 
   const toggle = (seat: any) => {
     if (seat.status !== 'FREE') return;
@@ -104,18 +104,18 @@ export default function SeatMapPage() {
     }
   };
 
-  if (loading) return <div className="min-h-screen bg-[#101B35] text-white flex items-center justify-center">Učitavanje mape...</div>;
+  if (loading) return <div className="min-h-screen bg-[#101B35] text-white flex items-center justify-center">{t("seatMapLoading")}</div>;
   if (err && !map) return <div className="min-h-screen bg-[#101B35] text-white p-8">{err}</div>;
   if (!map) return (
     <main className="be-seat-empty-page">
       <section className="be-seat-empty-card">
         <span className="be-seat-empty-icon" aria-hidden="true">⌖</span>
-        <p className="be-seat-empty-eyebrow">BALKAN EVENTS · SJEDIŠTA</p>
-        <h1>Mapa sjedišta nije dostupna</h1>
+        <p className="be-seat-empty-eyebrow">{t("seatMapEyebrow")}</p>
+        <h1>{t("seatMapUnavailable")}</h1>
         <p className="be-seat-empty-copy">
-          Za ovaj događaj organizator nije postavio raspored sjedišta. Vrati se na stranicu događaja i provjeri dostupne informacije o ulaznicama.
+          {t("seatMapUnavailableText")}
         </p>
-        <a href={`/events/${slug}`} className="be-seat-empty-back">← Nazad na događaj</a>
+        <a href={`/events/${slug}`} className="be-seat-empty-back">← {t("backToEvent")}</a>
       </section>
     </main>
   );
@@ -124,7 +124,7 @@ export default function SeatMapPage() {
     <div className="min-h-screen bg-[#0b1224] text-white pb-28">
       <header className="sticky top-0 z-30 bg-[#101B35]/95 backdrop-blur border-b border-white/10 px-4 py-3 flex items-center justify-between">
         <a href={`/events/${slug}`} className="text-sm text-white/70">← {event?.title || t('event')}</a>
-        <span className="text-xs text-white/50">{map.stats?.free} slobodno / {map.stats?.total}</span>
+        <span className="text-xs text-white/50">{map.stats?.free} {t("freeSeat")} / {map.stats?.total}</span>
       </header>
 
       <div className="relative h-[62vh] overflow-hidden touch-none" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
@@ -132,7 +132,7 @@ export default function SeatMapPage() {
           className="origin-center transition-transform duration-75"
           style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` }}
         >
-          <div className="mx-auto mt-6 mb-4 w-48 h-6 bg-gradient-to-b from-white/20 to-transparent rounded-t-full text-center text-[10px] tracking-[0.3em] text-white/50 pt-1">BINA</div>
+          <div className="mx-auto mt-6 mb-4 w-48 h-6 bg-gradient-to-b from-white/20 to-transparent rounded-t-full text-center text-[10px] tracking-[0.3em] text-white/50 pt-1">{t("stageLabel")}</div>
           <div className="px-4 space-y-6">
             {map.sectors.map((sector: any) => {
               const color = sector.color || TYPE_COLOR[sector.sector_type] || TYPE_COLOR.STANDARD;
@@ -143,7 +143,7 @@ export default function SeatMapPage() {
                     <span className="text-[10px] text-white/40">{sector.sector_type} · {sector.base_price} {sector.currency}</span>
                   </div>
                   {sector.is_numbered === false ? (
-                    <p className="text-xs text-white/50 px-1">Stajanje · kapacitet {sector.capacity || '—'}</p>
+                    <p className="text-xs text-white/50 px-1">{t("standingCapacity")} {sector.capacity || '—'}</p>
                   ) : (
                     sector.rows.map((row: any) => (
                       <div key={row.id} className="flex items-center gap-1.5 mb-1">
@@ -183,9 +183,9 @@ export default function SeatMapPage() {
         </div>
 
         <div className="absolute left-3 bottom-3 flex gap-2 text-[10px]">
-          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#8B5CF6]" />Slobodno</span>
-          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#E5AD54]" />Odabrano</span>
-          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-zinc-700" />Prodano</span>
+          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#8B5CF6]" />{t("freeSeat")}</span>
+          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#E5AD54]" />{t("selectedSeat")}</span>
+          <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-zinc-700" />{t("soldSeat")}</span>
         </div>
       </div>
 
@@ -194,7 +194,7 @@ export default function SeatMapPage() {
           {selected.map(id => {
             const f = findSeat(id);
             if (!f) return null;
-            return <p key={id}>{f.sector.name} · red {f.row.label} · sjedište {f.seat.number} · {f.seat.price.toFixed(2)} EUR</p>;
+            return <p key={id}>{f.sector.name} · {t("rowLabel")} {f.row.label} · {t("seatLabel")} {f.seat.number} · {f.seat.price.toFixed(2)} EUR</p>;
           })}
         </div>
       )}
@@ -202,7 +202,7 @@ export default function SeatMapPage() {
 
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#101B35] border-t border-white/10 px-4 py-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs text-white/50">{selected.length} ulaznica</p>
+          <p className="text-xs text-white/50">{selected.length} {t("ticketsCount")}</p>
           <p className="text-lg font-bold text-[#E5AD54]">{total.toFixed(2)} EUR</p>
         </div>
         <button

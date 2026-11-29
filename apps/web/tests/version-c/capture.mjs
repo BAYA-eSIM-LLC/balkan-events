@@ -138,6 +138,8 @@ await page.getByRole('button',{name:'Registruj se'}).click();
 await page.waitForURL('**/profile');
 await page.getByRole('heading',{name:'Moj profil'}).waitFor({state:'visible'});
 await page.getByText('test.user@example.com').first().waitFor({state:'visible'});
+await page.getByRole('link',{name:'Test Korisnik'}).waitFor({state:'visible'});
+if(await page.getByRole('link',{name:'Prijava'}).count()) throw new Error('Header still shows Prijava after successful registration');
 await page.getByText('Moje ulaznice').waitFor({state:'visible'});
 await shot('profile-390');
 await page.getByRole('link',{name:/Moje ulaznice/}).click();
@@ -150,6 +152,8 @@ await page.getByPlaceholder('Lozinka').fill('StrongPass123');
 await page.getByRole('button',{name:'Prijavi se'}).click();
 await page.waitForURL('**/profile');
 await page.getByRole('heading',{name:'Moj profil'}).waitFor({state:'visible'});
+await page.getByRole('link',{name:'Test Korisnik'}).waitFor({state:'visible'});
+if(await page.getByRole('link',{name:'Prijava'}).count()) throw new Error('Header still shows Prijava after successful login');
 await shot('login-success-390');
 
 if(externalRequests.length)console.log('Blocked external requests (never sent):',externalRequests.join(' | '));

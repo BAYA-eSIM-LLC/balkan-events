@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/components/LanguageProvider';
 
 const items = [
-  { href: '/', label: 'Početna', icon: 'M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9.5 20v-6h5v6' },
+  { href: '/', key: 'home' as const, icon: 'M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9.5 20v-6h5v6' },
   { href: '/search', key: 'search' as const, icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
   { href: '/cities', key: 'cities' as const, icon: 'M12 21s7-4.4 7-11a7 7 0 10-14 0c0 6.6 7 11 7 11zm0-8.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z' },
 ];

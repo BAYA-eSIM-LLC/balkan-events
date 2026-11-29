@@ -17,7 +17,18 @@ const externalRequests=[];
 const failedRequests=[];
 const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
 page.on('pageerror',e=>errors.push(e.message));
-page.on('requestfailed',request=>{\n  const origin=new URL(request.url()).origin;\n  if(origin===baseOrigin||origin===mockOrigin)failedRequests.push(`${request.method()} ${request.url()} :: ${request.failure()?.errorText||'unknown'}`);\n});
+page.on('requestfailed', request => {
+  const requestUrl = request.url();
+  const wasIntentionallyBlocked = externalRequests.some(entry => entry.endsWith(requestUrl));
+  if (wasIntentionallyBlocked) return;
+
+  const origin = new URL(requestUrl).origin;
+  if (origin === baseOrigin || origin === mockOrigin) {
+    failedRequests.push(
+      `${request.method()} ${requestUrl} :: ${request.failure()?.errorText || 'unknown'}`
+    );
+  }
+});
 
 await page.route('**/*',async route=>{
   const requestUrl=new URL(route.request().url());

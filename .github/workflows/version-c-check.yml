@@ -103,7 +103,20 @@ jobs:
           INTERNAL_API_URL: http://127.0.0.1:8000
 
       - name: Capture responsive screenshots and verify route isolation
-        run: node tests/version-c/capture.mjs
+        run: |
+          set +e
+          node tests/version-c/capture.mjs 2>&1 | tee /tmp/version-c-capture.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=Version C browser checks failed::Capture exited with status $status"
+            echo "===== Capture test output (URL, step, and error) ====="
+            cat /tmp/version-c-capture.log || true
+            echo "===== Mock API log ====="
+            cat /tmp/version-c-mock.log || true
+            echo "===== Next.js server log ====="
+            cat /tmp/version-c-next.log || true
+            exit "$status"
+          fi
         env:
           BASE_URL: http://127.0.0.1:3000
           MOCK_API_URL: http://127.0.0.1:8000

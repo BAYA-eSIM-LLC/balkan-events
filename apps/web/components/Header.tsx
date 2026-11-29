@@ -81,9 +81,9 @@ export default function Header() {
   return (
     <header className="be-site-header">
       <div className="be-site-header-inner">
-        <Link href="/" aria-label="Balkan Events početna" className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline">
+        <a href="/" aria-label="Balkan Events početna" className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline">
           Balkan Events
-        </Link>
+        </a>
         <nav className="be-site-desktop-nav" aria-label={t("events")}>
           <Link href="/search">{t("events")}</Link><Link href="/categories">{t("categories")}</Link><Link href="/cities">{t("cities")}</Link>
         </nav>

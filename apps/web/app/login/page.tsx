@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getAccessToken, setTokens } from '@/lib/auth';
+import { getAccessToken, getAdminAccessToken, setTokens, setAdminTokens } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
@@ -14,36 +14,35 @@ export default function Login() {
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [err, setErr] = useState('');
 
-  useEffect(() => {
-    const token = getAccessToken();
-    if (token) {
-      window.location.href = '/profile';
-    }
-  }, []);
-
-  function roleFromToken(token: string): string | undefined {
-    try {
-      const payload = token.split('.')[1];
-      const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-      return json.role;
-    } catch {
-      return undefined;
-    }
+  function isAdminDestination() {
+    const next = new URLSearchParams(window.location.search).get('next') || '';
+    return next === '/admin' || next.startsWith('/admin/');
   }
 
-  function finish(token: string, refresh?: string) {
-    if (refresh) setTokens(token, refresh);
-    else localStorage.setItem('token', token);
-    const params = new URLSearchParams(window.location.search);
-    const next = params.get('next');
-    if (next && next.startsWith('/')) {
-      window.location.href = next;
+  useEffect(() => {
+    if (isAdminDestination()) {
+      if (getAdminAccessToken()) window.location.href = new URLSearchParams(window.location.search).get('next') || '/admin';
       return;
     }
-    const role = roleFromToken(token);
-    const r = (role || '').toUpperCase();
-    if (r === 'ADMIN' || r === 'SUPERADMIN') {
-      window.location.href = '/admin';
+    if (getAccessToken()) window.location.href = '/profile';
+  }, []);
+
+  function finish(token: string, refresh?: string) {
+    const params = new URLSearchParams(window.location.search);
+    const next = params.get('next');
+    const adminLogin = isAdminDestination();
+
+    if (adminLogin) {
+      if (refresh) setAdminTokens(token, refresh);
+      else localStorage.setItem('admin_token', token);
+      window.location.href = next || '/admin';
+      return;
+    }
+
+    if (refresh) setTokens(token, refresh);
+    else localStorage.setItem('token', token);
+    if (next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')) {
+      window.location.href = next;
       return;
     }
     window.location.href = '/profile';
@@ -53,18 +52,18 @@ export default function Login() {
     e.preventDefault();
     setErr('');
     try {
-    const res = await fetch(`${API}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    if (!res.ok) { const d = await res.json().catch(() => ({})); setErr(d.detail || 'Prijava nije uspjela. Provjeri podatke.'); return; }
-    const data = await res.json();
-    if (data.mfa_required && data.mfa_token) {
-      setMfaToken(data.mfa_token);
-      return;
-    }
-    finish(data.access_token, data.refresh_token);
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) { const d = await res.json().catch(() => ({})); setErr(d.detail || 'Prijava nije uspjela. Provjeri podatke.'); return; }
+      const data = await res.json();
+      if (data.mfa_required && data.mfa_token) {
+        setMfaToken(data.mfa_token);
+        return;
+      }
+      finish(data.access_token, data.refresh_token);
     } catch { setErr('Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.'); }
   }
 
@@ -72,14 +71,14 @@ export default function Login() {
     e.preventDefault();
     setErr('');
     try {
-    const res = await fetch(`${API}/auth/mfa/confirm`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mfa_token: mfaToken, code }),
-    });
-    if (!res.ok) { setErr('Kod nije ispravan ili je istekao.'); return; }
-    const data = await res.json();
-    finish(data.access_token, data.refresh_token);
+      const res = await fetch(`${API}/auth/mfa/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mfa_token: mfaToken, code }),
+      });
+      if (!res.ok) { setErr('Kod nije ispravan ili je istekao.'); return; }
+      const data = await res.json();
+      finish(data.access_token, data.refresh_token);
     } catch { setErr('Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.'); }
   }
 

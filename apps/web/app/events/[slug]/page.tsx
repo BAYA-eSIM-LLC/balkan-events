@@ -1,4 +1,5 @@
-import { fetchEventBySlug, formatDate } from "@/lib/api";
+import { fetchEventBySlug } from "@/lib/api";
+import LocalizedDate from "@/components/LocalizedDate";
 import Link from "next/link";
 import BuyTickets from "./BuyTickets";
 import { notFound } from "next/navigation";
@@ -37,7 +38,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       <section className="be-c-event-panel be-c-event-summary">
         <span className="be-c-eyebrow"><LocalizedText k="event" /></span>
         <h1>{event.title}</h1>
-        <div>{event.city&&<span>{event.city}{event.country?`, ${event.country}`:""}<br/></span>}{formatDate(event.start_at,event.timezone)}{event.venue_name?<><br/>{event.venue_name}</>:null}</div>
+        <div>{event.city&&<span>{event.city}{event.country?`, ${event.country}`:""}<br/></span>}<LocalizedDate value={event.start_at} timezone={event.timezone || "Europe/Sarajevo"} />{event.venue_name?<><br/>{event.venue_name}</>:null}</div>
         {event.start_at&&<div className="be-c-countdown"><Countdown date={event.start_at}/></div>}
         {event.short_description&&<p>{event.short_description}</p>}
       </section>

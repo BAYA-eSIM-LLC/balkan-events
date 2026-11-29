@@ -322,7 +322,7 @@ button,input { font:inherit; }
 /* BALKAN EVENTS v2.2 — warm, editorial ticketing homepage */
 .app-body { background:linear-gradient(180deg,#FFFAF6 0%,#FFF1E6 55%,#FFF8F2 100%); }
 .be-header { background:rgba(255,250,246,.94); border-bottom-color:#f0dfd2; }
-.be-v22-home { padding:0 0 3rem; color:#1c1a1f; } background:linear-gradient(180deg,#FFFAF6 0%,#FFF1E6 55%,#FFF8F2 100%);
+.be-v22-home { padding:0 0 3rem; color:#1c1a1f; background:linear-gradient(180deg,#FFFAF6 0%,#FFF1E6 55%,#FFF8F2 100%); }
 .be-v22-wrap { width:min(100% - 2.5rem,1180px); margin-inline:auto; }
 .be-v22-hero { width:100vw; margin:-24px calc(50% - 50vw) 0; padding:7px max(1.25rem,calc((100vw - 1180px)/2)) 0; }
 .be-v22-carousel { position:relative; isolation:isolate; min-height:clamp(340px,38vw,470px); overflow:hidden; border-radius:26px; background:#2a1209; color:#fff; box-shadow:0 14px 36px #3c140033; }

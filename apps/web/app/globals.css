@@ -450,3 +450,15 @@ button,input { font:inherit; }
   .be-v22-final-cta { margin-top:22px; border-radius:17px; padding:27px 23px; }.be-v22-final-cta h2 { font-size:37px; }
 }
 @media(prefers-reduced-motion:reduce) { .be-v22-slide-copy { animation:none; }.be-v22-slide { transition:none; } }
+
+
+/* iPhone refinement for the clean v2.2 hero and photographic city tiles */
+@media(max-width:640px) {
+  .be-v22-carousel { min-height:405px; }
+  .be-v22-slide-copy { min-height:405px; padding:72px 25px 72px; }
+  .be-v22-slide-copy h1 { max-width:12ch; margin-top:27px; font-size:clamp(2.35rem,10.2vw,2.85rem); line-height:1.04; letter-spacing:-.06em; }
+  .be-v22-slide-copy h1 em { margin-top:3px; font-size:1.08em; }
+  .be-v22-slide-copy p { max-width:29ch; margin-top:14px; font-size:13px; }
+  .be-v22-button { min-height:49px; margin-top:20px; }
+  .be-v22-city { background-position:center; background-size:cover; }
+}

@@ -2,7 +2,7 @@ name: Frontend Tests
 
 on:
   push:
-    branches: [develop, fix/production-homepage-warm-design]
+    branches: [develop, fix/production-homepage-warm-design, feature/full-public-site-translations]
   pull_request:
     branches: [develop, main, super-admin-dashboard]
   workflow_dispatch:

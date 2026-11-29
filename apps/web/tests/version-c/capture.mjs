@@ -16,7 +16,9 @@ await shot('home-390-top');
 await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));await shot('home-390-bottom');await checkWidth('home bottom');
 for(const [id,label] of [['pop','popularno'],['cat','kategorije'],['city','gradovi']]){
  const tab=page.getByRole('tab',{name:new RegExp(label,'i')});
- if(await tab.count())await tab.click();
+ const count=await tab.count();
+ if(count!==1)throw new Error(`Expected exactly one "${label}" tab, found ${count}`);
+ await tab.click();
  await page.waitForTimeout(250);
  await shot('home-390-'+id);
  await checkWidth('home tab '+id);

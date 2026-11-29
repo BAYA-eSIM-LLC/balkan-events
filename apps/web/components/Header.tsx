@@ -61,7 +61,7 @@ export default function Header() {
               <button onClick={logout} className="be-site-logout">{t("logout")}</button>
             </>
           ) : <Link href="/login" className="be-site-login">{t("login")}</Link>}
-          <button type="button" onClick={() => setOpen(!open)} className="be-site-menu" aria-label={open ? "Zatvori meni" : "Otvori meni"} aria-expanded={open}>
+          <button type="button" onClick={() => setOpen(!open)} className="be-site-menu" aria-label={open ? t("closeMenu") : t("openMenu")} aria-expanded={open}>
             <span/><span/><span/>
           </button>
         </div>
@@ -70,7 +70,7 @@ export default function Header() {
         <Link href="/search" onClick={() => setOpen(false)}>{t("events")}</Link>
         <Link href="/categories" onClick={() => setOpen(false)}>{t("categories")}</Link>
         <Link href="/cities" onClick={() => setOpen(false)}>{t("cities")}</Link>
-        {user ? <Link href="/profile" onClick={() => setOpen(false)}>{t("home")}</Link> : <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
+        {user ? <Link href="/profile" onClick={() => setOpen(false)}>{t("profile")}</Link> : <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
       </nav>}
     </header>
   );

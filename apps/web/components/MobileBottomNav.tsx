@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 const items = [
   { href: '/', label: 'Početna', icon: '⌂' },
   { href: '/search', label: 'Pretraga', icon: '⌕' },
-  { href: '/cities', label: 'Gradovi', icon: '⌖' },
+  { href: '/search', label: 'Gradovi', icon: '⌖' },
   { href: '/profile', label: 'Profil', icon: '♙' },
 ];
 

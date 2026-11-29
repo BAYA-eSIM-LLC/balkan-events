@@ -7,11 +7,11 @@ import { useLanguage } from "@/components/LanguageProvider";
 type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string };
 const colors = ["#23363F","#4A2A1C","#2E2A4A","#34402C","#4A302A","#2C3558","#34452E","#14506E"];
 const categories = [
-  { key:"categoryConcerts", slug:"concerts" },
-  { key:"categoryFestivals", slug:"festivals" },
-  { key:"categorySports", slug:"sports" },
-  { key:"categoryTheatre", slug:"theatre" },
-  { key:"categoryCulture", slug:"culture" },
+  { key:"categoryConcerts", slug:"koncerti" },
+  { key:"categoryFestivals", slug:"festivali" },
+  { key:"categorySports", slug:"sport" },
+  { key:"categoryTheatre", slug:"teatar" },
+  { key:"categoryCulture", slug:"kultura" },
   { key:"categoryNightlife", slug:"nightlife" },
 ] as const;
 const cities = ["Mostar","Sarajevo","Beograd","Zagreb","Split"];

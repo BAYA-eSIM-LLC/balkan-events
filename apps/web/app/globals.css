@@ -280,3 +280,8 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   .be-bottom-nav { bottom:calc(10px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion:reduce) { .be-home-category,.be-home-event-card { transition:none; } }
+
+@media (min-width:768px) {
+  .be-bottom-nav { display:none; }
+  .be-site-footer { padding-bottom:30px; }
+}

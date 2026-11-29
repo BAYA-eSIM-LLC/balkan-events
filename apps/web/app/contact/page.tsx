@@ -50,7 +50,7 @@ export default function Contact() {
               className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-500 resize-none"
             />
             <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-medium">
-              Pošalji
+              {t("send")}
             </button>
           </form>
         )}

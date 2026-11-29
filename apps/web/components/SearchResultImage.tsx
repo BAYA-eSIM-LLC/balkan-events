@@ -21,7 +21,6 @@ export default function SearchResultImage({ src, title }: { src?: string | null;
       alt={title}
       loading="eager"
       decoding="async"
-      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
   );

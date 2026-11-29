@@ -107,8 +107,8 @@ export default async function Home() {
         </section>
 
         <section className="v5-section">
-          <div className="v5-heading"><div><span className="v5-kicker">DOŽIVI GRADOVE</span><h2>Izaberi grad</h2></div><Link href="/cities">Svi gradovi <b>↗</b></Link></div>
-          <div className="v5-cities">{cities.map((city, i) => <Link key={city} href={`/search?q=${encodeURIComponent(city)}`}><small>0{i + 1}</small><strong>{city}</strong><span>Otkrij događaje ↗</span></Link>)}</div>
+          <div className="v5-heading"><div><span className="v5-kicker">DOŽIVI GRADOVE</span><h2>Izaberi grad</h2></div><Link href="/search">Svi gradovi <b>↗</b></Link></div>
+          <div className="v5-cities">{cities.map((city, i) => <Link key={city} href={`/search?city=${encodeURIComponent(city)}`}><small>0{i + 1}</small><strong>{city}</strong><span>Otkrij događaje ↗</span></Link>)}</div>
         </section>
 
         <section className="v5-trust"><div><b>♧</b><span><strong>Sigurna kupovina</strong>Jednostavno i pouzdano plaćanje</span></div><div><b>▣</b><span><strong>E-ulaznica</strong>Ulaznica odmah nakon kupovine</span></div><div><b>✦</b><span><strong>Podrška 24/7</strong>Uvijek smo uz tebe</span></div><div><b>↗</b><span><strong>Sve na jednom mjestu</strong>Događaji širom Balkana</span></div></section>

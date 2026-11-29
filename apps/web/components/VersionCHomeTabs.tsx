@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";\nimport { useLanguage } from "@/components/LanguageProvider";
+import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string };
 const colors = ["#23363F","#4A2A1C","#2E2A4A","#34402C","#4A302A","#2C3558","#34452E","#14506E"];
@@ -21,7 +22,8 @@ function time(value:string, timezone?:string) {
   return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("bs-BA",{hour:"2-digit",minute:"2-digit",timeZone:timezone||"Europe/Sarajevo"}).format(date);
 }
 export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
-  const { t } = useLanguage();\n  const [tab,setTab]=useState<"pop"|"cat"|"city">("pop");
+  const { t } = useLanguage();
+  const [tab,setTab]=useState<"pop"|"cat"|"city">("pop");
   const [mounted,setMounted]=useState(false);
   useEffect(()=>setMounted(true),[]);
   const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone).day:"",month:mounted?dateParts(e.start_at,e.timezone).month:""})) :

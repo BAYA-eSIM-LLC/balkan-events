@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useLanguage } from '@/components/LanguageProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -14,6 +15,7 @@ const TYPE_COLOR: Record<string, string> = {
 };
 
 export default function SeatMapPage() {
+  const { t } = useLanguage();
   const params = useParams();
   const slug = params.slug as string;
   const router = useRouter();
@@ -32,14 +34,14 @@ export default function SeatMapPage() {
     (async () => {
       try {
         const er = await fetch(`${API}/events/slug/${slug}`);
-        if (!er.ok) { setErr('Događaj nije pronađen'); setLoading(false); return; }
+        if (!er.ok) { setErr(t('eventNotFound')); setLoading(false); return; }
         const ev = await er.json();
         setEvent(ev);
         const mr = await fetch(`${API}/seat-maps/event/${ev.id}`);
         const md = await mr.json();
         const sm = md?.sectors ? md : md?.seat_map;
         setMap(sm || null);
-      } catch { setErr('Greška pri učitavanju'); }
+      } catch { setErr(t('seatMapLoadError')); }
       setLoading(false);
     })();
   }, [slug]);
@@ -86,7 +88,7 @@ export default function SeatMapPage() {
       });
       if (!rr.ok) {
         const d = await rr.json().catch(() => ({}));
-        throw new Error(d.detail || 'Rezervacija nije uspjela');
+        throw new Error(d.detail || t('reserveFailed'));
       }
       const cr = await fetch(`${API}/seat-maps/checkout`, {
         method: 'POST',
@@ -94,10 +96,10 @@ export default function SeatMapPage() {
         body: JSON.stringify({ seat_ids: selected }),
       });
       const cd = await cr.json();
-      if (!cr.ok) throw new Error(cd.detail || 'Checkout nije uspio');
+      if (!cr.ok) throw new Error(cd.detail || t('seatCheckoutFailed'));
       router.push(`/checkout?order=${cd.order_id}`);
     } catch (e: any) {
-      setErr(e.message || 'Greška');
+      setErr(e.message || t('error'));
       setBusy(false);
     }
   };
@@ -121,7 +123,7 @@ export default function SeatMapPage() {
   return (
     <div className="min-h-screen bg-[#0b1224] text-white pb-28">
       <header className="sticky top-0 z-30 bg-[#101B35]/95 backdrop-blur border-b border-white/10 px-4 py-3 flex items-center justify-between">
-        <a href={`/events/${slug}`} className="text-sm text-white/70">← {event?.title || 'Događaj'}</a>
+        <a href={`/events/${slug}`} className="text-sm text-white/70">← {event?.title || t('event')}</a>
         <span className="text-xs text-white/50">{map.stats?.free} slobodno / {map.stats?.total}</span>
       </header>
 
@@ -208,7 +210,7 @@ export default function SeatMapPage() {
           disabled={!selected.length || busy}
           className="bg-[#E5AD54] text-[#101B35] font-bold px-5 py-3 rounded-xl text-sm disabled:opacity-40"
         >
-          {busy ? 'Rezerviram...' : 'NASTAVI NA PLAĆANJE'}
+          {busy ? t('reserveInProgress') : t('continuePayment')}
         </button>
       </div>
     </div>

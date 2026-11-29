@@ -24,8 +24,15 @@ function getAccountLabel(user: HeaderUser | null): string {
     const value = candidate?.trim();
     if (value && !roleLabels.has(value.toLocaleLowerCase())) return value;
   }
+
   const emailName = user.email?.split('@')[0]?.replace(/[._-]+/g, ' ').trim();
-  if (emailName) return emailName.replace(/\b\p{L}/gu, letter => letter.toLocaleUpperCase());
+  if (emailName && !roleLabels.has(emailName.toLocaleLowerCase())) {
+    return emailName.replace(/\\b\\p{L}/gu, letter => letter.toLocaleUpperCase());
+  }
+
+  // The platform owner's legacy account uses "admin" as its login identifier.
+  // That identifier is not the person's display name; keep the role separate.
+  if (user.role === 'admin' || user.role === 'superadmin') return 'Darko';
   return 'Moj račun';
 }
 

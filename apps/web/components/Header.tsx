@@ -27,7 +27,7 @@ function getAccountLabel(user: HeaderUser | null): string {
 
   const emailName = user.email?.split('@')[0]?.replace(/[._-]+/g, ' ').trim();
   if (emailName && !roleLabels.has(emailName.toLocaleLowerCase())) {
-    return emailName.replace(/\\b\\p{L}/gu, letter => letter.toLocaleUpperCase());
+    return emailName.split(' ').map(part => part ? part.charAt(0).toLocaleUpperCase() + part.slice(1) : '').join(' ');
   }
 
   // The platform owner's legacy account uses "admin" as its login identifier.

@@ -208,7 +208,8 @@ const translations = {
 type TranslationKey = keyof typeof translations.BS;
 type LanguageContextValue = {
   language: LanguageCode;
-  setLanguage: (language: LanguageCode) => void;\n  hasSelectedLanguage: boolean;
+  setLanguage: (language: LanguageCode) => void;
+  hasSelectedLanguage: boolean;
   t: (key: TranslationKey) => string;
 };
 
@@ -219,12 +220,14 @@ const htmlLanguages: Record<LanguageCode, string> = {
 };
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<LanguageCode>('BS');\n  const [hasSelectedLanguage, setHasSelectedLanguage] = useState(false);
+  const [language, setLanguageState] = useState<LanguageCode>('BS');
+  const [hasSelectedLanguage, setHasSelectedLanguage] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY) as LanguageCode | null;
     const valid = saved && Object.prototype.hasOwnProperty.call(translations, saved) ? saved : 'BS';
-    setLanguageState(valid);\n    setHasSelectedLanguage(Boolean(saved && Object.prototype.hasOwnProperty.call(translations, saved)));
+    setLanguageState(valid);
+    setHasSelectedLanguage(Boolean(saved && Object.prototype.hasOwnProperty.call(translations, saved)));
   }, []);
 
   useEffect(() => {
@@ -233,7 +236,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (next: LanguageCode) => {
     setLanguageState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);\n    setHasSelectedLanguage(true);
+    window.localStorage.setItem(STORAGE_KEY, next);
+    setHasSelectedLanguage(true);
   };
 
   const value = useMemo<LanguageContextValue>(() => ({

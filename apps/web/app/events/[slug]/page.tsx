@@ -52,7 +52,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
         <h2><LocalizedText k="video" /></h2>
         <div className="be-c-video"><iframe src={`https://www.youtube.com/embed/${videoId}`} title={`${event.title} video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
       </section>}
-      <Sponsors position="EVENT_PAGE" eventId={event.id} title="Sponzori"/>
+      <Sponsors position="EVENT_PAGE" eventId={event.id}/>
       <section className="be-c-event-panel be-c-share-panel">
         <span className="be-c-eyebrow"><LocalizedText k="share" /></span>
         <ShareButtons title={event.title} url={shareUrl}/>

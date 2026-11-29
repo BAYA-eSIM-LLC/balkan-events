@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Countdown from "@/components/Countdown";
 import ShareButtons from "@/components/ShareButtons";
 import Sponsors from "@/components/Sponsors";
+import EventHeroImage from "@/components/EventHeroImage";
 import type { Metadata } from "next";
 
 const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};
@@ -30,7 +31,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
         <strong>Balkan Events</strong>
         <Link href="/login" className="be-c-login">Prijava</Link>
       </header>
-      <div className="be-c-event-image"><img src={img} alt={event.title} loading="eager"/></div>
+      <EventHeroImage src={img} title={event.title}/>
       <section className="be-c-event-panel be-c-event-summary">
         <span className="be-c-eyebrow">DOGAĐAJ</span>
         <h1>{event.title}</h1>
@@ -56,11 +57,10 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       </section>
       <section className="be-c-event-panel be-c-ticket-panel" id="buy">
         <h2>Ulaznice</h2>
-        <Link href={`/events/${slug}/seats`} className="be-c-seats-link">Odaberi sjedište na mapi →</Link>
+        <Link href={`/events/${slug}/seats`} className="be-c-seats-link">Provjeri mapu sjedišta →</Link>
         <BuyTickets eventId={event.id}/>
       </section>
       <Link href="/search" className="be-c-back-to-events">← Nazad na događaje</Link>
-      <div className="be-c-sticky-buy"><a href="#buy">Kupi</a></div>
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
   </div>;

@@ -115,7 +115,7 @@ function SearchContent() {
     updateUrl(q, city, true);
   };
 
-  const categoryTitle = resolvedCategory?.name || (categorySlug ? 'Kategorija nije pronađena' : t('findEvent'));
+  const categoryTitle = resolvedCategory?.name || (categorySlug ? t('unknownCategory') : t('findEvent'));
 
   return (
     <div className="be-c be-c-search-page">
@@ -148,8 +148,8 @@ function SearchContent() {
           <h2>{t("results")}</h2>
           {(loading || (categorySlug && !categoriesLoaded)) && <span>{t("loading")}</span>}
         </div>
-        {categoriesError && <p className="be-c-search-error">Nije moguće učitati kategorije. Pokušaj ponovo kasnije.</p>}
-        {categoryUnknown && <p className="be-c-search-empty">Nepoznata kategorija: {categorySlug}</p>}
+        {categoriesError && <p className="be-c-search-error">{t("categoriesLoadError")}</p>}
+        {categoryUnknown && <p className="be-c-search-empty">{t("unknownCategory")}: {categorySlug}</p>}
         {error && <p className="be-c-search-error">{error}</p>}
         <div className="be-c-search-results">
           {results.map(event => (
@@ -177,7 +177,7 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">Učitavanje...</div></div>}>
+    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">{t("loading")}</div></div>}>
       <SearchContent />
     </Suspense>
   );

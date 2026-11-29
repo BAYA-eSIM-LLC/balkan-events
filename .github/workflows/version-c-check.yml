@@ -6,6 +6,7 @@ on:
       - feature/version-c-exact-reference
       - feature/version-c-mobile-polish
       - feature/version-c-event-page-fixes
+      - feature/customer-account-portal
 
 permissions:
   contents: read

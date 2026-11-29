@@ -1,12 +1,35 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { adminFetch } from '@/lib/admin-api';
+import { authFetch, clearTokens } from '@/lib/auth';
 
-const API = process.env.NEXT_PUBLIC_API_URL || '/api';
-
-function TicketCard({ t, token }: { t: any; token: string }) {
+function TicketCard({ t }: { t: any }) {
   const [full, setFull] = useState(false);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState('');
+
+  async function downloadPdf() {
+    setPdfError('');
+    setPdfLoading(true);
+    try {
+      const response = await authFetch(`/tickets/${t.id}/pdf`, { headers: { Accept: 'application/pdf' } });
+      if (!response.ok) throw new Error('PDF trenutno nije moguće preuzeti. Pokušaj ponovo.');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `balkan-events-ulaznica-${t.code}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      // Allow the browser to begin consuming the blob before releasing its URL.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      setPdfError(error instanceof Error ? error.message : 'Greška pri preuzimanju PDF-a.');
+    } finally {
+      setPdfLoading(false);
+    }
+  }
   const status = t.order_status === 'paid' && !t.is_used ? 'VAŽEĆA' : t.is_used ? 'ISKORIŠTENA' : t.order_status?.toUpperCase();
   const qrUrl = t.qr_png;
   const ticketUrl = `https://balkanevents.org/ticket/${t.code}`;
@@ -14,23 +37,23 @@ function TicketCard({ t, token }: { t: any; token: string }) {
   
   return (
     <>
-      <article className="bg-gradient-to-b from-[#1a1230] to-[#0d0b1f] border border-white/10 rounded-3xl overflow-hidden shadow-xl">
+      <article className="bg-white text-[#191923] border border-black/5 rounded-3xl overflow-hidden shadow-xl">
         {t.event_image && <img src={t.event_image} alt="" className="w-full h-40 object-cover" />}
         <div className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[#d4af77] text-xs tracking-widest">ULAZNICA</p>
+              <p className="text-[#b66c3d] text-xs tracking-widest">ULAZNICA</p>
               <h2 className="text-xl font-bold mt-1">{t.event_title}</h2>
             </div>
-            <span className="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300">{status}</span>
+            <span className="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">{status}</span>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-zinc-300">
-            <div><span className="text-zinc-500">Datum</span><p>{t.start_at ? new Date(t.start_at).toLocaleString('bs-BA') : '—'}</p></div>
-            <div><span className="text-zinc-500">Lokacija</span><p>{t.venue_name || t.city || '—'}</p></div>
-            <div><span className="text-zinc-500">Tip</span><p>{t.ticket_type}</p></div>
-            <div><span className="text-zinc-500">Broj</span><p className="font-mono text-xs">{t.code}</p></div>
-            <div><span className="text-zinc-500">Narudžba</span><p>{t.reference}</p></div>
-            <div><span className="text-zinc-500">Iznos</span><p>{t.total_amount} {t.currency}</p></div>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-[#5d5652]">
+            <div><span className="text-[#88817d]">Datum</span><p>{t.start_at ? new Date(t.start_at).toLocaleString('bs-BA') : '—'}</p></div>
+            <div><span className="text-[#88817d]">Lokacija</span><p>{t.venue_name || t.city || '—'}</p></div>
+            <div><span className="text-[#88817d]">Tip</span><p>{t.ticket_type}</p></div>
+            <div><span className="text-[#88817d]">Broj</span><p className="font-mono text-xs">{t.code}</p></div>
+            <div><span className="text-[#88817d]">Narudžba</span><p>{t.reference}</p></div>
+            <div><span className="text-[#88817d]">Iznos</span><p>{t.total_amount} {t.currency}</p></div>
           </div>
           <div className="mt-4 bg-white rounded-2xl p-4 flex justify-center">
             <img src={qrUrl} alt="QR" className="w-48 h-48" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
@@ -42,15 +65,16 @@ function TicketCard({ t, token }: { t: any; token: string }) {
           </div>
           <div className="mt-2 flex gap-2">
             <button onClick={() => setFull(true)} className="flex-1 bg-white/10 hover:bg-white/15 rounded-xl py-2 text-sm">Puni ekran</button>
-            <a href={`${API}/tickets/${t.id}/pdf`} className="flex-1 bg-violet-600 hover:bg-violet-500 text-center rounded-xl py-2 text-sm">PDF</a>
+            <button type="button" onClick={downloadPdf} disabled={pdfLoading} className="flex-1 bg-[#e98e4f] hover:bg-[#df8042] text-[#191923] text-center rounded-xl py-2 text-sm disabled:opacity-60">{pdfLoading ? "Preuzimanje…" : "Preuzmi PDF"}</button>
           </div>
+          {pdfError && <p role="alert" className="mt-2 text-xs text-rose-700">{pdfError}</p>}
         </div>
       </article>
       {full && (
         <div className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-4" onClick={() => setFull(false)}>
           <img src={qrUrl} alt="QR" className="w-72 h-72 bg-white rounded-2xl p-4" />
           <p className="mt-4 text-white text-sm">{t.event_title} · {t.code}</p>
-          <button className="mt-4 text-zinc-400 text-sm">Zatvori</button>
+          <button className="mt-4 text-[#77716f] text-sm">Zatvori</button>
         </div>
       )}
     </>
@@ -58,50 +82,46 @@ function TicketCard({ t, token }: { t: any; token: string }) {
 }
 
 export default function MyTickets() {
-  const [walletStatus, setWalletStatus] = useState<any>(null);
-  useEffect(() => {
-    fetch((process.env.NEXT_PUBLIC_API_URL || '/api') + '/wallets/status').then(r => r.json()).then(setWalletStatus).catch(() => {});
-  }, []);
   const [tickets, setTickets] = useState<any[]>([]);
   const [needLogin, setNeedLogin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const t = localStorage.getItem('token') || '';
-    setToken(t);
     if (!t) { setNeedLogin(true); setLoading(false); return; }
-    adminFetch('/payments/my-tickets')
-      .then(setTickets)
-      .catch(e => {
-        if (String(e.message).includes('401') || String(e.message).includes('Invalid token')) {
-          localStorage.removeItem('token');
-          setNeedLogin(true);
-        }
+    authFetch('/payments/my-tickets')
+      .then(async response => {
+        if (response.status === 401) { clearTokens(); setNeedLogin(true); return []; }
+        if (!response.ok) throw new Error('Ulaznice trenutno nije moguće učitati.');
+        return response.json();
       })
+      .then(data => { if (Array.isArray(data)) setTickets(data); })
+      .catch(e => setError(e instanceof Error ? e.message : 'Greška pri učitavanju ulaznica.'))
       .finally(() => setLoading(false));
   }, []);
 
   if (needLogin) {
     return (
-      <div className="min-h-screen bg-[#0b0b1f] text-white p-6 flex items-center justify-center">
+      <div className="min-h-screen bg-[#f2ebe4] text-[#191923] p-6 flex items-center justify-center">
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">Moje ulaznice</h1>
-          <p className="text-zinc-400 mb-6">Prijavite se da vidite svoje ulaznice.</p>
-          <Link href="/login?next=/my-tickets" className="inline-block bg-violet-600 text-white px-6 py-3 rounded-xl font-semibold">Prijavi se</Link>
+          <p className="text-[#77716f] mb-6">Prijavite se da vidite svoje ulaznice.</p>
+          <Link href="/login?next=/my-tickets" className="inline-block bg-[#e98e4f] text-[#191923] px-6 py-3 rounded-xl font-semibold">Prijavi se</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#07071a] text-white px-4 py-8">
+    <div className="min-h-screen bg-[#f2ebe4] text-[#191923] px-4 py-8">
       <div className="max-w-lg mx-auto">
-        <h1 className="text-2xl font-bold mb-6">Moje ulaznice</h1>
+        <div className="mb-6 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold">Moje ulaznice</h1><Link href="/profile" className="text-sm text-[#a45c34]">Moj profil</Link></div>
         {loading && <p className="text-zinc-400">Učitavanje...</p>}
+        {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-700">{error}</p>}
         <div className="space-y-6">
-          {tickets.map(t => <TicketCard key={t.id} t={t} token={token} />)}
-          {!loading && tickets.length === 0 && <p className="text-zinc-400">Nema ulaznica.</p>}
+          {tickets.map(t => <TicketCard key={t.id} t={t} />)}
+          {!loading && !error && tickets.length === 0 && <div className="rounded-2xl border border-black/5 bg-white p-6 text-center"><p className="text-[#191923]">Još nemaš kupljenih ulaznica.</p><Link href="/search" className="mt-4 inline-block rounded-full bg-[#e98e4f] px-5 py-3 font-bold text-[#191923]">Pronađi događaje</Link></div>}
         </div>
       </div>
     </div>

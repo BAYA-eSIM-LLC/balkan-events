@@ -16,7 +16,7 @@ const errors=[];
 let activeStep='browser setup';
 const externalRequests=[];
 const failedRequests=[];
-const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+const page=await browser.newPage({acceptDownloads:true,viewport:{width:390,height:844},deviceScaleFactor:1});
 page.on('pageerror',e=>errors.push(`${activeStep} at ${page.url()}: ${e.message}`));
 page.on('requestfailed', request => {
   // Playwright reports requests canceled by a subsequent page navigation as
@@ -103,6 +103,17 @@ await navigate('/search?category=unknown-slug','.be-c-search-page','unknown cate
 await page.getByText('Nepoznata kategorija: unknown-slug').waitFor({state:'visible'});
 await shot('search-unknown-category');
 
+await navigate('/login','form input[type="email"]','login form');
+await page.locator('form input[type="password"]').waitFor({state:'visible'});
+await checkWidth('login form');
+await shot('login-390');
+await navigate('/register','form input[type="email"]','registration form');
+await page.locator('form input[type="password"]').waitFor({state:'visible'});
+const passwordMinLength=await page.locator('form input[type="password"]').getAttribute('minlength');
+if(Number(passwordMinLength)<8)throw new Error('Registration password must require at least 8 characters');
+await checkWidth('registration form');
+await shot('register-390');
+
 for(const route of ['/events/zeljko-joksimovic-ljubuski/seats','/checkout']){
  activeStep=`route isolation ${route}`;
  await page.goto(base+route,{waitUntil:'domcontentloaded'});
@@ -118,6 +129,46 @@ for(const width of [768,1280]){
  await checkWidth('event '+width);
  await shot('event-'+width);
 }
+
+// Account portal captures must run at the intended mobile viewport, not inherit the 1280px desktop viewport from the preceding responsive pass.
+await page.setViewportSize({width:390,height:844});
+await navigate('/register','input[placeholder="Ime i prezime"]','registration page');
+await page.getByPlaceholder('Ime i prezime').fill('Test Korisnik');
+await page.getByPlaceholder('Email').fill('test.user@example.com');
+await page.getByPlaceholder('Lozinka').fill('StrongPass123');
+await page.getByRole('button',{name:'Registruj se'}).click();
+await page.waitForURL('**/profile');
+await page.getByRole('heading',{name:'Moj profil'}).waitFor({state:'visible'});
+await page.getByText('test.user@example.com').first().waitFor({state:'visible'});
+await page.getByRole('link',{name:'Test Korisnik'}).waitFor({state:'visible'});
+if(await page.getByRole('link',{name:'Prijava'}).count()) throw new Error('Header still shows Prijava after successful registration');
+await page.getByText('Moje ulaznice').waitFor({state:'visible'});
+await shot('profile-390');
+await page.getByRole('link',{name:/Moje ulaznice/}).click();
+await page.getByText('Test koncert').waitFor({state:'visible'});
+await shot('my-tickets-390');
+const pdfRequestPromise=page.waitForRequest(request =>
+  request.url().includes('/api/tickets/9001/pdf') && request.method()==='GET'
+);
+await page.getByRole('button',{name:'Preuzmi PDF'}).click();
+const pdfRequest=await pdfRequestPromise;
+const pdfResponse=await pdfRequest.response();
+if(!pdfResponse) throw new Error('Authenticated PDF request returned no HTTP response');
+if(!pdfResponse.ok()) throw new Error(`Authenticated PDF request failed: HTTP ${pdfResponse.status()}`);
+if(!(pdfResponse.headers()['content-type']||'').includes('application/pdf')) throw new Error('Authenticated ticket response is not a PDF');
+const pdfBytes=await pdfResponse.body();
+if(pdfBytes.length<8 || pdfBytes.subarray(0,5).toString()!=='%PDF-') throw new Error('Authenticated ticket response does not contain a valid PDF payload');
+await page.evaluate(()=>localStorage.clear());
+await navigate('/login','input[placeholder="Email"]','login page');
+await page.getByPlaceholder('Email').fill('test.user@example.com');
+await page.getByPlaceholder('Lozinka').fill('StrongPass123');
+await page.getByRole('button',{name:'Prijavi se'}).click();
+await page.waitForURL('**/profile');
+await page.getByRole('heading',{name:'Moj profil'}).waitFor({state:'visible'});
+await page.getByRole('link',{name:'Test Korisnik'}).waitFor({state:'visible'});
+if(await page.getByRole('link',{name:'Prijava'}).count()) throw new Error('Header still shows Prijava after successful login');
+await shot('login-success-390');
+
 if(externalRequests.length)console.log('Blocked external requests (never sent):',externalRequests.join(' | '));
 if(errors.length)throw new Error('Browser errors: '+errors.join(' | '));
 if(failedRequests.length)throw new Error('Failed browser requests: '+failedRequests.join(' | '));

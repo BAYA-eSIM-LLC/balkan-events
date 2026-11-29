@@ -5,10 +5,34 @@ import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
 import LanguageSelector from '@/components/LanguageSelector';
 import { useLanguage } from '@/components/LanguageProvider';
 
+type HeaderUser = {
+  full_name?: string | null;
+  first_name?: string | null;
+  name?: string | null;
+  email?: string | null;
+  role?: string | null;
+};
+
+function getAccountLabel(user: HeaderUser | null): string {
+  if (!user) return '';
+  const roleLabels = new Set([
+    'admin', 'superadmin', 'super admin', 'administrator',
+    'administrator platforme', 'administrator sistema',
+  ]);
+  const candidates = [user.full_name, user.first_name, user.name];
+  for (const candidate of candidates) {
+    const value = candidate?.trim();
+    if (value && !roleLabels.has(value.toLocaleLowerCase())) return value;
+  }
+  const emailName = user.email?.split('@')[0]?.replace(/[._-]+/g, ' ').trim();
+  if (emailName) return emailName.replace(/\b\p{L}/gu, letter => letter.toLocaleUpperCase());
+  return 'Moj račun';
+}
+
 export default function Header() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<HeaderUser | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +68,9 @@ export default function Header() {
     window.location.href = '/';
   }
 
+  const isAdmin = user?.role === 'superadmin' || user?.role === 'admin';
+  const accountLabel = getAccountLabel(user);
+
   return (
     <header className="be-site-header">
       <div className="be-site-header-inner">
@@ -57,7 +84,7 @@ export default function Header() {
           <LanguageSelector />
           {user ? (
             <>
-              <Link href="/profile" className="be-site-login">{user.full_name || user.first_name || user.email?.split('@')[0]}</Link>
+              <Link href="/profile" className="be-site-login" aria-label="Otvori moj korisnički račun">{accountLabel}</Link>
               <button onClick={logout} className="be-site-logout">{t("logout")}</button>
             </>
           ) : <Link href="/login" className="be-site-login">{t("login")}</Link>}
@@ -70,7 +97,9 @@ export default function Header() {
         <Link href="/search" onClick={() => setOpen(false)}>{t("events")}</Link>
         <Link href="/categories" onClick={() => setOpen(false)}>{t("categories")}</Link>
         <Link href="/cities" onClick={() => setOpen(false)}>{t("cities")}</Link>
-        {user ? <Link href="/profile" onClick={() => setOpen(false)}>{t("profile")}</Link> : <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
+        {user && <Link href="/profile" onClick={() => setOpen(false)}>Moj korisnički račun</Link>}
+        {isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>Admin panel</Link>}
+        {!user && <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
       </nav>}
     </header>
   );

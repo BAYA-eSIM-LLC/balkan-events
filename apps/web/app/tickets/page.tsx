@@ -43,7 +43,6 @@ export default function Tickets() {
         {missing && (
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-amber-900">
             <p className="font-medium">{t('ticketsLoadError')}</p>
-            <p className="text-sm mt-1">Endpoint /me/tickets nije deployan. QR kodovi će se prikazati kada backend bude aktivan.</p>
           </div>
         )}
         {error && <p className="text-red-600">{t('ticketsLoadError')}</p>}
@@ -57,7 +56,7 @@ export default function Tickets() {
           {tickets.map((ticket: any) => (
             <div key={ticket.id} className="bg-white rounded-2xl p-6 shadow-sm border border-black/5">
               <h3 className="font-semibold">{ticket.event_title || ticket.title}</h3>
-              <p className="text-sm text-gray-500 mt-1">{ticket.status}</p>
+              <p className="text-sm text-gray-500 mt-1">{ticket.status === 'used' ? t('used') : ticket.status === 'valid' ? t('valid') : ticket.status}</p>
             </div>
           ))}
         </div>

@@ -22,15 +22,15 @@ function TicketCard({ t, token }: { t: any; token: string }) {
               <p className="text-[#b66c3d] text-xs tracking-widest">ULAZNICA</p>
               <h2 className="text-xl font-bold mt-1">{t.event_title}</h2>
             </div>
-            <span className="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300">{status}</span>
+            <span className="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">{status}</span>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-[#5d5652]">
             <div><span className="text-[#88817d]">Datum</span><p>{t.start_at ? new Date(t.start_at).toLocaleString('bs-BA') : '—'}</p></div>
-            <div><span className="text-zinc-500">Lokacija</span><p>{t.venue_name || t.city || '—'}</p></div>
-            <div><span className="text-zinc-500">Tip</span><p>{t.ticket_type}</p></div>
-            <div><span className="text-zinc-500">Broj</span><p className="font-mono text-xs">{t.code}</p></div>
-            <div><span className="text-zinc-500">Narudžba</span><p>{t.reference}</p></div>
-            <div><span className="text-zinc-500">Iznos</span><p>{t.total_amount} {t.currency}</p></div>
+            <div><span className="text-[#88817d]">Lokacija</span><p>{t.venue_name || t.city || '—'}</p></div>
+            <div><span className="text-[#88817d]">Tip</span><p>{t.ticket_type}</p></div>
+            <div><span className="text-[#88817d]">Broj</span><p className="font-mono text-xs">{t.code}</p></div>
+            <div><span className="text-[#88817d]">Narudžba</span><p>{t.reference}</p></div>
+            <div><span className="text-[#88817d]">Iznos</span><p>{t.total_amount} {t.currency}</p></div>
           </div>
           <div className="mt-4 bg-white rounded-2xl p-4 flex justify-center">
             <img src={qrUrl} alt="QR" className="w-48 h-48" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
@@ -94,7 +94,7 @@ export default function MyTickets() {
       <div className="max-w-lg mx-auto">
         <div className="mb-6 flex items-center justify-between gap-3"><h1 className="text-2xl font-bold">Moje ulaznice</h1><Link href="/profile" className="text-sm text-[#a45c34]">Moj profil</Link></div>
         {loading && <p className="text-zinc-400">Učitavanje...</p>}
-        {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</p>}
+        {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-700">{error}</p>}
         <div className="space-y-6">
           {tickets.map(t => <TicketCard key={t.id} t={t} token="" />)}
           {!loading && !error && tickets.length === 0 && <div className="rounded-2xl border border-black/5 bg-white p-6 text-center"><p className="text-[#191923]">Još nemaš kupljenih ulaznica.</p><Link href="/search" className="mt-4 inline-block rounded-full bg-[#e98e4f] px-5 py-3 font-bold text-[#191923]">Pronađi događaje</Link></div>}

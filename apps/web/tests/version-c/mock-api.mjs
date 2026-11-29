@@ -13,6 +13,9 @@ const server=http.createServer((req,res)=>{
  const p=u.pathname.replace(/^\/api(?=\/)/,'');
  console.log(`[${new Date().toISOString()}] ${req.method} ${u.pathname}`);
  if(req.method==='OPTIONS'){res.writeHead(204,{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type,authorization'});return res.end();}
+ if(p==='/auth/register'||p==='/auth/login') return json(res,{access_token:'test-access-token',refresh_token:'test-refresh-token',token_type:'bearer'});
+ if(p==='/me') return json(res,{id:77,email:'test.user@example.com',full_name:'Test Korisnik',phone:'',role:'user',is_verified:true,created_at:'2026-11-29T10:00:00Z'});
+ if(p==='/payments/my-tickets') return json(res,[{id:9001,code:'BE-TEST-9001',is_used:false,order_status:'paid',ticket_type:'Regular',reference:'TEST-ORDER-9001',total_amount:35,currency:'EUR',event_title:'Test koncert',venue_name:'Demo dvorana',city:'Sarajevo',start_at:'2026-12-12T20:00:00+01:00',qr_png:''}]);
  if(p==='/categories') return json(res,categories);
  if(p==='/events/upcoming'||p==='/events') return json(res,events);
  if(p==='/events/search'){

@@ -93,15 +93,15 @@ export default function Login() {
         {!mfaToken ? (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <input type="email" required placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#e98e4f] outline-none" />
-            <input type="password" required placeholder="Lozinka" value={password} onChange={e => setPassword(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#6d3df5] outline-none" />
+            <input type="password" required placeholder="Lozinka" value={password} onChange={e => setPassword(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#e98e4f] outline-none" />
             {err && <p className="text-red-500 text-sm">{err}</p>}
             <button type="submit" className="w-full bg-[#e98e4f] hover:bg-[#df8042] text-white py-3 rounded-xl font-medium transition">Prijavi se</button>
           </form>
         ) : (
           <form onSubmit={confirm} className="mt-6 space-y-4">
-            <input required placeholder="Kod" value={code} onChange={e => setCode(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#6d3df5] outline-none" />
+            <input required placeholder="Kod" value={code} onChange={e => setCode(e.target.value)} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-[#e98e4f] outline-none" />
             {err && <p className="text-red-500 text-sm">{err}</p>}
-            <button type="submit" className="w-full bg-[#6d3df5] hover:bg-[#7c50ff] text-white py-3 rounded-xl font-medium transition">Potvrdi</button>
+            <button type="submit" className="w-full bg-[#e98e4f] hover:bg-[#df8042] text-[#191923] py-3 rounded-xl font-medium transition">Potvrdi</button>
           </form>
         )}
         <p className="text-center text-sm text-gray-500 mt-6">

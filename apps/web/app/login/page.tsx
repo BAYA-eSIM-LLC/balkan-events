@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getAccessToken } from '@/lib/auth';
+import { getAccessToken, setTokens } from '@/lib/auth';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -30,8 +30,8 @@ export default function Login() {
   }
 
   function finish(token: string, refresh?: string) {
-    localStorage.setItem('token', token);
-    if (refresh) localStorage.setItem('refresh_token', refresh);
+    if (refresh) setTokens(token, refresh);
+    else localStorage.setItem('token', token);
     const params = new URLSearchParams(window.location.search);
     const next = params.get('next');
     if (next && next.startsWith('/')) {
@@ -50,23 +50,26 @@ export default function Login() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr('');
+    try {
     const res = await fetch(`${API}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     });
-    if (!res.ok) { setErr('Prijava nije uspjela. Provjeri podatke.'); return; }
+    if (!res.ok) { const d = await res.json().catch(() => ({})); setErr(d.detail || 'Prijava nije uspjela. Provjeri podatke.'); return; }
     const data = await res.json();
     if (data.mfa_required && data.mfa_token) {
       setMfaToken(data.mfa_token);
       return;
     }
     finish(data.access_token, data.refresh_token);
+    } catch { setErr('Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.'); }
   }
 
   async function confirm(e: React.FormEvent) {
     e.preventDefault();
     setErr('');
+    try {
     const res = await fetch(`${API}/auth/mfa/confirm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -75,6 +78,7 @@ export default function Login() {
     if (!res.ok) { setErr('Kod nije ispravan ili je istekao.'); return; }
     const data = await res.json();
     finish(data.access_token, data.refresh_token);
+    } catch { setErr('Trenutno nije moguće povezati se sa serverom. Pokušaj ponovo.'); }
   }
 
   return (

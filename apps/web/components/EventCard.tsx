@@ -17,7 +17,7 @@ export default function EventCard({ event }: { event: EventItem }) {
   return (
     <Link href={`/events/${event.slug}`} className="be-event-card group">
       <div className="be-event-art">
-        {event.image_url ? <img src={event.image_url} alt={event.title} loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} /> : null}
+        {event.image_url ? <img src={event.image_url} alt={event.title} loading="lazy" /> : null}
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/5" />
         <div className="be-event-date"><span className="text-2xl">{date.day}</span><small>{date.month}</small></div>
       </div>

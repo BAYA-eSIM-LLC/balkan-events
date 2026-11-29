@@ -298,6 +298,10 @@ button,input { font:inherit; }
   .be-premium-category strong { font-size:12px; }
   .be-premium-category>b { right:13px; bottom:13px; font-size:14px; }
   .be-premium-events { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  /* Keep a lone event card full-width on mobile instead of leaving half the row empty. */
+  .be-premium-events:has(> .be-event-card:only-child) { grid-template-columns:minmax(0,1fr); }
+  /* Center the fifth category when the mobile grid has two columns. */
+  .be-premium-category:last-child:nth-child(odd) { grid-column:1 / -1; width:calc(50% - 4.5px); justify-self:center; }
   .be-premium-events .be-event-art,.be-premium-events .be-event-art img { min-height:125px; }
   .be-premium-events .be-event-card>div:last-child { min-height:150px; gap:10px; padding:11px; }
   .be-premium-events .be-event-card h3 { font-size:13px; }

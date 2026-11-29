@@ -177,7 +177,7 @@ function SearchContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">{t("loading")}</div></div>}>
+    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">Učitavanje...</div></div>}>
       <SearchContent />
     </Suspense>
   );

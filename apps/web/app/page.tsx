@@ -3,7 +3,8 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs from "@/components/VersionCHomeTabs";
-import LanguageSelector from "@/components/LanguageSelector";\nimport LocalizedText from "@/components/LocalizedText";
+import LanguageSelector from "@/components/LanguageSelector";
+import LocalizedText from "@/components/LocalizedText";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;

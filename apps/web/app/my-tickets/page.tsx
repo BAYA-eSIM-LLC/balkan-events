@@ -5,8 +5,32 @@ import { authFetch, clearTokens } from '@/lib/auth';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
-function TicketCard({ t, token }: { t: any; token: string }) {
+function TicketCard({ t }: { t: any }) {
   const [full, setFull] = useState(false);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState('');
+
+  async function downloadPdf() {
+    setPdfError('');
+    setPdfLoading(true);
+    try {
+      const response = await authFetch(`/tickets/${t.id}/pdf`, { headers: { Accept: 'application/pdf' } });
+      if (!response.ok) throw new Error('PDF trenutno nije moguće preuzeti. Pokušaj ponovo.');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `balkan-events-ulaznica-${t.code}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      setPdfError(error instanceof Error ? error.message : 'Greška pri preuzimanju PDF-a.');
+    } finally {
+      setPdfLoading(false);
+    }
+  }
   const status = t.order_status === 'paid' && !t.is_used ? 'VAŽEĆA' : t.is_used ? 'ISKORIŠTENA' : t.order_status?.toUpperCase();
   const qrUrl = t.qr_png;
   const ticketUrl = `https://balkanevents.org/ticket/${t.code}`;
@@ -42,8 +66,9 @@ function TicketCard({ t, token }: { t: any; token: string }) {
           </div>
           <div className="mt-2 flex gap-2">
             <button onClick={() => setFull(true)} className="flex-1 bg-white/10 hover:bg-white/15 rounded-xl py-2 text-sm">Puni ekran</button>
-            <a href={`${API}/tickets/${t.id}/pdf`} className="flex-1 bg-[#e98e4f] hover:bg-[#df8042] text-[#191923] text-center rounded-xl py-2 text-sm">PDF</a>
+            <button type="button" onClick={downloadPdf} disabled={pdfLoading} className="flex-1 bg-[#e98e4f] hover:bg-[#df8042] text-[#191923] text-center rounded-xl py-2 text-sm disabled:opacity-60">{pdfLoading ? "Preuzimanje…" : "Preuzmi PDF"}</button>
           </div>
+          {pdfError && <p role="alert" className="mt-2 text-xs text-rose-700">{pdfError}</p>}
         </div>
       </article>
       {full && (
@@ -96,7 +121,7 @@ export default function MyTickets() {
         {loading && <p className="text-zinc-400">Učitavanje...</p>}
         {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-700">{error}</p>}
         <div className="space-y-6">
-          {tickets.map(t => <TicketCard key={t.id} t={t} token="" />)}
+          {tickets.map(t => <TicketCard key={t.id} t={t} />)}
           {!loading && !error && tickets.length === 0 && <div className="rounded-2xl border border-black/5 bg-white p-6 text-center"><p className="text-[#191923]">Još nemaš kupljenih ulaznica.</p><Link href="/search" className="mt-4 inline-block rounded-full bg-[#e98e4f] px-5 py-3 font-bold text-[#191923]">Pronađi događaje</Link></div>}
         </div>
       </div>

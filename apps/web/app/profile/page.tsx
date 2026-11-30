@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { authFetch, clearTokens } from '@/lib/auth';
+import { authFetch, clearTokens, getRefreshToken } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 type ProfileData = {
@@ -57,6 +57,24 @@ export default function Profile() {
     return () => { active = false; };
   }, [router, t]);
 
+  async function logout() {
+    const refresh = getRefreshToken();
+    if (refresh) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refresh }),
+        });
+      } catch {
+        // Always clear the local session even if the network is unavailable.
+      }
+    }
+    clearTokens();
+    router.replace('/');
+    router.refresh();
+  }
+
   async function changePassword() {
     setPwMsg('');
     if (newPw.length < 8) { setPwMsg(t('passwordMinError')); return; }
@@ -99,6 +117,13 @@ export default function Profile() {
           <p className="text-xs font-black tracking-[.2em] text-[#b95a3d]">{t('accountLabel')}</p>
           <h1 className="mt-3 text-4xl font-black tracking-tight">{t('myProfile')}</h1>
           <p className="mt-2 text-base text-[#77716f]">{user.email}</p>
+          <button
+            type="button"
+            onClick={logout}
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-[#d8b7a5] bg-white px-6 py-3 text-sm font-extrabold text-[#9b432d] transition hover:bg-[#fff7f1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b432d]"
+          >
+            Odjava
+          </button>
         </div>
       </section>
 

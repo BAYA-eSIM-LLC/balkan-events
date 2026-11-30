@@ -513,3 +513,20 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-map-frame iframe{display:block;width:100%;height:100%;border:0}
 .be-c-map-link{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:#F8E6D8;color:#8F3D08!important;font-size:14px;font-weight:800}
 @media(min-width:768px){.be-c-map-frame{height:320px}}
+
+
+/* Compact iPhone header: prevent brand, language and account controls from clipping */
+.be-site-mobile-logout{padding:12px 0;text-align:left;color:#8F3D08;font:inherit;font-weight:850}
+@media(max-width:600px){
+ .be-site-header-inner{width:calc(100% - 20px);min-height:66px;gap:7px}
+ .be-site-brand-wordmark{font-size:clamp(16px,4.5vw,20px);letter-spacing:-.045em}
+ .be-site-header-actions{gap:5px;flex-shrink:0}
+ .be-language-control{min-height:36px;padding:0 7px}
+ .be-language-control span{display:none}
+ .be-language-control select{font-size:11px}
+ .be-site-header-actions>.be-site-login{max-width:82px;min-height:36px;overflow:hidden;padding:0 10px;font-size:11px;text-overflow:ellipsis}
+ .be-site-logout{display:none}
+ .be-site-menu{width:36px;height:36px;flex:none}
+ .be-site-menu span{width:16px}
+}
+@media(max-width:360px){.be-site-brand-wordmark{font-size:16px}.be-site-header-inner{width:calc(100% - 14px)}.be-site-header-actions{gap:4px}.be-site-header-actions>.be-site-login{max-width:68px;padding:0 7px}}

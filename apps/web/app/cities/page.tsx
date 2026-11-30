@@ -38,9 +38,9 @@ export default async function CitiesPage() {
   }
 
   return (
-    <div className="bg-[#f6f5fb] min-h-screen pt-20 pb-8">
+    <div className="bg-[#F2EBE4] min-h-screen pt-20 pb-8">
       <div className="max-w-6xl mx-auto px-5">
-        <h1 className="text-3xl md:text-4xl font-display font-extrabold text-[#0d0b1f]">Gradovi</h1>
+        <h1 className="text-3xl md:text-4xl font-display font-extrabold text-[#191923]">Gradovi</h1>
         <p className="text-gray-500 mt-1">Pronađi događaje u svom gradu.</p>
         {cities.length === 0 ? (
           <div className="mt-10 rounded-2xl bg-white p-6 text-center text-gray-600">
@@ -49,7 +49,7 @@ export default async function CitiesPage() {
         ) : (
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {cities.map((city, index) => (
-              <Link key={city.id ?? city.name} href={`/search?city=${encodeURIComponent(city.name)}`} className="bg-white rounded-xl px-4 py-3 shadow-sm border border-gray-100 hover:shadow-md hover:border-[#6d3df5]/30 transition text-[#0d0b1f]">
+              <Link key={city.id ?? city.name} href={`/search?city=${encodeURIComponent(city.name)}`} className="bg-white rounded-xl px-4 py-3 shadow-sm border border-gray-100 hover:shadow-md hover:border-[#B95A3D]/30 transition text-[#191923]">
                 {city.name}
               </Link>
             ))}

@@ -9,9 +9,10 @@ export function getRefreshToken(): string | null {
   return typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
 }
 
-export function setTokens(access: string, refresh: string) {
+export function setTokens(access: string, refresh?: string) {
   localStorage.setItem('token', access);
-  localStorage.setItem('refresh_token', refresh);
+  if (refresh) localStorage.setItem('refresh_token', refresh);
+  else localStorage.removeItem('refresh_token');
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('balkan-auth-change'));
 }
 
@@ -46,7 +47,7 @@ export async function refreshAccessToken(): Promise<string | null> {
 }
 
 export async function authFetch(path: string, options: RequestInit = {}): Promise<Response> {
-  let token = getAccessToken();
+  const token = getAccessToken();
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),

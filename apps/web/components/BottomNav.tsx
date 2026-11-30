@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 const items = [
   { href: '/', label: 'Početna', icon: 'M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9.5 20v-6h5v6' },
   { href: '/search', label: 'Pretraga', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' },
-  { href: '/cities', label: 'Gradovi', icon: 'M12 21s7-4.4 7-11a7 7 0 10-14 0c0 6.6 7 11 7 11zm0-8.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z' },
+  { href: '/my-tickets', label: 'Ulaznice', icon: 'M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 10v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-10Z' },
 ];
 
 export default function BottomNav() {

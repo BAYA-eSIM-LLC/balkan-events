@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { adminFetch } from '@/lib/admin-api';
+import { authFetch } from '@/lib/auth';
 import Link from 'next/link';
 function CheckoutInner() {
   const params=useSearchParams();
@@ -11,13 +11,21 @@ function CheckoutInner() {
   const [loading,setLoading]=useState(false);
   useEffect(()=>{
     if(!orderId)return;
-    adminFetch('/payments/status/'+orderId).then(setOrderInfo).catch((e:any)=>setError(e.message||'Ne mogu učitati narudžbu'));
+    authFetch('/payments/status/'+orderId)
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || 'Ne mogu učitati narudžbu');
+        setOrderInfo(data);
+      })
+      .catch((e:any)=>setError(e.message||'Ne mogu učitati narudžbu'));
   },[orderId]);
   async function startCheckout(){
     if(!orderId){setError('Nedostaje ID narudžbe');return;}
     setLoading(true);setError(null);
     try{
-      const data=await adminFetch('/payments/checkout/'+orderId,{method:'POST'});
+      const response=await authFetch('/payments/checkout/'+orderId,{method:'POST'});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.detail || 'Nije moguće pokrenuti sigurno plaćanje.');
       if(data.url)window.location.href=data.url;
       else setError('Stripe nije vratio URL za plaćanje.');
     }catch(e:any){setError(e.message||'Greška pri kreiranju Checkout sesije.');}

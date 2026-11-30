@@ -111,9 +111,11 @@ export default function SeatMapPage() {
         <p className="be-seat-empty-eyebrow">BALKAN EVENTS · SJEDIŠTA</p>
         <h1>Mapa sjedišta nije dostupna</h1>
         <p className="be-seat-empty-copy">
-          Za ovaj događaj organizator nije postavio raspored sjedišta. Vrati se na stranicu događaja i provjeri dostupne informacije o ulaznicama.
+          Organizator još nije unio stvarni raspored sektora i sjedišta za ovaj događaj. Ne prikazujemo izmišljenu kartu. Možeš odabrati dostupnu kategoriju ulaznice ili pogledati lokaciju dvorane.
         </p>
-        <a href={`/events/${slug}`} className="be-seat-empty-back">← Nazad na događaj</a>
+        {event?.venue_name&&<p className="be-seat-empty-venue">{event.venue_name}{event.city?", "+event.city:""}</p>}
+        {event?.venue_name&&<a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venue_name,event.city,event.country].filter(Boolean).join(", "))}`} target="_blank" rel="noopener noreferrer" className="be-seat-empty-map">Prikaži lokaciju u Google Maps ↗</a>}
+        <a href={`/events/${slug}`} className="be-seat-empty-back">← Nazad na događaj i ulaznice</a>
       </section>
     </main>
   );

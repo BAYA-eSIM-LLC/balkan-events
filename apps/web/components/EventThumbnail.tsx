@@ -2,15 +2,14 @@
 
 import { useState } from 'react';
 
-const API = process.env.NEXT_PUBLIC_API_URL || '/api';
-
 function resolveImageUrl(value: string) {
   const src = value.trim();
   if (!src) return '';
   if (/^(https?:|data:|blob:)/i.test(src)) return src;
-  if (src.startsWith('/api/')) return src;
-  if (src.startsWith('/')) return `${API}${src}`;
-  return `${API}/${src.replace(/^\/+/, '')}`;
+  // Media paths returned by the API are public site paths (for example /uploads/...),
+  // not API routes. Keep root-relative paths rooted at the website.
+  if (src.startsWith('/')) return src;
+  return `/${src.replace(/^\/+/, '')}`;
 }
 
 export default function EventThumbnail({ src, title }: { src?: string | null; title: string }) {
@@ -21,5 +20,5 @@ export default function EventThumbnail({ src, title }: { src?: string | null; ti
       <span aria-hidden="true">BE</span>
     </span>;
   }
-  return <img src={imageUrl} alt={title} loading="lazy" onError={() => setFailed(true)} />;
+  return <img src={imageUrl} alt={title} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }

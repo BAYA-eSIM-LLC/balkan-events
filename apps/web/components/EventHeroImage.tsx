@@ -3,13 +3,13 @@
 import { useState } from 'react';
 
 export default function EventHeroImage({ src, title }: { src: string; title: string }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(!src);
 
   return (
     <div className="be-c-event-image">
-      {failed ? (
+      {failed || !src ? (
         <div className="be-c-event-image-fallback" role="img" aria-label={title}>
-          <span aria-hidden="true">BE</span>
+          <span className="be-event-fallback-mark" aria-hidden="true">BE</span>
           <strong>{title}</strong>
           <small>BALKAN EVENTS</small>
         </div>

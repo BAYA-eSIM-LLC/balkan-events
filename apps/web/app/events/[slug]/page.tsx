@@ -4,7 +4,8 @@ import BuyTickets from "./BuyTickets";
 import { notFound } from "next/navigation";
 import Countdown from "@/components/Countdown";
 import ShareButtons from "@/components/ShareButtons";
-import Sponsors from "@/components/Sponsors";\nimport EventHeroImage from "@/components/EventHeroImage";
+import Sponsors from "@/components/Sponsors";
+import EventHeroImage from "@/components/EventHeroImage";
 import type { Metadata } from "next";
 
 const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};

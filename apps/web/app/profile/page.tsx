@@ -10,7 +10,7 @@ export default function Profile() {
   const changePw = async () => {
     const token = localStorage.getItem('token');
     try {
-      const r = await fetch((process.env.NEXT_PUBLIC_API_URL || '/api') + '/auth/change-password', {
+      const r = await fetch((process.env.NEXT_PUBLIC_API_URL || '/api') + '/me/password', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify({ current_password: curPw, new_password: newPw }),
       });
@@ -26,7 +26,7 @@ export default function Profile() {
     async function loadProfile() {
       try {
         // Use the same authenticated endpoint as the site header, including token refresh.
-        const response = await authFetch('/auth/me');
+        const response = await authFetch('/me');
         if (!response.ok) {
           if (response.status === 401) throw new Error('Sesija je istekla. Prijavi se ponovo.');
           throw new Error(`Profil nije dostupan (HTTP ${response.status}).`);

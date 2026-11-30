@@ -8,9 +8,8 @@ type Props = {
   loading?: 'eager' | 'lazy';
 };
 
-// Category artwork is used only when an event's own uploaded image is unavailable.
 const demoPhoto = (title: string): string | undefined => {
-  const name = title.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  const name = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (name.includes('utrka') || name.includes('maraton') || name.includes('race')) {
     return 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=82';
   }
@@ -35,6 +34,7 @@ const demoPhoto = (title: string): string | undefined => {
 export default function SafeEventImage({ src, title, loading = 'lazy' }: Props) {
   const validSrc = typeof src === 'string' && (src.trim().startsWith('https://') || src.trim().startsWith('http://') || src.trim().startsWith('/'));
   const preferredSrc = validSrc ? src!.trim() : undefined;
+  const isDemoEvent = /^demo\b/i.test(title.trim());
   const fallbackSrc = demoPhoto(title);
   const [failedPreferred, setFailedPreferred] = useState(false);
   const [failedFallback, setFailedFallback] = useState(false);
@@ -44,24 +44,26 @@ export default function SafeEventImage({ src, title, loading = 'lazy' }: Props) 
     setFailedFallback(false);
   }, [src, title]);
 
-  const imageSrc = preferredSrc && !failedPreferred
-    ? preferredSrc
-    : !failedFallback ? fallbackSrc : undefined;
+  const imageSrc = isDemoEvent
+    ? (!failedFallback ? fallbackSrc : undefined)
+    : preferredSrc && !failedPreferred
+      ? preferredSrc
+      : !failedFallback ? fallbackSrc : undefined;
 
   return (
-    <div className={`be-safe-event-image${!imageSrc ? ' is-fallback' : ''}`} aria-label={title}>
+    <div className={'be-safe-event-image' + (!imageSrc ? ' is-fallback' : '')} aria-label={title}>
       {imageSrc ? (
         <img
           src={imageSrc}
           alt={title}
           loading={loading}
           onError={() => {
-            if (preferredSrc && !failedPreferred) setFailedPreferred(true);
+            if (!isDemoEvent && preferredSrc && !failedPreferred) setFailedPreferred(true);
             else setFailedFallback(true);
           }}
         />
       ) : (
-        <div className="be-event-image-fallback" role="img" aria-label={`Fotografija za događaj: ${title}`}>
+        <div className="be-event-image-fallback" role="img" aria-label={'Fotografija za događaj: ' + title}>
           <span className="be-event-fallback-mark">B</span>
           <strong>{title}</strong>
           <small>BALKAN EVENTS</small>

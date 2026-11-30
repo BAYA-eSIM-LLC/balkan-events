@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { authFetch, clearTokens } from '@/lib/auth';
+import { authFetch, clearTokens, getAccessToken, getRefreshToken, setAdminTokens } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 function TicketCard({ t }: { t: any }) {
@@ -93,9 +93,21 @@ export default function MyTickets() {
   useEffect(() => {
     const token = localStorage.getItem('token') || '';
     if (!token) { setNeedLogin(true); setLoading(false); return; }
-    authFetch('/payments/my-tickets')
-      .then(async response => {
-        if (response.status === 401) { clearTokens(); setNeedLogin(true); return []; }
+    authFetch('/me')
+      .then(async profileResponse => {
+        if (profileResponse.status === 401) { clearTokens(); setNeedLogin(true); return null; }
+        if (!profileResponse.ok) throw new Error(t('ticketsLoadError'));
+        const profile = await profileResponse.json();
+        const role = String(profile?.role || '').toLowerCase();
+        if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+          const access = getAccessToken();
+          if (access) setAdminTokens(access, getRefreshToken() || undefined);
+          clearTokens();
+          window.location.replace('/admin');
+          return null;
+        }
+        const response = await authFetch('/payments/my-tickets');
+        if (response.status === 401) { clearTokens(); setNeedLogin(true); return null; }
         if (!response.ok) throw new Error(t('ticketsLoadError'));
         return response.json();
       })

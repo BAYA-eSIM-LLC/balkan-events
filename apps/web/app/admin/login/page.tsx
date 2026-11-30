@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
 
   function finish(data: { access_token: string; refresh_token?: string }) {
     const role = tokenRole(data.access_token);
-    if (!['admin', 'superadmin', 'super_admin'].includes(role)) {
+    if (!['admin', 'superadmin'].includes(role)) {
       setError('Ovaj račun nema administratorske ovlasti. Koristi korisničku prijavu.');
       return;
     }

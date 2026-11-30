@@ -39,8 +39,8 @@ export default function Profile() {
         }
         if (!profileResponse.ok) throw new Error(t('profileLoadError'));
         const profile = await profileResponse.json();
-        const role = String(profile?.role || '').toLowerCase();
-        if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+        const role = String(profile?.role || '').toLowerCase().replace(/[^a-z]/g, '');
+        if (role === 'admin' || role === 'superadmin') {
           const access = getAccessToken();
           if (access) setAdminTokens(access, getRefreshToken() || undefined);
           clearTokens();

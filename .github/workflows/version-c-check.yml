@@ -1,0 +1,145 @@
+name: Version C checks and visual snapshots
+
+on:
+  push:
+    branches:
+      - feature/version-c-exact-reference
+      - feature/version-c-mobile-polish
+      - feature/version-c-event-page-fixes
+      - feature/customer-account-portal
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-c-check
+  cancel-in-progress: true
+
+jobs:
+  version-c:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Validate test JavaScript syntax
+        run: |
+          node --check tests/version-c/capture.mjs
+          node --check tests/version-c/mock-api.mjs
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
+          INTERNAL_API_URL: http://127.0.0.1:8000
+
+      - name: Install Playwright in CI only
+        run: npm install --no-save --package-lock=false playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start isolated mock API
+        run: |
+          set -eu
+          node tests/version-c/mock-api.mjs > /tmp/version-c-mock.log 2>&1 &
+          echo $! > /tmp/version-c-mock.pid
+          ready=0
+          for i in $(seq 1 20); do
+            if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:8000/categories >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Mock API health check failed on 127.0.0.1:8000"
+            ss -ltnp || true
+            cat /tmp/version-c-mock.log || true
+            exit 1
+          fi
+          echo "Mock API health check passed: 127.0.0.1:8000/categories"
+        env:
+          NODE_OPTIONS: ''
+
+      - name: Start production Next.js build
+        run: |
+          set -eu
+          npm run start -- --hostname 127.0.0.1 --port 3000 > /tmp/version-c-next.log 2>&1 &
+          echo $! > /tmp/version-c-next.pid
+          ready=0
+          for i in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:3000/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Next.js health check failed on 127.0.0.1:3000"
+            ss -ltnp || true
+            cat /tmp/version-c-next.log || true
+            cat /tmp/version-c-mock.log || true
+            exit 1
+          fi
+          echo "Next.js health check passed: 127.0.0.1:3000/"
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
+          INTERNAL_API_URL: http://127.0.0.1:8000
+
+      - name: Capture responsive screenshots and verify route isolation
+        run: |
+          set +e
+          node tests/version-c/capture.mjs 2>&1 | tee /tmp/version-c-capture.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=Version C browser checks failed::Capture exited with status $status"
+            echo "===== Capture test output (URL, step, and error) ====="
+            cat /tmp/version-c-capture.log || true
+            echo "===== Mock API log ====="
+            cat /tmp/version-c-mock.log || true
+            echo "===== Next.js server log ====="
+            cat /tmp/version-c-next.log || true
+            exit "$status"
+          fi
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          MOCK_API_URL: http://127.0.0.1:8000
+          ARTIFACT_DIR: artifacts/version-c
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api
+
+      - name: Upload visual artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: version-c-visual-snapshots
+          path: apps/web/artifacts/version-c/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload diagnostic logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: version-c-diagnostics
+          path: |
+            /tmp/version-c-mock.log
+            /tmp/version-c-next.log
+          if-no-files-found: ignore
+          retention-days: 7

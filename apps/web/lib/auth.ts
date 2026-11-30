@@ -9,14 +9,37 @@ export function getRefreshToken(): string | null {
   return typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
 }
 
+// Admin credentials are stored separately from customer credentials. This keeps
+// signing in/out of the admin portal from replacing or clearing a customer session.
+export function getAdminAccessToken(): string | null {
+  return typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
+}
+
+export function getAdminRefreshToken(): string | null {
+  return typeof window !== 'undefined' ? localStorage.getItem('admin_refresh_token') : null;
+}
+
+export function setAdminTokens(access: string, refresh?: string) {
+  localStorage.setItem('admin_token', access);
+  if (refresh) localStorage.setItem('admin_refresh_token', refresh);
+  else localStorage.removeItem('admin_refresh_token');
+}
+
+export function clearAdminTokens() {
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_refresh_token');
+}
+
 export function setTokens(access: string, refresh: string) {
   localStorage.setItem('token', access);
   localStorage.setItem('refresh_token', refresh);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('balkan-auth-change'));
 }
 
 export function clearTokens() {
   localStorage.removeItem('token');
   localStorage.removeItem('refresh_token');
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('balkan-auth-change'));
 }
 
 async function doRefresh(): Promise<string | null> {
@@ -44,7 +67,7 @@ export async function refreshAccessToken(): Promise<string | null> {
 }
 
 export async function authFetch(path: string, options: RequestInit = {}): Promise<Response> {
-  let token = getAccessToken();
+  const token = getAccessToken();
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),

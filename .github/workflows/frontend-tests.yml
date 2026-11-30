@@ -2,9 +2,9 @@ name: Frontend Tests
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, fix/production-homepage-warm-design, feature/full-public-site-translations, feature/premium-event-checkout-ux]
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, super-admin-dashboard, fix/production-homepage-warm-design]
   workflow_dispatch:
 
 jobs:
@@ -25,9 +25,10 @@ jobs:
         run: npm install
 
       - name: TypeScript check
-        run: npx tsc --noEmit || echo "TypeScript check completed with notes"
+        run: npx tsc --noEmit
 
       - name: Build
         run: npm run build
         env:
-          NEXT_PUBLIC_API_URL: http://localhost:8000
+          NEXT_PUBLIC_API_URL: /api
+          INTERNAL_API_URL: http://api:8000

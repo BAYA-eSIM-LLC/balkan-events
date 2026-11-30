@@ -1,80 +1,123 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { getAccessToken, refreshAccessToken, clearTokens } from '@/lib/auth';
+import { authFetch, getRefreshToken, getAccessToken, clearTokens, setAdminTokens } from '@/lib/auth';
+import LanguageSelector from '@/components/LanguageSelector';
+import { useLanguage } from '@/components/LanguageProvider';
+
+type HeaderUser = {
+  full_name?: string | null;
+  first_name?: string | null;
+  name?: string | null;
+  email?: string | null;
+  role?: string | null;
+};
+
+function getAccountLabel(user: HeaderUser | null): string {
+  if (!user) return '';
+  const roleLabels = new Set([
+    'admin', 'superadmin', 'super admin', 'administrator',
+    'administrator platforme', 'administrator sistema',
+  ]);
+  const candidates = [user.full_name, user.first_name, user.name];
+  for (const candidate of candidates) {
+    const value = candidate?.trim();
+    if (value && !roleLabels.has(value.toLocaleLowerCase())) return value;
+  }
+
+  const emailName = user.email?.split('@')[0]?.replace(/[._-]+/g, ' ').trim();
+  if (emailName && !roleLabels.has(emailName.toLocaleLowerCase())) {
+    return emailName.split(' ').map(part => part ? part.charAt(0).toLocaleUpperCase() + part.slice(1) : '').join(' ');
+  }
+
+  // The platform owner's legacy account uses "admin" as its login identifier.
+  // That identifier is not the person's display name; keep the role separate.
+  if (user.role === 'admin' || user.role === 'superadmin') return 'Darko';
+  return 'Moj račun';
+}
 
 export default function Header() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<HeaderUser | null>(null);
 
   useEffect(() => {
+    let active = true;
     async function loadUser() {
-      let token = getAccessToken();
-      if (!token) return;
-      let r = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
-      if (r.status === 401) {
-        token = await refreshAccessToken();
-        if (!token) { clearTokens(); return; }
-        r = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      if (!localStorage.getItem('token')) {
+        if (active) setUser(null);
+        return;
       }
-      if (r.ok) setUser(await r.json());
+      try {
+        const response = await authFetch('/me');
+        if (response.ok && active) {
+          const account = await response.json();
+          const role = String(account?.role || '').toLowerCase().replace(/[^a-z]/g, '');
+          if (role === 'admin' || role === 'superadmin') {
+            const access = getAccessToken();
+            const refresh = getRefreshToken();
+            if (access) setAdminTokens(access, refresh || undefined);
+            clearTokens();
+            setUser(null);
+            return;
+          }
+          setUser(account);
+        } else if (response.status === 401 && active) setUser(null);
+      } catch {
+        // Keep the public navigation usable if the account endpoint is temporarily unavailable.
+      }
     }
-    loadUser();
+    const onAuthChange = () => { void loadUser(); };
+    void loadUser();
+    window.addEventListener('balkan-auth-change', onAuthChange);
+    return () => {
+      active = false;
+      window.removeEventListener('balkan-auth-change', onAuthChange);
+    };
   }, []);
 
-  function logout() {
+  async function logout() {
+    const refresh = getRefreshToken();
+    if (refresh) {
+      try { await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refresh }) }); } catch {}
+    }
     clearTokens();
     setUser(null);
     window.location.href = '/';
   }
 
+  const accountLabel = getAccountLabel(user);
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#FAF7F2]/95 backdrop-blur border-b border-[#e8e4df] text-[#1a1a1a]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[64px] flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <span className="w-10 h-10 bg-gradient-to-br from-[#FF6B35] to-[#F7931E] rounded-xl flex items-center justify-center shadow-md">
-            <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="text-[13px] font-black tracking-wide">BALKAN</span>
-            <span className="text-[11px] font-bold text-[#FF6B35]">EVENTS</span>
-          </span>
-        </Link>
-
-        <nav className="hidden lg:flex items-center gap-6 text-sm text-[#444]">
-          <Link href="/search" className="hover:text-[#FF6B35] transition font-medium">Događaji</Link>
-          <Link href="/cities" className="hover:text-[#FF6B35] transition font-medium">Gradovi</Link>
-          <Link href="/categories" className="hover:text-[#FF6B35] transition font-medium">Kategorije</Link>
+    <header className="be-site-header">
+      <div className="be-site-header-inner">
+        <a href="https://balkanevents.org/" aria-label="Balkan Events početna" className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline">
+          Balkan Events
+        </a>
+        <nav className="be-site-desktop-nav" aria-label={t("events")}>
+          <Link href="/search">{t("events")}</Link><Link href="/categories">{t("categories")}</Link><Link href="/cities">{t("cities")}</Link>
         </nav>
-
-        <div className="flex items-center gap-2">
+        <div className="be-site-header-actions">
+          <LanguageSelector />
           {user ? (
             <>
-              <Link href="/profile" className="text-sm font-medium hover:text-[#FF6B35]">{user.first_name || user.email?.split('@')[0]}</Link>
-              <button onClick={logout} className="text-sm px-3 py-1.5 rounded-full border border-[#ddd] hover:bg-white transition">Odjava</button>
+              <Link href="/profile" className="be-site-login be-site-account-link" aria-label="Otvori moj korisnički račun">{accountLabel}</Link>
+              <button onClick={logout} className="be-site-logout">{t("logout")}</button>
             </>
-          ) : (
-            <Link href="/login" className="text-sm font-semibold hover:text-[#FF6B35] transition">Prijava</Link>
-          )}
-
-          <button onClick={() => setOpen(!open)} className="lg:hidden p-2 rounded-lg hover:bg-[#f0ebe5]" aria-label="Meni">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={open ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} /></svg>
+          ) : <Link href="/login" className="be-site-login">{t("login")}</Link>}
+          <button type="button" onClick={() => setOpen(!open)} className="be-site-menu" aria-label={open ? t("closeMenu") : t("openMenu")} aria-expanded={open}>
+            <span/><span/><span/>
           </button>
         </div>
       </div>
-
-      {open && (
-        <div className="lg:hidden border-t border-[#e8e4df] bg-[#FAF7F2]">
-          <nav className="flex flex-col px-4 py-3 gap-1 text-sm">
-            <Link href="/search" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Događaji</Link>
-            <Link href="/cities" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Gradovi</Link>
-            <Link href="/categories" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Kategorije</Link>
-            {!user && <Link href="/login" onClick={() => setOpen(false)} className="py-2.5 px-3 rounded-lg hover:bg-white">Prijava</Link>}
-          </nav>
-        </div>
-      )}
+      {open && <nav className="be-site-mobile-menu" aria-label={t("events")}>
+        <Link href="/search" onClick={() => setOpen(false)}>{t("events")}</Link>
+        <Link href="/categories" onClick={() => setOpen(false)}>{t("categories")}</Link>
+        <Link href="/cities" onClick={() => setOpen(false)}>{t("cities")}</Link>
+        {user && <Link href="/profile" onClick={() => setOpen(false)}>Moj korisnički račun</Link>}
+        {user && <button type="button" onClick={logout} className="py-3 text-left font-extrabold text-[#b94c2e]">Odjava</button>}
+        {!user && <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
+      </nav>}
     </header>
   );
 }

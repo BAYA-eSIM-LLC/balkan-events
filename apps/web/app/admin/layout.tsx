@@ -3,55 +3,15 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/admin-api';
+import { clearAdminTokens, getAdminAccessToken, getAdminRefreshToken } from '@/lib/auth';
 
 const groups = [
-  {
-    title: 'Pregled',
-    items: [
-      { href: '/admin', label: 'Dashboard' },
-      { href: '/admin/analytics', label: 'Analitika' },
-    ],
-  },
-  {
-    title: 'Katalog',
-    items: [
-      { href: '/admin/events', label: 'Događaji' },
-      { href: '/admin/categories', label: 'Kategorije' },
-      { href: '/admin/locations', label: 'Lokacije' },
-      { href: '/admin/seat-maps', label: 'Mape sjedišta' },
-    ],
-  },
-  {
-    title: 'Ljudi',
-    items: [
-      { href: '/admin/users', label: 'Korisnici' },
-      { href: '/admin/organizations', label: 'Organizatori' },
-    ],
-  },
-  {
-    title: 'Prodaja',
-    items: [
-      { href: '/admin/tickets', label: 'Ulaznice' },
-      { href: '/admin/orders', label: 'Narudžbe' },
-      { href: '/admin/finance', label: 'Financije' },
-      { href: '/admin/pos', label: 'POS' },
-    ],
-  },
-  {
-    title: 'Sadržaj',
-    items: [
-      { href: '/admin/cms', label: 'CMS' },
-      { href: '/admin/sponsors', label: 'Sponzori' },
-    ],
-  },
-  {
-    title: 'Sustav',
-    items: [
-      { href: '/admin/support', label: 'Podrška' },
-      { href: '/admin/audit', label: 'Audit log' },
-      { href: '/admin/settings', label: 'Postavke' },
-    ],
-  },
+  { title: 'Pregled', items: [{ href: '/admin', label: 'Dashboard' }, { href: '/admin/analytics', label: 'Analitika' }] },
+  { title: 'Katalog', items: [{ href: '/admin/events', label: 'Događaji' }, { href: '/admin/categories', label: 'Kategorije' }, { href: '/admin/locations', label: 'Lokacije' }, { href: '/admin/seat-maps', label: 'Mape sjedišta' }] },
+  { title: 'Ljudi', items: [{ href: '/admin/users', label: 'Korisnici' }, { href: '/admin/organizations', label: 'Organizatori' }] },
+  { title: 'Prodaja', items: [{ href: '/admin/tickets', label: 'Ulaznice' }, { href: '/admin/orders', label: 'Narudžbe' }, { href: '/admin/finance', label: 'Financije' }, { href: '/admin/pos', label: 'POS' }] },
+  { title: 'Sadržaj', items: [{ href: '/admin/cms', label: 'CMS' }, { href: '/admin/sponsors', label: 'Sponzori' }] },
+  { title: 'Sustav', items: [{ href: '/admin/support', label: 'Podrška' }, { href: '/admin/audit', label: 'Audit log' }, { href: '/admin/settings', label: 'Postavke' }] },
 ];
 
 function Icon({ name }: { name: string }) {
@@ -82,17 +42,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isTest = process.env.NEXT_PUBLIC_ADMIN_ENV === 'TEST';
 
   useEffect(() => {
+    if (path === '/admin/login') return;
+    if (!getAdminAccessToken()) {
+      const next = window.location.pathname + window.location.search;
+      window.location.replace('/admin/login?next=' + encodeURIComponent(next));
+      return;
+    }
     adminFetch('/admin/me').then(setMe).catch(() => setMe(null));
-  }, []);
+  }, [path]);
 
   function active(href: string) {
     return href === '/admin' ? path === '/admin' : path.startsWith(href);
   }
 
-  function logout() {
-    localStorage.removeItem('token');
-    window.location.href = '/login';
+  async function logout() {
+    const refresh = getAdminRefreshToken();
+    if (refresh) {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refresh }) });
+      } catch {}
+    }
+    clearAdminTokens();
+    window.location.href = '/admin/login';
   }
+
+  if (path === '/admin/login') return <>{children}</>;
 
   return (
     <div className="min-h-screen bg-[#07071a] text-white flex">
@@ -111,12 +85,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <p className="px-3 mb-1 text-[10px] uppercase tracking-[0.16em] text-zinc-500">{group.title}</p>
               <div className="space-y-0.5">
                 {group.items.map(item => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm ${active(item.href) ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}
-                  >
+                  <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm ${active(item.href) ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}>
                     <Icon name={item.label} />
                     {item.label}
                   </Link>
@@ -139,7 +108,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
             {isTest && <span className="text-[10px] font-bold tracking-wide bg-amber-400 text-black px-2 py-1 rounded-md">TEST</span>}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <a href="https://balkanevents.org/" className="text-xs px-3 py-2 rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:bg-white/5 whitespace-nowrap">Javna stranica</a>
             <div className="text-right hidden sm:block">
               <p className="text-sm font-medium truncate max-w-[220px]">{me?.email || 'Administrator'}</p>
               <p className="text-[11px] text-zinc-500 uppercase">{me?.role || 'SUPER ADMIN'}</p>
@@ -147,9 +117,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <button onClick={logout} className="text-xs px-3 py-2 rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:bg-white/5">Odjava</button>
           </div>
         </header>
-        <main id="main" className="p-4 sm:p-6 lg:p-8 max-w-7xl">
-          {children}
-        </main>
+        <main id="main" className="p-4 sm:p-6 lg:p-8 max-w-7xl">{children}</main>
       </div>
     </div>
   );

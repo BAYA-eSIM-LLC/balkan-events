@@ -105,10 +105,19 @@ export default function SeatMapPage() {
   if (loading) return <div className="min-h-screen bg-[#101B35] text-white flex items-center justify-center">Učitavanje mape...</div>;
   if (err && !map) return <div className="min-h-screen bg-[#101B35] text-white p-8">{err}</div>;
   if (!map) return (
-    <div className="min-h-screen bg-[#101B35] text-white p-8 text-center">
-      <p>Ovaj događaj nema mapu sjedišta.</p>
-      <a href={`/events/${slug}`} className="mt-4 inline-block text-[#E5AD54]">Nazad na događaj</a>
-    </div>
+    <main className="be-seat-empty-page">
+      <section className="be-seat-empty-card">
+        <span className="be-seat-empty-icon" aria-hidden="true">⌖</span>
+        <p className="be-seat-empty-eyebrow">BALKAN EVENTS · SJEDIŠTA</p>
+        <h1>Mapa sjedišta nije dostupna</h1>
+        <p className="be-seat-empty-copy">
+          Organizator još nije unio stvarni raspored sektora i sjedišta za ovaj događaj. Ne prikazujemo izmišljenu kartu. Možeš odabrati dostupnu kategoriju ulaznice ili pogledati lokaciju dvorane.
+        </p>
+        {event?.venue_name&&<p className="be-seat-empty-venue">{event.venue_name}{event.city?", "+event.city:""}</p>}
+        {event?.venue_name&&<a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([event.venue_name,event.city,event.country].filter(Boolean).join(", "))}`} target="_blank" rel="noopener noreferrer" className="be-seat-empty-map">Prikaži lokaciju u Google Maps ↗</a>}
+        <a href={`/events/${slug}`} className="be-seat-empty-back">← Nazad na događaj i ulaznice</a>
+      </section>
+    </main>
   );
 
   return (

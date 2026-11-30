@@ -31,7 +31,7 @@ export default function WelcomeIntro({ children }: { children: React.ReactNode }
         <section className="be-welcome-overlay" aria-label="Dobro došli u BALKAN EVENTS">
           <div className="be-welcome-art">
             <img
-              src="/welcome-screen.jpg"
+              src="/welcome-screen.webp"
               alt="BALKAN EVENTS — Dobro došli. Vaša platforma za otkrivanje, rezervaciju i kupovinu ulaznica za najbolje događaje u regionu."
               fetchPriority="high"
             />

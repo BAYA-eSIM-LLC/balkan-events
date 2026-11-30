@@ -70,6 +70,14 @@ export default function HomeAuthButton() {
 
   return (
     <div className="be-c-account-menu">
+      {user ? (
+        <>
+          <Link href="/profile" className="be-c-account-quick-link">Moj račun</Link>
+          <button type="button" className="be-c-account-quick-logout" onClick={logout}>Odjava</button>
+        </>
+      ) : (
+        <Link href="/login" className="be-c-account-quick-link">{t('login')}</Link>
+      )}
       <button
         type="button"
         className="be-c-menu-button"

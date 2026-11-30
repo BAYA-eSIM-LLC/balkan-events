@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 
 type Sponsor = { id: number; name: string; logo_url?: string; website?: string; level?: string; placement_id?: number };
 
-export default function Sponsors({ position = 'HOMEPAGE', eventId, title = 'Sponzori' }: { position?: string; eventId?: number; title?: string }) {
+export default function Sponsors({ position = 'HOMEPAGE', eventId, title = 'Sponzori', className = '' }: { position?: string; eventId?: number; title?: string; className?: string }) {
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [hovered, setHovered] = useState<number | null>(null);
   const [clicked, setClicked] = useState<number | null>(null);
@@ -85,7 +85,7 @@ export default function Sponsors({ position = 'HOMEPAGE', eventId, title = 'Spon
   };
 
   return (
-    <div className="mt-6 mb-6">
+    <div className={`be-c-sponsors ${className} mt-6 mb-6`}>
       <div className="flex items-center justify-center gap-3 mb-4">
         <div className="h-px flex-1 bg-gradient-to-r from-transparent to-zinc-200" />
         <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-[0.2em]">{title}</span>

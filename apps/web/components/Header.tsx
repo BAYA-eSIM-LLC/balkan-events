@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { getAccessToken, refreshAccessToken, clearTokens } from '@/lib/auth';
+import { getAccessToken, getRefreshToken, refreshAccessToken, clearTokens } from '@/lib/auth';
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -22,9 +22,23 @@ export default function Header() {
     loadUser();
   }, []);
 
-  function logout() {
+  async function logout() {
+    const refreshToken = getRefreshToken();
+    if (refreshToken) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refreshToken }),
+          keepalive: true,
+        });
+      } catch {
+        // Local sign-out still proceeds if the API is temporarily unreachable.
+      }
+    }
     clearTokens();
     setUser(null);
+    setOpen(false);
     window.location.href = '/';
   }
 

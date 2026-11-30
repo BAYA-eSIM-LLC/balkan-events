@@ -9,6 +9,16 @@ export default async function CategoriesPage() {
     const res = await fetch(`${process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://api:8000'}/categories`, { next: { revalidate: 60 } });
     if (res.ok) cats = await res.json();
   } catch {}
+  if (cats.length === 0) cats = [
+    { id: 'concerts', name: 'Koncerti', slug: 'concerts' },
+    { id: 'festivals', name: 'Festivali', slug: 'festivals' },
+    { id: 'sport', name: 'Sport', slug: 'sport' },
+    { id: 'theatre', name: 'Pozorište i teatar', slug: 'theatre' },
+    { id: 'culture', name: 'Kultura', slug: 'culture' },
+    { id: 'nightlife', name: 'Noćni život', slug: 'nightlife' },
+    { id: 'family', name: 'Porodični događaji', slug: 'family' },
+    { id: 'business', name: 'Konferencije', slug: 'business' },
+  ];
   return (
     <div className="bg-[#F2EBE4] min-h-screen pt-20 pb-8">
       <div className="max-w-6xl mx-auto px-5">

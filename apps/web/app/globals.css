@@ -531,3 +531,15 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
  .be-site-menu span{width:16px}
 }
 @media(max-width:360px){.be-site-brand-wordmark{font-size:16px}.be-site-header-inner{width:calc(100% - 14px)}.be-site-header-actions{gap:4px}.be-site-header-actions>.be-site-login{max-width:68px;padding:0 7px}}
+
+/* iPhone home navigation: keep the bar in document flow, below event cards. */
+.be-c-home .be-c-home-bottom-nav{
+  position:relative!important;
+  inset:auto!important;
+  margin:24px 12px calc(26px + env(safe-area-inset-bottom))!important;
+  z-index:1!important;
+  box-shadow:0 8px 22px rgba(60,40,20,.10)!important;
+}
+.be-c-home .be-c-container{
+  padding-bottom:env(safe-area-inset-bottom);
+}

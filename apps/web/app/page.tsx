@@ -61,7 +61,7 @@ export default async function HomePage() {
         <span><strong><LocalizedText k="traveling" /></strong><small><LocalizedText k="esim" /></small></span><span aria-hidden="true">↗</span>
       </a>
       <nav className="be-c-footer-links" aria-label="Informacije">
-        <Link href="/organizer"><LocalizedText k="becomeOrganizer" /></Link>
+        <Link href="/organizer-terms">Uslovi za organizatore</Link>
         <Link href="/support"><LocalizedText k="support" /></Link>
         <Link href="/refund"><LocalizedText k="refund" /></Link>
         <Link href="/terms"><LocalizedText k="terms" /></Link>

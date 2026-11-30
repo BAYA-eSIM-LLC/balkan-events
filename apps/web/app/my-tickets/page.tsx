@@ -4,11 +4,64 @@ import Link from 'next/link';
 import { authFetch, clearTokens, getAccessToken, getRefreshToken, setAdminTokens } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
+const API = process.env.NEXT_PUBLIC_API_URL || '/api';
+
 function TicketCard({ t }: { t: any }) {
   const { t: tr } = useLanguage();
   const [full, setFull] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [pdfError, setPdfError] = useState('');
+  const [wallets, setWallets] = useState<any>(null);
+  const [walletLoading, setWalletLoading] = useState<'apple' | 'google' | null>(null);
+  const [walletError, setWalletError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetch(API + '/wallets/status')
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('Status Wallet usluga nije dostupan')))
+      .then(data => { if (active) setWallets(data); })
+      .catch(() => { if (active) setWallets({ apple: { configured: false }, google: { configured: false } }); });
+    return () => { active = false; };
+  }, []);
+
+  async function addToAppleWallet() {
+    setWalletError('');
+    setWalletLoading('apple');
+    try {
+      const response = await authFetch(`/wallets/apple/${t.id}.pkpass`, { headers: { Accept: 'application/vnd.apple.pkpass' } });
+      if (!response.ok) {
+        const body = await response.text();
+        throw new Error(body.slice(0, 220) || 'Apple Wallet trenutno nije dostupan.');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(new Blob([blob], { type: 'application/vnd.apple.pkpass' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `balkan-events-${t.code}.pkpass`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      setWalletError(error instanceof Error ? error.message : 'Greška pri dodavanju u Apple Wallet.');
+    } finally {
+      setWalletLoading(null);
+    }
+  }
+
+  async function addToGoogleWallet() {
+    setWalletError('');
+    setWalletLoading('google');
+    try {
+      const response = await authFetch(`/wallets/google/${t.id}/save-url`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.save_url) throw new Error(data.detail || 'Google Wallet trenutno nije dostupan.');
+      window.location.assign(data.save_url);
+    } catch (error) {
+      setWalletError(error instanceof Error ? error.message : 'Greška pri dodavanju u Google Wallet.');
+      setWalletLoading(null);
+    }
+  }
 
   async function downloadPdf() {
     setPdfError('');
@@ -24,7 +77,6 @@ function TicketCard({ t }: { t: any }) {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      // Allow the browser to begin consuming the blob before releasing its URL.
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       setPdfError(error instanceof Error ? error.message : tr('pdfDownloadError'));
@@ -36,7 +88,7 @@ function TicketCard({ t }: { t: any }) {
   const qrUrl = t.qr_png;
   const ticketUrl = `https://balkanevents.org/ticket/${t.code}`;
   const shareText = `🎫 Ulaznica: ${t.event_title}\n📅 ${t.start_at ? new Date(t.start_at).toLocaleDateString('hr') : ''}\n📍 ${t.venue_name || t.city}\n\nPrikaži QR kod na ulazu:\n${ticketUrl}`;
-  
+
   return (
     <>
       <article className="bg-white text-[#191923] border border-black/5 rounded-3xl overflow-hidden shadow-xl">
@@ -60,9 +112,24 @@ function TicketCard({ t }: { t: any }) {
           <div className="mt-4 bg-white rounded-2xl p-4 flex justify-center">
             <img src={qrUrl} alt="QR" className="w-48 h-48" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
           </div>
+
+          <section className="mt-4 rounded-2xl border border-[#eadfd6] bg-[#fcf8f3] p-4">
+            <p className="text-sm font-bold text-[#33251e] mb-3">Spremi ulaznicu u Wallet</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={addToAppleWallet} disabled={walletLoading !== null || !wallets?.apple?.configured || t.is_used || t.order_status !== 'paid'} className="rounded-xl bg-black px-3 py-3 text-sm font-semibold text-white disabled:opacity-45">
+                {walletLoading === 'apple' ? 'Priprema…' : ' Apple Wallet'}
+              </button>
+              <button type="button" onClick={addToGoogleWallet} disabled={walletLoading !== null || !wallets?.google?.configured || t.is_used || t.order_status !== 'paid'} className="rounded-xl border border-[#d8d0c8] bg-white px-3 py-3 text-sm font-semibold text-[#24212a] disabled:opacity-45">
+                {walletLoading === 'google' ? 'Priprema…' : 'Google Wallet'}
+              </button>
+            </div>
+            {wallets && (!wallets.apple?.configured || !wallets.google?.configured) && <p className="mt-2 text-xs leading-5 text-[#766d66]">Wallet opcije će biti aktivirane nakon povezivanja službenih certifikata i pristupnih podataka.</p>}
+            {walletError && <p role="alert" className="mt-2 break-words text-xs text-rose-700">{walletError}</p>}
+          </section>
+
           <div className="mt-4 flex flex-wrap gap-2">
-            <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" className="flex-1 bg-green-600 text-center rounded-xl py-2 text-sm text-white">WhatsApp</a>
-            <a href={`https://t.me/share/url?url=${encodeURIComponent(ticketUrl)}&text=${encodeURIComponent(t.event_title)}`} target="_blank" className="flex-1 bg-blue-500 text-center rounded-xl py-2 text-sm text-white">Telegram</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" className="flex-1 bg-green-600 text-center rounded-xl py-2 text-sm text-white">WhatsApp</a>
+            <a href={`https://t.me/share/url?url=${encodeURIComponent(ticketUrl)}&text=${encodeURIComponent(t.event_title)}`} target="_blank" rel="noreferrer" className="flex-1 bg-blue-500 text-center rounded-xl py-2 text-sm text-white">Telegram</a>
             <a href={`mailto:?subject=${encodeURIComponent('Ulaznica: ' + t.event_title)}&body=${encodeURIComponent(shareText)}`} className="flex-1 bg-zinc-600 text-center rounded-xl py-2 text-sm text-white">Email</a>
           </div>
           <div className="mt-2 flex gap-2">

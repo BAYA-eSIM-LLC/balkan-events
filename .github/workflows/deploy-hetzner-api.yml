@@ -102,7 +102,7 @@ jobs:
             import urllib.request
 
             payload = json.dumps({
-                "email": "deployment-check-nonexistent@example.invalid",
+                "email": "deployment-check-nonexistent@example.com",
                 "password": "invalid-dummy-password",
             }).encode()
             request = urllib.request.Request(

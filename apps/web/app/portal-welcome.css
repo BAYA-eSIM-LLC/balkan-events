@@ -27,16 +27,22 @@
 }
 .be-welcome-continue {
   position: absolute;
-  left: 6.2%;
-  top: 85.0%;
-  width: 87.6%;
+  left: 3.0%;
+  top: 87.0%;
+  width: 94.0%;
   height: 8.0%;
   padding: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.be-welcome-continue:active {
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(0.985);
 }
 .be-welcome-continue:focus-visible {
   outline: 3px solid #171923;

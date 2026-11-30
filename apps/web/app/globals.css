@@ -695,3 +695,35 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
     border-bottom: 1px solid #f0e5dc; margin-bottom: 4px;
   }
 }
+
+
+/* Version C homepage header: same uncluttered mobile account menu as profile pages. */
+.be-c-home-header-actions { gap: 12px; }
+.be-c-account-menu { position: relative; display: flex; align-items: center; }
+.be-c-menu-button {
+  display: flex; width: 44px; height: 44px; flex: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  border: 1px solid #e7e3e7; border-radius: 50%; background: #fff;
+}
+.be-c-menu-button span { width: 19px; height: 2px; border-radius: 2px; background: #191923; }
+.be-c-menu-backdrop { position: fixed; z-index: 79; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.be-c-account-dropdown {
+  position: absolute; z-index: 80; top: calc(100% + 12px); right: 0;
+  display: flex; width: min(290px, calc(100vw - 32px)); flex-direction: column;
+  box-sizing: border-box; border: 1px solid #eadfd6; border-radius: 18px;
+  background: #fffdfa; padding: 10px 18px 14px; color: #29252a;
+  box-shadow: 0 16px 40px rgba(39, 28, 23, .14); text-align: left;
+}
+.be-c-account-dropdown a,
+.be-c-account-dropdown button { display: flex; min-height: 46px; align-items: center; border-bottom: 1px solid #f0e5dc; font-size: 14px; font-weight: 750; text-align: left; }
+.be-c-account-heading { display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid #f0e5dc; padding: 8px 0 12px; }
+.be-c-account-heading strong { font-size: 16px; }
+.be-c-account-heading small { overflow-wrap: anywhere; color: #827b81; font-size: 12px; }
+.be-c-account-dropdown .be-c-account-logout { border-bottom: 0; color: #a3482e; font-weight: 900; }
+@media(max-width:480px) {
+  .be-c-home-header { gap: 10px; padding-top: 16px; }
+  .be-c-brand { font-size: clamp(19px, 5.7vw, 24px); white-space: nowrap; }
+  .be-c-home-header-actions { flex: none; gap: 9px; }
+  .be-c-home-header-actions .be-language-picker select { width: 76px; max-width: 76px; min-height: 36px; padding-left: 10px; padding-right: 18px; font-size: 11px; }
+  .be-c-menu-button { width: 42px; height: 42px; }
+}

@@ -27,6 +27,11 @@ export default function RegisterPage() {
       });
       if (!res.ok) { const data = await res.json().catch(() => ({})); setError(data.detail || 'Registracija nije uspjela. Provjeri podatke.'); setLoading(false); return; }
       const data = await res.json();
+      if (!data.access_token) {
+        setError('Račun je kreiran, ali prijava nije završena. Prijavi se svojim podacima.');
+        setLoading(false);
+        return;
+      }
       setTokens(data.access_token, data.refresh_token);
       router.push('/profile');
     } catch {

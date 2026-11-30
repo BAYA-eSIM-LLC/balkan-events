@@ -63,10 +63,10 @@ export default async function HomePage() {
         <Link href="/privacy">Privatnost</Link>
       </nav>
       <div className="be-c-copyright">© 2026 BALKAN EVENTS · BAYA eSIM LLC</div>
-      <nav className="be-c-bottom-nav" aria-label="Brza navigacija">
+      <nav className="be-c-bottom-nav be-c-home-bottom-nav" aria-label="Brza navigacija">
         <Link href="/" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Početna</Link>
         <Link href="/search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Pretraga</Link>
-        <Link href="/cities"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Gradovi</Link>
+        <Link href="/my-tickets"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 10v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-10Z"/><path d="M13 7v2m0 3v2m0 3v0"/></svg>Ulaznice</Link>
       </nav>
     </div>
   </div>;

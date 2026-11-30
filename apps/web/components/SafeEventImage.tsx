@@ -33,7 +33,7 @@ const demoPhoto = (title: string): string | undefined => {
 };
 
 export default function SafeEventImage({ src, title, loading = 'lazy' }: Props) {
-  const validSrc = typeof src === 'string' && /^(https?:\\/\\/|\\/)/i.test(src.trim());
+  const validSrc = typeof src === 'string' && (src.trim().startsWith('https://') || src.trim().startsWith('http://') || src.trim().startsWith('/'));
   const preferredSrc = validSrc ? src!.trim() : undefined;
   const fallbackSrc = demoPhoto(title);
   const [failedPreferred, setFailedPreferred] = useState(false);

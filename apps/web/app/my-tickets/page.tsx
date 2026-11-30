@@ -98,8 +98,8 @@ export default function MyTickets() {
         if (profileResponse.status === 401) { clearTokens(); setNeedLogin(true); return null; }
         if (!profileResponse.ok) throw new Error(t('ticketsLoadError'));
         const profile = await profileResponse.json();
-        const role = String(profile?.role || '').toLowerCase();
-        if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+        const role = String(profile?.role || '').toLowerCase().replace(/[^a-z]/g, '');
+        if (role === 'admin' || role === 'superadmin') {
           const access = getAccessToken();
           if (access) setAdminTokens(access, getRefreshToken() || undefined);
           clearTokens();

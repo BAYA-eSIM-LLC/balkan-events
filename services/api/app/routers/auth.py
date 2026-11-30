@@ -40,10 +40,11 @@ async def _issue_tokens(user: User, db: AsyncSession) -> TokenResponse:
 
 @router.post("/register", response_model=TokenResponse)
 async def register(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).where(User.email == data.email))
+    email = str(data.email).strip().lower()
+    result = await db.execute(select(User).where(User.email == email))
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Email already registered")
-    user = User(email=data.email, password_hash=hash_password(data.password), full_name=data.full_name)
+    user = User(email=str(data.email).strip().lower(), password_hash=hash_password(data.password), full_name=data.full_name.strip())
     db.add(user)
     await db.commit()
     await db.refresh(user)

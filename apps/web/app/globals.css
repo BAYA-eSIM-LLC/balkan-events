@@ -785,3 +785,93 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media(prefers-reduced-motion:reduce){
   .be-c-home .be-c-home-bottom-nav{backdrop-filter:none;-webkit-backdrop-filter:none;}
 }
+
+
+/* iPhone fix: the bottom navigation is portalled to body so transformed app
+   wrappers cannot become its containing block or clip its first two items. */
+.be-c-home-bottom-nav{
+  position:fixed!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  width:auto!important;
+  max-width:760px!important;
+  margin:0 auto!important;
+  transform:none!important;
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:space-between!important;
+  align-items:stretch!important;
+  gap:3px!important;
+  padding:7px!important;
+  z-index:2147483000!important;
+  overflow:visible!important;
+  border:1px solid #f1e9e2!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.97)!important;
+  box-shadow:0 12px 34px rgba(53,35,22,.22)!important;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.be-c-home-bottom-nav>a{
+  box-sizing:border-box!important;
+  display:flex!important;
+  min-width:0!important;
+  width:20%!important;
+  flex:1 1 20%!important;
+  min-height:66px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  padding:7px 1px!important;
+  white-space:nowrap!important;
+  color:#201d1b!important;
+  border-radius:999px!important;
+  font-size:12px!important;
+  font-weight:700!important;
+}
+.be-c-home-bottom-nav>a[aria-current=page]{
+  background:#F1E1D3!important;
+  color:#914719!important;
+}
+.be-c-home-bottom-nav svg{
+  display:block!important;
+  width:25px!important;
+  height:25px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  flex:none!important;
+}
+.be-c-home-bottom-nav small{
+  display:block!important;
+  font-size:11px!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+}
+.be-c-home{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;}
+.be-c-home .be-c-featured:before{
+  filter:brightness(.50) saturate(.92)!important;
+  transform:scale(1.01)!important;
+  background-position:center 42%!important;
+}
+.be-c-home .be-c-featured-overlay{
+  background:
+    linear-gradient(90deg,rgba(8,6,5,.78) 0%,rgba(8,6,5,.56) 55%,rgba(8,6,5,.24) 100%),
+    linear-gradient(0deg,rgba(8,6,5,.30),transparent 64%)!important;
+}
+.be-c-home .be-c-price-badge small{font-size:10px!important;letter-spacing:.06em!important;}
+.be-c-home .be-c-price-badge strong{font-size:14px!important;line-height:1.05!important;}
+@media(min-width:768px){
+  .be-c-home-bottom-nav{left:50%!important;right:auto!important;width:min(760px,calc(100vw - 48px))!important;transform:translateX(-50%)!important;}
+}
+@media(max-width:420px){
+  .be-c-home-bottom-nav{left:12px!important;right:12px!important;}
+  .be-c-home-bottom-nav>a{min-height:62px!important;gap:4px!important;}
+  .be-c-home-bottom-nav svg{width:23px!important;height:23px!important;}
+  .be-c-home-bottom-nav small{font-size:10px!important;}
+}

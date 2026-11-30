@@ -65,22 +65,39 @@ export default function MyTickets() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [needLogin, setNeedLogin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [token, setToken] = useState('');
 
   useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     const t = localStorage.getItem('token') || '';
     setToken(t);
-    if (!t) { setNeedLogin(true); setLoading(false); return; }
-    adminFetch('/payments/my-tickets')
-      .then(setTickets)
-      .catch(e => {
-        if (String(e.message).includes('401') || String(e.message).includes('Invalid token')) {
-          localStorage.removeItem('token');
-          setNeedLogin(true);
-        }
+    setError('');
+    setLoading(true);
+    if (!t) { setNeedLogin(true); setLoading(false); window.clearTimeout(timeout); return; }
+    setNeedLogin(false);
+    adminFetch('/payments/my-tickets', { signal: controller.signal })
+      .then(data => {
+        if (!active) return;
+        if (!Array.isArray(data)) throw new Error('Server je vratio neočekivan odgovor za ulaznice.');
+        setTickets(data);
       })
-      .finally(() => setLoading(false));
-  }, []);
+      .catch(e => {
+        if (!active) return;
+        if (e?.name === 'AbortError') setError('Server ne odgovara. Pokušaj ponovo za nekoliko trenutaka.');
+        else if (String(e.message).includes('401') || String(e.message).includes('Invalid token') || String(e.message).includes('Sesija istekla')) {
+          setNeedLogin(true);
+        } else setError(e?.message || 'Ulaznice trenutno nije moguće učitati.');
+      })
+      .finally(() => {
+        window.clearTimeout(timeout);
+        if (active) setLoading(false);
+      });
+    return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
+  }, [reloadKey]);
 
   if (needLogin) {
     return (
@@ -98,11 +115,12 @@ export default function MyTickets() {
     <div className="min-h-screen bg-[#2D3031] text-white px-4 py-8">
       <div className="max-w-lg mx-auto">
         <h1 className="text-2xl font-bold mb-6">Moje ulaznice</h1>
-        {loading && <p className="text-zinc-400">Učitavanje...</p>}
-        <div className="space-y-6">
+        {loading && <p className="text-zinc-400">Učitavanje ulaznica...</p>}
+        {!loading && error && <div role="alert" className="rounded-2xl border border-amber-300/40 bg-amber-100/10 p-5 text-amber-100"><p>{error}</p><button onClick={() => setReloadKey(v => v + 1)} className="mt-4 rounded-xl bg-[#F08C46] px-5 py-3 font-semibold text-[#141210]">Pokušaj ponovo</button></div>}
+        {!loading && !error && <div className="space-y-6">
           {tickets.map(t => <TicketCard key={t.id} t={t} token={token} />)}
-          {!loading && tickets.length === 0 && <p className="text-zinc-400">Nema ulaznica.</p>}
-        </div>
+          {tickets.length === 0 && <p className="rounded-2xl bg-white/10 p-5 text-zinc-300">Još nema kupljenih ulaznica na ovom računu.</p>}
+        </div>}
       </div>
     </div>
   );

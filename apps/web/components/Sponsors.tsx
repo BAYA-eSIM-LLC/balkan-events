@@ -86,10 +86,13 @@ export default function Sponsors({ position = 'HOMEPAGE', eventId, title = 'Spon
 
   return (
     <div className={`be-c-sponsors ${className} mt-6 mb-6`}>
-      <div className="flex items-center justify-center gap-3 mb-4">
-        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-zinc-200" />
-        <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-[0.2em]">{title}</span>
-        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-zinc-200" />
+      <div className="be-c-sponsors-heading">
+        <span className="be-c-sponsors-rule" aria-hidden="true" />
+        <div className="be-c-sponsors-heading-copy">
+          <span className="be-c-sponsors-title">{title}</span>
+          <span className="be-c-sponsors-subtitle">Partneri ovog događaja</span>
+        </div>
+        <span className="be-c-sponsors-rule" aria-hidden="true" />
       </div>
 
       <div

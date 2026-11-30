@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { authFetch, getAccessToken } from '@/lib/auth';
+import { authFetch, clearTokens, getAccessToken, getRefreshToken } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
-type Account = { full_name?: string | null; first_name?: string | null; email?: string };
+type Account = { full_name?: string | null; first_name?: string | null; name?: string | null; email?: string; role?: string | null };
 
 export default function HomeAuthButton() {
   const { t } = useLanguage();
   const [user, setUser] = useState<Account | null>(null);
+  const [open, setOpen] = useState(false);
 
   const loadUser = useCallback(async () => {
     if (!getAccessToken()) {
@@ -36,10 +37,61 @@ export default function HomeAuthButton() {
     };
   }, [loadUser]);
 
-  const label = user?.full_name || user?.first_name || user?.email?.split('@')[0];
+  async function logout() {
+    const refresh = getRefreshToken();
+    if (refresh) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: refresh }),
+        });
+      } catch {
+        // Local logout must still complete if the network is unavailable.
+      }
+    }
+    clearTokens();
+    setUser(null);
+    setOpen(false);
+    window.location.href = '/';
+  }
+
+  const candidates = [user?.full_name, user?.first_name, user?.name];
+  const label = candidates.find(value => value?.trim())?.trim() || user?.email?.split('@')[0] || 'Moj račun';
+  const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
+
   return (
-    <Link href={user ? '/profile' : '/login'} className="be-c-login">
-      {user ? label : t('login')}
-    </Link>
+    <div className="be-c-account-menu">
+      <button
+        type="button"
+        className="be-c-menu-button"
+        onClick={() => setOpen(value => !value)}
+        aria-label={open ? 'Zatvori izbornik' : 'Otvori izbornik'}
+        aria-expanded={open}
+      >
+        <span /><span /><span />
+      </button>
+      {open && (
+        <>
+          <button className="be-c-menu-backdrop" aria-label="Zatvori izbornik" onClick={() => setOpen(false)} />
+          <nav className="be-c-account-dropdown" aria-label="Korisnički izbornik">
+            {user ? (
+              <>
+                <div className="be-c-account-heading">
+                  <strong>{label}</strong>
+                  {user.email && <small>{user.email}</small>}
+                </div>
+                <Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link>
+                <Link href="/my-tickets" onClick={() => setOpen(false)}>Moje ulaznice</Link>
+                {isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>Admin panel</Link>}
+                <button type="button" className="be-c-account-logout" onClick={logout}>Odjava</button>
+              </>
+            ) : (
+              <Link href="/login" onClick={() => setOpen(false)}>{t('login')}</Link>
+            )}
+          </nav>
+        </>
+      )}
+    </div>
   );
 }

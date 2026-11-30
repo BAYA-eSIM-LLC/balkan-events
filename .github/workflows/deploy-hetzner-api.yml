@@ -72,6 +72,25 @@ jobs:
             YAML
 
             export API_RELEASE_DIR="$RELEASE_DIR"
+
+            # Reuse the password already configured on the existing PostgreSQL
+            # container; never print it or change the database.
+            DB_CID=$(docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" ps -q postgres)
+            if [ -z "$DB_CID" ]; then
+              DB_CID=$(docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" ps -q db)
+            fi
+            if [ -z "$DB_CID" ]; then
+              echo "Could not locate the existing PostgreSQL container; refusing to change database settings."
+              exit 1
+            fi
+            DB_PASSWORD=$(docker inspect "$DB_CID" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^POSTGRES_PASSWORD=//p' | head -n 1)
+            if [ -z "$DB_PASSWORD" ]; then
+              echo "Existing PostgreSQL container does not expose POSTGRES_PASSWORD; refusing to guess credentials."
+              exit 1
+            fi
+            export LIVE_DB_PASSWORD="$DB_PASSWORD"
+            unset DB_PASSWORD
+
             docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" config --quiet
 
             echo "Building only the API image..."

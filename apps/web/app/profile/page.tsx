@@ -68,7 +68,7 @@ export default function Profile() {
           <p className="text-sm text-gray-500">Email</p>
           <p className="font-medium">{user.email}</p>
         </div>
-        <Link href="/tickets" className="block bg-white rounded-2xl p-6 shadow-sm border border-black/5 hover:border-[#B95A3D]/30">
+        <Link href="/my-tickets" className="block bg-white rounded-2xl p-6 shadow-sm border border-black/5 hover:border-[#B95A3D]/30">
           <p className="font-medium">Moje ulaznice</p>
           <p className="text-sm text-gray-500 mt-1">Pregledaj kupljene ulaznice</p>
         </Link>

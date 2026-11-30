@@ -81,7 +81,7 @@ export default function Header() {
   return (
     <header className="be-site-header">
       <div className="be-site-header-inner">
-        <a href="/" aria-label="Balkan Events početna" className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline">
+        <a href="https://balkanevents.org/" aria-label="Balkan Events početna" className="whitespace-nowrap text-[25px] leading-none font-extrabold tracking-tight text-[#171717] no-underline">
           Balkan Events
         </a>
         <nav className="be-site-desktop-nav" aria-label={t("events")}>
@@ -105,6 +105,7 @@ export default function Header() {
         <Link href="/categories" onClick={() => setOpen(false)}>{t("categories")}</Link>
         <Link href="/cities" onClick={() => setOpen(false)}>{t("cities")}</Link>
         {user && <Link href="/profile" onClick={() => setOpen(false)}>Moj korisnički račun</Link>}
+        {user && <button type="button" onClick={logout} className="py-3 text-left font-extrabold text-[#b94c2e]">Odjava</button>}
         {isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>Admin panel</Link>}
         {!user && <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
       </nav>}

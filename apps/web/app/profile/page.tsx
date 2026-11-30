@@ -31,10 +31,7 @@ export default function Profile() {
     let active = true;
     async function load() {
       try {
-        const [profileResponse, ticketsResponse] = await Promise.all([
-          authFetch('/me'),
-          authFetch('/payments/my-tickets'),
-        ]);
+        const profileResponse = await authFetch('/me');
         if (profileResponse.status === 401) {
           clearTokens();
           router.replace('/login?next=%2Fprofile');
@@ -50,6 +47,7 @@ export default function Profile() {
           window.location.replace('/admin');
           return;
         }
+        const ticketsResponse = await authFetch('/payments/my-tickets');
         const ticketRows = ticketsResponse.ok ? await ticketsResponse.json() : [];
         if (active) {
           setUser(profile);

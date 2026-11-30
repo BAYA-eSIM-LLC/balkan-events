@@ -31,14 +31,19 @@ export default function Header() {
   return (
     <header className="be-site-header">
       <div className="be-site-header-inner">
-        <Link href="/" aria-label="BALKAN EVENTS početna" className="be-site-brand">
-          <span className="be-site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
-          <span className="be-site-brand-name"><b>BALKAN</b><strong>EVENTS</strong></span>
+        <Link href="/" aria-label="Balkan Events početna" className="be-site-brand be-site-brand-wordmark">
+          Balkan Events
         </Link>
         <nav className="be-site-desktop-nav" aria-label="Glavna navigacija">
           <Link href="/search">Događaji</Link><Link href="/categories">Kategorije</Link><Link href="/cities">Gradovi</Link>
         </nav>
         <div className="be-site-header-actions">
+          <label className="be-language-control" aria-label="Odaberi jezik">
+            <span aria-hidden="true">◎</span>
+            <select defaultValue="BS" aria-label="Jezik" onChange={(event) => { try { localStorage.setItem('balkan-language', event.target.value); } catch {} }}>
+              <option value="BS">BS</option><option value="HR">HR</option><option value="EN">EN</option>
+            </select>
+          </label>
           {user ? (
             <>
               <Link href="/profile" className="be-site-login">{user.first_name || user.email?.split('@')[0]}</Link>

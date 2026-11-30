@@ -11,7 +11,7 @@ type Props = {
 // Licensed Unsplash photographs used only as illustrative artwork for demo events.
 // Real organizer-uploaded event images always take precedence over these defaults.
 const demoPhoto = (title: string): string | undefined => {
-  const name = title.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  const name = title.normalize('NFD').replace([\u0300-\u036f]g, '').toLowerCase();
   if (name.includes('utrka') || name.includes('maraton') || name.includes('race')) {
     return 'https://images.unsplash.com/photo-1771166388723-7b418d91e734?auto=format&fit=crop&w=1000&q=82';
   }
@@ -34,7 +34,7 @@ const demoPhoto = (title: string): string | undefined => {
 };
 
 export default function SafeEventImage({ src, title, loading = 'lazy' }: Props) {
-  const validSrc = typeof src === 'string' && /^(https?:\\/\\/|\\/)/i.test(src.trim());
+  const validSrc = typeof src === 'string' && /^(https?:\/\/|\/)/i.test(src.trim());
   const imageSrc = validSrc ? src!.trim() : demoPhoto(title);
   const [failed, setFailed] = useState(false);
 

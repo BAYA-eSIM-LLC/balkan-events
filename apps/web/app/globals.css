@@ -525,7 +525,7 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
  .be-language-control span{display:none}
  .be-language-control select{font-size:11px}
  .be-site-header-actions>.be-site-login{max-width:82px;min-height:36px;overflow:hidden;padding:0 10px;font-size:11px;text-overflow:ellipsis}
- .be-site-logout{display:none}
+ .be-site-logout{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 8px;border-color:#eadfd6;background:#fff;color:#514d55;font-size:10px;white-space:nowrap;flex:none}
  .be-site-menu{width:36px;height:36px;flex:none}
  .be-site-menu span{width:16px}
 }

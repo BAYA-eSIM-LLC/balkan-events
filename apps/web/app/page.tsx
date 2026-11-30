@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs, { LanguageSelector } from "@/components/VersionCHomeTabs";
+import HomeAuthButton from "@/components/HomeAuthButton";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;
@@ -35,7 +36,7 @@ export default async function HomePage() {
         <Link href="/" className="be-c-brand">Balkan Events</Link>
         <div className="be-c-home-header-actions">
           <LanguageSelector className="be-c-language" />
-          <Link href="/login" className="be-c-login">Prijava</Link>
+          <HomeAuthButton />
         </div>
       </header>
       <Link href="/search" className="be-c-search-link">

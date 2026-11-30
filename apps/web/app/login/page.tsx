@@ -7,7 +7,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 export default function Login() {
   const [email,setEmail]=useState(''); const [password,setPassword]=useState('');
-  const [code,setCode]=useState(''); const [mfaToken,setMfaToken]=useState<string|null>(null); const [err,setErr]=useState('');
+  const [code,setCode]=useState(''); const [mfaToken,setMfaToken]=useState<string|null>(null); const [err,setErr]=useState(''); const [loading,setLoading]=useState(false);
   useEffect(()=>{ if(getAccessToken()) window.location.href='/profile'; },[]);
   function roleFromToken(token:string):string|undefined { try { const payload=token.split('.')[1]; return JSON.parse(atob(payload.replace(/-/g,'+').replace(/_/g,'/'))).role; } catch { return undefined; } }
   function finish(token:string,refresh?:string) {
@@ -18,11 +18,21 @@ export default function Login() {
     window.location.href=role==='ADMIN'||role==='SUPERADMIN'?'/admin':'/profile';
   }
   async function submit(e:React.FormEvent) {
-    e.preventDefault(); setErr('');
-    try { const res=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
-      if(!res.ok){setErr('Prijava nije uspjela. Provjeri podatke.');return;}
-      const data=await res.json(); if(data.mfa_required&&data.mfa_token){setMfaToken(data.mfa_token);return;} finish(data.access_token,data.refresh_token);
-    } catch { setErr('Greška pri povezivanju. Pokušaj ponovo.'); }
+    e.preventDefault(); setErr(''); setLoading(true);
+    try {
+      const res=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok){
+        if(res.status===401) setErr('Email ili lozinka nisu ispravni. Provjeri spremljenu lozinku.');
+        else if(res.status===404) setErr('Prijavni API nije pronađen. Potrebna je provjera servera.');
+        else setErr(typeof data.detail==='string' ? data.detail : 'Server trenutno ne može završiti prijavu. Pokušaj ponovo.');
+        return;
+      }
+      if(!data.access_token){setErr('Server nije vratio pristupni token. Prijava nije završena.');return;}
+      if(data.mfa_required&&data.mfa_token){setMfaToken(data.mfa_token);return;}
+      finish(data.access_token,data.refresh_token);
+    } catch { setErr('Ne mogu se povezati s prijavnim serverom. Provjeri internet i pokušaj ponovo.'); }
+    finally { setLoading(false); }
   }
   async function confirm(e:React.FormEvent) {
     e.preventDefault(); setErr('');
@@ -33,7 +43,7 @@ export default function Login() {
   return <div className="be-c be-c-auth-page"><div className="be-c-container">
     <header className="be-c-auth-header"><Link href="/" className="be-c-brand">Balkan Events</Link><Link href="/register" className="be-c-login">Registracija</Link></header>
     <section className="be-c-auth-card"><span className="be-c-eyebrow">BALKAN EVENTS</span><h1>{mfaToken?'Potvrda prijave':'Prijava'}</h1><p>{mfaToken?'Unesi sigurnosni kod za nastavak.':'Dobro došao nazad. Prijavi se i nastavi prema svojim događajima.'}</p>
-      {!mfaToken?<form onSubmit={submit}><label>Email<input type="email" required autoComplete="email" placeholder="Email adresa" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Lozinka<input type="password" required autoComplete="current-password" placeholder="Lozinka" value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="submit">Prijavi se</button></form>
+      {!mfaToken?<form onSubmit={submit}><label>Email<input type="email" required autoComplete="email" placeholder="Email adresa" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Lozinka<input type="password" required autoComplete="current-password" placeholder="Lozinka" value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="submit" disabled={loading}>{loading?'Prijava...':'Prijavi se'}</button></form>
       :<form onSubmit={confirm}><label>Sigurnosni kod<input required inputMode="numeric" placeholder="Unesi kod" value={code} onChange={e=>setCode(e.target.value)}/></label><button type="submit">Potvrdi</button></form>}
       {err&&<p className="be-c-auth-error">{err}</p>}<p className="be-c-auth-switch">Nemaš račun? <Link href="/register">Registruj se</Link></p>
     </section>

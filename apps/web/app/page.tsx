@@ -33,7 +33,14 @@ export default async function HomePage() {
     <div className="be-c-container">
       <header className="be-c-home-header">
         <Link href="/" className="be-c-brand">Balkan Events</Link>
-        <Link href="/login" className="be-c-login">Prijava</Link>
+        <div className="be-c-home-header-actions">
+          <label className="be-c-language" aria-label="Odaberi jezik">
+            <select defaultValue="BS" aria-label="Jezik" onChange={(event) => { try { localStorage.setItem("balkan-language", event.target.value); } catch {} }}>
+              <option value="BS">BS</option><option value="HR">HR</option><option value="EN">EN</option>
+            </select>
+          </label>
+          <Link href="/login" className="be-c-login">Prijava</Link>
+        </div>
       </header>
       <Link href="/search" className="be-c-search-link">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { authFetch } from '@/lib/auth';
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type TicketType = { id:number; name:string; available:number; price:number|string; currency:string; description?:string|null };
 function formatPrice(value:number|string,currency:string) {
@@ -8,7 +9,7 @@ function formatPrice(value:number|string,currency:string) {
   if(!Number.isFinite(amount)) return String(value)+' '+currency;
   return new Intl.NumberFormat('bs-BA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)+' '+currency;
 }
-export default function BuyTickets({eventId}:{eventId:number}) {
+export default function BuyTickets({eventId,eventSlug}:{eventId:number;eventSlug:string}) {
   const router=useRouter();
   const [types,setTypes]=useState<TicketType[]>([]);
   const [selected,setSelected]=useState<number|null>(null);
@@ -29,12 +30,12 @@ export default function BuyTickets({eventId}:{eventId:number}) {
   const selectedType=purchasableTypes.find(t=>t.id===selected)||null;
   const buy=async()=>{
     const token=localStorage.getItem('token');
-    if(!token){router.push('/login?next=/events/'+eventId);return;}
+    if(!token){router.push('/login?next='+encodeURIComponent('/events/'+eventSlug));return;}
     if(!selected||buying)return;
     setBuying(true);setMsg('');
     try{
-      const r=await fetch(API+'/orders',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({items:[{ticket_type_id:selected,quantity:1}]})});
-      const d=await r.json();
+      const r=await authFetch('/orders',{method:'POST',body:JSON.stringify({items:[{ticket_type_id:selected,quantity:1}]})});
+      const d=await r.json().catch(()=>({}));
       if(r.ok){
         if(d?.id===undefined||d?.id===null||String(d.id).trim()===''){
           setMsg('Narudžba je kreirana, ali nedostaje referenca za nastavak. Obratite se podršci prije ponovnog pokušaja.');
@@ -45,7 +46,7 @@ export default function BuyTickets({eventId}:{eventId:number}) {
         window.location.assign('/checkout?order='+encodeURIComponent(String(d.id)));
         return;
       }
-      if(r.status===401){localStorage.removeItem('token');localStorage.removeItem('refresh_token');router.push('/login?next=/events/'+eventId);}
+      if(r.status===401){router.push('/login?next='+encodeURIComponent('/events/'+eventSlug));}
       else{setMsg(d.detail||'Kupovinu trenutno nije moguće pokrenuti.');setBuying(false);}
     }catch{setMsg('Greška pri kreiranju narudžbe. Pokušajte ponovo.');setBuying(false);}
   };

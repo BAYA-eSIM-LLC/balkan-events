@@ -806,3 +806,36 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media(prefers-reduced-motion:reduce) {
   .be-c-ticket-choice,.be-c-video-card>img,.be-c-ticket-panel .be-c-seats-link { transition:none; }
 }
+
+
+
+/* Event conversion and venue location improvements. */
+.be-c-location-panel { display:flex; flex-direction:column; gap:15px; padding:clamp(20px,4vw,28px); }
+.be-c-location-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.be-c-location-heading h2 { margin:5px 0 5px; color:#191923; font-size:clamp(21px,4.5vw,26px); font-weight:900; letter-spacing:-.045em; }
+.be-c-location-heading p { margin:0; color:#71665f; font-size:13px; line-height:1.5; }
+.be-c-location-pin { display:grid; width:44px; height:44px; flex:none; place-items:center; border-radius:15px; background:#f7eee7; color:#a95c3d; font-size:25px; }
+.be-c-map-frame { position:relative; overflow:hidden; width:100%; aspect-ratio:16/9; min-height:190px; border:1px solid #eadfd6; border-radius:19px; background:#eee7df; box-shadow:0 8px 20px rgba(60,40,20,.06); }
+.be-c-map-frame iframe { display:block; width:100%; height:100%; border:0; }
+.be-c-map-directions { display:flex; min-height:48px; align-items:center; justify-content:center; gap:9px; border:1px solid #e4d2c4; border-radius:14px; background:#fffaf6; color:#895038!important; font-size:13px; font-weight:850; }
+.be-c-share-panel .be-c-share { display:grid; grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; }
+.be-c-share-panel .be-c-share a.be-c-share-whatsapp { display:flex; min-height:64px; align-items:center; justify-content:flex-start; gap:10px; padding:9px 13px; border:1px solid #168b55!important; border-radius:16px; background:linear-gradient(135deg,#159b61,#087a4b)!important; color:#fff!important; box-shadow:0 9px 20px rgba(15,130,79,.2); text-align:left; }
+.be-c-share-whatsapp-icon { display:grid; width:34px; height:34px; flex:none; place-items:center; border:1px solid rgba(255,255,255,.45); border-radius:50%; background:rgba(255,255,255,.14); color:#fff; font-size:21px; }
+.be-c-share-whatsapp>span:nth-child(2) { display:flex; min-width:0; flex-direction:column; gap:2px; }
+.be-c-share-whatsapp strong { color:#fff; font-size:13px; font-weight:900; }
+.be-c-share-whatsapp small { color:rgba(255,255,255,.86); font-size:10px; font-weight:650; }
+.be-c-share-arrow { margin-left:auto; color:#fff; font-size:18px; }
+.be-c-share-panel .be-c-share a.be-c-share-secondary { display:flex; min-height:64px; align-items:center; justify-content:center; padding:8px; border:1px solid #e7d9ce!important; border-radius:16px; background:#fff!important; color:#493b34!important; font-size:12px; font-weight:850; }
+.be-c-ticket-panel .be-c-ticket-picker>button { min-height:66px; padding:14px 18px; border:1px solid #dc9a70; border-radius:18px; background:linear-gradient(135deg,#f5c49f,#e9955d)!important; color:#382218!important; font-size:14px; font-weight:950; letter-spacing:.015em; box-shadow:0 12px 25px rgba(190,103,55,.24)!important; }
+.be-c-ticket-panel .be-c-ticket-picker>button:disabled { box-shadow:none!important; }
+.be-c-ticket-panel .be-c-ticket-total { padding:14px 15px; border:1px solid #ecd9ca; border-radius:15px; background:#fff8f2; }
+.be-seat-empty-venue { margin:0; color:#fff; font-size:14px; font-weight:850; }
+.be-seat-empty-map { display:flex; min-height:46px; align-items:center; justify-content:center; border:1px solid rgba(229,173,84,.55); border-radius:13px; color:#f2c16f!important; font-size:13px; font-weight:850; }
+@media(max-width:480px) {
+  .be-c-location-panel { gap:12px; padding:20px; border-radius:23px; }
+  .be-c-map-frame { min-height:185px; aspect-ratio:4/3; border-radius:16px; }
+  .be-c-share-panel .be-c-share { grid-template-columns:1fr 1fr; gap:8px; }
+  .be-c-share-panel .be-c-share a.be-c-share-whatsapp { grid-column:1/-1; min-height:62px; padding-inline:16px; }
+  .be-c-share-panel .be-c-share a.be-c-share-secondary { min-height:48px; }
+  .be-c-ticket-panel .be-c-ticket-picker>button { min-height:64px; font-size:13px; }
+}

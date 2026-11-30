@@ -91,7 +91,7 @@ export default function Header() {
           <LanguageSelector />
           {user ? (
             <>
-              <Link href="/profile" className="be-site-login" aria-label="Otvori moj korisnički račun">{accountLabel}</Link>
+              <Link href="/profile" className="be-site-login be-site-account-link" aria-label="Otvori moj korisnički račun">{accountLabel}</Link>
               <button onClick={logout} className="be-site-logout">{t("logout")}</button>
             </>
           ) : <Link href="/login" className="be-site-login">{t("login")}</Link>}

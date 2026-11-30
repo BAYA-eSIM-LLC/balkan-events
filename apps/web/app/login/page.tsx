@@ -39,7 +39,10 @@ export default function Login() {
       return;
     }
     if (refresh) setTokens(token, refresh);
-    else localStorage.setItem('token', token);
+    else {
+      localStorage.setItem('token', token);
+      window.dispatchEvent(new Event('balkan-auth-change'));
+    }
     const next = new URLSearchParams(window.location.search).get('next');
     if (next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\\\') && !next.startsWith('/admin')) {
       window.location.href = next;

@@ -12,11 +12,13 @@ export function getRefreshToken(): string | null {
 export function setTokens(access: string, refresh: string) {
   localStorage.setItem('token', access);
   localStorage.setItem('refresh_token', refresh);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('balkan-auth-change'));
 }
 
 export function clearTokens() {
   localStorage.removeItem('token');
   localStorage.removeItem('refresh_token');
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('balkan-auth-change'));
 }
 
 async function doRefresh(): Promise<string | null> {

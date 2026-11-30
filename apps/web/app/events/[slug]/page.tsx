@@ -1,43 +1,67 @@
-import { fetchEventBySlug, formatDate } from '@/lib/api';
-import { notFound } from 'next/navigation';
+import { fetchEventBySlug, formatDate } from "@/lib/api";
+import Link from "next/link";
+import BuyTickets from "./BuyTickets";
+import { notFound } from "next/navigation";
+import Countdown from "@/components/Countdown";
+import ShareButtons from "@/components/ShareButtons";
+import Sponsors from "@/components/Sponsors";
+import type { Metadata } from "next";
 
-function isClearlyDemo(event: { title: string; slug: string }) {
-  return /(^|[-_\\s])demo([-_\\s]|$)/i.test(`${event.title} ${event.slug}`);
+const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};
+
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
+  const {slug}=await params; const event=await fetchEventBySlug(slug);
+  if(!event)return {title:"Događaj nije pronađen"};
+  const title=`${event.title} – Ulaznice`;
+  const description=event.short_description||`Kupi ulaznice za ${event.title}. ${event.city||""} ${event.venue_name||""}`.trim();
+  const url=`https://balkanevents.org/events/${slug}`;
+  return {title,description,openGraph:{title,description,url,type:"website",images:event.image_url?[{url:event.image_url,width:1200,height:630}]:undefined},twitter:{card:"summary_large_image",title,description},alternates:{canonical:url}};
 }
 
-function getEventLocation(venue?: string, city?: string, country?: string) {
-  const parts = [venue, city, country].filter(Boolean) as string[];
-  const result: string[] = [];
-  for (const part of parts) {
-    const normalized = part.trim().toLocaleLowerCase();
-    if (!normalized || result.some(existing => existing.toLocaleLowerCase() === normalized || existing.toLocaleLowerCase().includes(normalized))) continue;
-    result.push(part.trim());
-  }
-  return result.join(', ');
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const event = await fetchEventBySlug(slug);
-  return { title: event?.title || 'Događaj', description: event?.short_description };
-}
-
-export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const event = await fetchEventBySlug(slug);
-  if (!event || isClearlyDemo(event)) notFound();
-  const location = getEventLocation(event.venue_name, event.city, event.country);
-  return (
-    <article className="mx-auto max-w-5xl pb-10">
-      <div className="mb-6 aspect-video overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-100 to-amber-50 p-3">
-        {event.image_url ? <img src={event.image_url} alt={event.title} className="h-full w-full rounded-xl object-contain" /> : <div className="flex h-full items-center justify-center text-gray-500">Nema slike</div>}
-      </div>
-      <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">{event.title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{[location, formatDate(event.start_at, event.timezone)].filter(Boolean).join(' · ')}</p>
-      {event.short_description && <p className="mt-5 max-w-3xl text-base leading-7 text-slate-700">{event.short_description}</p>}
-      <div className="mt-7 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
-        <p className="text-sm text-slate-500">Kupovina karata će biti dostupna uskoro. Trenutno se ne vrši naplata.</p>
-      </div>
-    </article>
-  );
+export default async function EventPage({params}:{params:Promise<{slug:string}>}){
+  const {slug}=await params; const event=await fetchEventBySlug(slug); if(!event)notFound();
+  const img=event.image_url||"https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1600&q=80";
+  const shareUrl=`https://balkanevents.org/events/${slug}`; const videoId=EVENT_VIDEOS[slug];
+  const jsonLd={"@context":"https://schema.org","@type":"Event",name:event.title,description:event.short_description||event.title,startDate:event.start_at,endDate:event.end_at||event.start_at,eventStatus:"https://schema.org/EventScheduled",eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",location:{"@type":"Place",name:event.venue_name||event.city||"Lokacija",address:{"@type":"PostalAddress",addressLocality:event.city||"",addressCountry:event.country||"BA"}},image:img,organizer:{"@type":"Organization",name:"BALKAN EVENTS",url:"https://balkanevents.org"},offers:{"@type":"Offer",url:shareUrl,availability:"https://schema.org/InStock",priceCurrency:"EUR"}};
+  return <div className="be-c be-c-event">
+    <div className="be-c-container">
+      <header className="be-c-event-header">
+        <Link href="/" aria-label="Nazad na događaje" className="be-c-back">←</Link>
+        <strong>Balkan Events</strong>
+        <Link href="/login" className="be-c-login">Prijava</Link>
+      </header>
+      <div className="be-c-event-image"><img src={img} alt={event.title} loading="eager"/></div>
+      <section className="be-c-event-panel be-c-event-summary">
+        <span className="be-c-eyebrow">DOGAĐAJ</span>
+        <h1>{event.title}</h1>
+        <div>{event.city&&<span>{event.city}{event.country?`, ${event.country}`:""}<br/></span>}{formatDate(event.start_at,event.timezone)}{event.venue_name?<><br/>{event.venue_name}</>:null}</div>
+        {event.start_at&&<div className="be-c-countdown"><Countdown date={event.start_at}/></div>}
+        {event.short_description&&<p>{event.short_description}</p>}
+      </section>
+      {(event.performers?.length??0)>0&&<section className="be-c-event-panel be-c-description">
+        <h2>Izvođači</h2>
+        {(event.performers??[]).map((person:any)=><div className="be-c-performer" key={person.id}>
+          {person.image_url&&<img src={person.image_url} alt={person.name}/>}
+          <div><strong>{person.name}</strong><small>{person.role||"Izvođač"}</small>{person.bio&&<p>{person.bio}</p>}</div>
+        </div>)}
+      </section>}
+      {videoId&&<section className="be-c-event-panel">
+        <h2>Video</h2>
+        <div className="be-c-video"><iframe src={`https://www.youtube.com/embed/${videoId}`} title={`${event.title} video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
+      </section>}
+      <Sponsors position="EVENT_PAGE" eventId={event.id} title="Sponzori"/>
+      <section className="be-c-event-panel be-c-share-panel">
+        <span className="be-c-eyebrow">PODIJELI</span>
+        <ShareButtons title={event.title} url={shareUrl}/>
+      </section>
+      <section className="be-c-event-panel be-c-ticket-panel" id="buy">
+        <h2>Ulaznice</h2>
+        <Link href={`/events/${slug}/seats`} className="be-c-seats-link">Odaberi sjedište na mapi →</Link>
+        <BuyTickets eventId={event.id}/>
+      </section>
+      <Link href="/search" className="be-c-back-to-events">← Nazad na događaje</Link>
+      <div className="be-c-sticky-buy"><a href="#buy">Kupi</a></div>
+    </div>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
+  </div>;
 }

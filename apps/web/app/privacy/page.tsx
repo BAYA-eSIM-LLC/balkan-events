@@ -1,10 +1,9 @@
-export const metadata = { title: 'Politika privatnosti' };
-export default function PrivacyPage() {
+export default function Page() {
   return (
-    <article className="prose">
-      <h1 className="text-2xl font-bold mb-4">Politika privatnosti</h1>
-      <p>BALKAN EVENTS poštuje privatnost korisnika. Prikupljamo samo podatke potrebne za pružanje usluge (email, ime, aktivnosti na platformi). Podaci se ne dijele s trećim stranama bez pristanka, osim kada je to zakonski obavezno.</p>
-      <p className="mt-2">Za brisanje računa ili pristup podacima kontaktirajte podršku.</p>
-    </article>
+    <div className="max-w-3xl mx-auto px-6 py-16">
+      <h1 className="text-3xl font-bold mb-6">Politika privatnosti</h1>
+      <p className="text-zinc-600 leading-relaxed">Politika privatnosti BALKAN EVENTS platforme. Dokument je u pripremi za pravnu provjeru prije objavljivanja.</p>
+      <p className="mt-4 text-sm text-zinc-500">Kontakt: support@balkanevents.org</p>
+    </div>
   );
 }

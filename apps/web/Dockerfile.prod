@@ -1,14 +1,18 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
-ARG NEXT_PUBLIC_API_URL=https://balkanevents.org/api
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 COPY package.json .
 RUN npm install
 COPY . .
+ARG NEXT_PUBLIC_API_URL=/api
+ARG NEXT_PUBLIC_ADMIN_ENV=
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_ADMIN_ENV=$NEXT_PUBLIC_ADMIN_ENV
 RUN npm run build
 FROM node:20-alpine
 WORKDIR /app
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json .
+COPY --from=builder /app/public ./public
+ENV INTERNAL_API_URL=http://api:8000
 CMD ["npm", "start"]

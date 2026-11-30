@@ -1,40 +1,56 @@
 import './globals.css';
-import './portal-welcome.css';
-import Header from '@/components/Header';
-import EventChat from '@/components/EventChat';
-import PortalWelcome from '@/components/PortalWelcome';
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import AppShell from '@/components/AppShell';
+import type { Metadata, Viewport } from 'next';
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#FAF7F2',
+};
 
 export const metadata: Metadata = {
-  title: { default: 'BALKAN EVENTS', template: '%s | BALKAN EVENTS' },
-  description: 'Pronađi događaje na Balkanu i u Evropi. Koncerti, festivali, sport, kultura.',
-  openGraph: { title: 'BALKAN EVENTS', description: 'Svi događaji na jednom mjestu', type: 'website' },
+  metadataBase: new URL('https://balkanevents.org'),
+  title: { default: 'BALKAN EVENTS – Ulaznice za koncerte i događaje', template: '%s | BALKAN EVENTS' },
+  description: 'Pronađi i kupi ulaznice za najbolje događaje na Balkanu. Koncerti, festivali, sport, teatar. Sigurna kupovina, QR ulaznice.',
+  keywords: ['ulaznice', 'koncerti', 'festivali', 'Balkan', 'događaji', 'sport', 'teatar', 'BiH', 'Hrvatska', 'Srbija'],
+  authors: [{ name: 'BALKAN EVENTS' }],
+  creator: 'BAYA eSIM LLC',
+  publisher: 'BALKAN EVENTS',
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
+  openGraph: {
+    type: 'website',
+    locale: 'bs_BA',
+    url: 'https://balkanevents.org',
+    siteName: 'BALKAN EVENTS',
+    title: 'BALKAN EVENTS – Ulaznice za koncerte i događaje',
+    description: 'Pronađi i kupi ulaznice za najbolje događaje na Balkanu.',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'BALKAN EVENTS' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'BALKAN EVENTS',
+    description: 'Ulaznice za najbolje događaje na Balkanu',
+  },
+  alternates: { canonical: 'https://balkanevents.org' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bs">
-      <body className="app-body">
-        <PortalWelcome />
-        <Header />
-        <EventChat />
-        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">{children}</main>
-        <footer className="mt-12 border-t border-orange-100 bg-white/80 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-8">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-6 px-5 sm:px-6">
-            <nav aria-label="Informacije" className="grid content-start gap-3 text-sm font-semibold text-slate-600">
-              <Link className="hover:text-orange-700" href="/privacy">Privatnost</Link>
-              <Link className="hover:text-orange-700" href="/terms">Uslovi korištenja</Link>
-            </nav>
-            <nav aria-label="Podrška" className="grid content-start gap-3 text-sm font-semibold text-slate-600">
-              <Link className="hover:text-orange-700" href="/refund">Povrat novca</Link>
-              <Link className="hover:text-orange-700" href="/support">Podrška</Link>
-            </nav>
-            <div className="col-span-2 border-t border-orange-100 pt-5 text-xs leading-5 text-slate-500 sm:text-sm">
-              © {new Date().getFullYear()} BALKAN EVENTS. Sva prava zadržana.
-            </div>
-          </div>
-        </footer>
+    <html lang="bs" className="font-sans">
+      <head>
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'BALKAN EVENTS',
+          url: 'https://balkanevents.org',
+          logo: 'https://balkanevents.org/logo.png',
+          sameAs: [],
+        })}} />
+      </head>
+      <body className="bg-[#FAF7F2] text-[#1a1a1a] antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-black focus:px-3 focus:py-2 focus:rounded">Preskoči na sadržaj</a>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

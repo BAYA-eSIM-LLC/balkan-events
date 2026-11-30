@@ -1,38 +1,181 @@
-import EventCard from '@/components/EventCard';
-import { fetchEvents } from '@/lib/api';
+'use client';
 
-export const metadata = { title: 'Pretraga događaja' };
+import { useState, useEffect, Suspense, useCallback } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string; city?: string; date_preset?: string }> }) {
-  const params = await searchParams;
-  const qs = new URLSearchParams();
-  if (params.q) qs.set('q', params.q);
-  if (params.city) qs.set('city', params.city);
-  if (params.date_preset) qs.set('date_preset', params.date_preset);
-  const events = await fetchEvents(`/events/search?${qs.toString()}`);
+const API = process.env.NEXT_PUBLIC_API_URL || '/api';
+type Category = { id: number; slug: string; name: string };
+
+function SearchContent() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [q, setQ] = useState('');
+  const [city, setCity] = useState('');
+  const [results, setResults] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  const [categoriesError, setCategoriesError] = useState(false);
+
+  const queryParam = params.get('q') || '';
+  const cityParam = params.get('city') || '';
+  const categorySlug = params.get('category') || '';
+  const pageParam = Math.max(1, Number(params.get('page') || '1') || 1);
+
+  useEffect(() => {
+    setQ(queryParam);
+    setCity(cityParam);
+  }, [queryParam, cityParam]);
+
+  // Resolve category slugs through the existing public GET /categories endpoint.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${API}/categories`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Kategorije nisu dostupne.');
+        return response.json();
+      })
+      .then(data => {
+        setCategories(Array.isArray(data) ? data : []);
+        setCategoriesLoaded(true);
+      })
+      .catch(error => {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        setCategoriesError(true);
+        setCategoriesLoaded(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const updateUrl = useCallback((nextQ: string, nextCity: string, push = false) => {
+    const next = new URLSearchParams(params.toString());
+    if (nextQ.trim()) next.set('q', nextQ.trim()); else next.delete('q');
+    if (nextCity.trim()) next.set('city', nextCity.trim()); else next.delete('city');
+    next.delete('page');
+    const query = next.toString();
+    const href = query ? `${pathname}?${query}` : pathname;
+    if (push) router.push(href, { scroll: false });
+    else router.replace(href, { scroll: false });
+  }, [params, pathname, router]);
+
+  const resolvedCategory = categorySlug
+    ? categories.find(category => category.slug === categorySlug)
+    : undefined;
+  const categoryUnknown = Boolean(categorySlug && categoriesLoaded && !resolvedCategory);
+
+  useEffect(() => {
+    if (!categoriesLoaded) return;
+    if (categorySlug && (categoriesError || !resolvedCategory)) {
+      setResults([]);
+      setLoading(false);
+      setError('');
+      return;
+    }
+    if (categorySlug && !resolvedCategory) return;
+
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+
+    const urlParams = new URLSearchParams({ page: String(pageParam), limit: '20' });
+    if (queryParam.trim()) urlParams.set('q', queryParam.trim());
+    if (cityParam.trim()) urlParams.set('city', cityParam.trim());
+    if (resolvedCategory) urlParams.set('category_id', String(resolvedCategory.id));
+
+    fetch(`${API}/events/search?${urlParams.toString()}`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error(`Pretraga nije uspjela (${response.status}).`);
+        return response.json();
+      })
+      .then(data => {
+        if (!controller.signal.aborted) setResults(Array.isArray(data) ? data : data.results || []);
+      })
+      .catch(error => {
+        if (error instanceof Error && error.name === 'AbortError') return;
+        if (!controller.signal.aborted) {
+          setResults([]);
+          setError('Došlo je do greške pri pretrazi. Pokušaj ponovo.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [categoriesLoaded, categoriesError, categorySlug, resolvedCategory?.id, queryParam, cityParam, pageParam]);
+
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    updateUrl(q, city, true);
+  };
+
+  const categoryTitle = resolvedCategory?.name || (categorySlug ? 'Kategorija nije pronađena' : 'Pronađi svoj događaj');
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-4">Pretraga događaja</h1>
-      <form className="flex flex-wrap gap-2 mb-6">
-        <input name="q" defaultValue={params.q} placeholder="Naziv, izvođač..." className="border rounded px-3 py-2 text-sm" />
-        <input name="city" defaultValue={params.city} placeholder="Grad" className="border rounded px-3 py-2 text-sm" />
-        <select name="date_preset" defaultValue={params.date_preset || ''} className="border rounded px-3 py-2 text-sm">
-          <option value="">Bilo kada</option>
-          <option value="today">Danas</option>
-          <option value="tomorrow">Sutra</option>
-          <option value="weekend">Ovaj vikend</option>
-          <option value="next7">Narednih 7 dana</option>
-          <option value="next30">Narednih 30 dana</option>
-        </select>
-        <button type="submit" className="bg-brand-600 text-white px-4 py-2 rounded text-sm">Traži</button>
-      </form>
-      {events.length === 0 ? (
-        <p className="text-gray-500">Nema rezultata za zadate kriterije.</p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {events.map(e => <EventCard key={e.id} event={e} />)}
+    <div className="be-c be-c-search-page">
+      <div className="be-c-search-container">
+        <header className="be-c-search-header">
+          <Link href="/" className="be-c-search-back" aria-label="Nazad na početnu">←</Link>
+          <strong>Pretraga</strong>
+          <span />
+        </header>
+        <section className="be-c-search-intro">
+          <span className="be-c-eyebrow">BALKAN EVENTS</span>
+          <h1>{categoryTitle}</h1>
+          <p>Pretraži događaje po nazivu i gradu.</p>
+        </section>
+        <form className="be-c-search-form" onSubmit={submitSearch}>
+          <label className="be-c-search-field">
+            <span>Šta tražiš?</span>
+            <input value={q} onChange={event => { setQ(event.target.value); updateUrl(event.target.value, city); }} placeholder="Događaj, izvođač..." />
+          </label>
+          <label className="be-c-search-field">
+            <span>U kojem gradu?</span>
+            <input value={city} onChange={event => { setCity(event.target.value); updateUrl(q, event.target.value); }} placeholder="Unesi grad..." />
+          </label>
+          <button type="submit" className="be-c-search-submit">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            Pretraži
+          </button>
+        </form>
+        <div className="be-c-search-results-heading">
+          <h2>Rezultati</h2>
+          {(loading || (categorySlug && !categoriesLoaded)) && <span>Učitavanje...</span>}
         </div>
-      )}
+        {categoriesError && <p className="be-c-search-error">Nije moguće učitati kategorije. Pokušaj ponovo kasnije.</p>}
+        {categoryUnknown && <p className="be-c-search-empty">Nepoznata kategorija: {categorySlug}</p>}
+        {error && <p className="be-c-search-error">{error}</p>}
+        <div className="be-c-search-results">
+          {results.map(event => (
+            <Link key={event.id} href={`/events/${event.slug}`} className="be-c-search-result">
+              {event.image_url ? <img src={event.image_url} alt="" /> : <span className="be-c-search-result-placeholder" aria-hidden="true">BE</span>}
+              <span className="be-c-search-result-copy">
+                <strong>{event.title}</strong>
+                <small>{[event.city, event.start_at ? new Date(event.start_at).toLocaleDateString('hr') : ''].filter(Boolean).join(' · ')}</small>
+              </span>
+              <span className="be-c-chevron" aria-hidden="true">›</span>
+            </Link>
+          ))}
+          {!loading && !error && !categoryUnknown && !categoriesError && results.length === 0 && (
+            <div className="be-c-search-empty">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <strong>Nema događaja</strong>
+              <span>Pokušaj drugu pretragu ili grad.</span>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="be-c be-c-search-page"><div className="be-c-search-container">Učitavanje...</div></div>}>
+      <SearchContent />
+    </Suspense>
   );
 }

@@ -1,34 +1,31 @@
 import Link from 'next/link';
-import { EventItem, formatDate } from '@/lib/api';
 
-function dateParts(iso: string, tz = 'Europe/Sarajevo') {
-  try {
-    const date = new Date(iso);
-    return {
-      day: new Intl.DateTimeFormat('bs-BA', { day: '2-digit', timeZone: tz }).format(date),
-      month: new Intl.DateTimeFormat('en', { month: 'short', timeZone: tz }).format(date).toUpperCase(),
-    };
-  } catch { return { day: '', month: '' }; }
-}
+type Props = {
+  id: number;
+  slug: string;
+  title: string;
+  city?: string;
+  country?: string;
+  start_at: string;
+  image_url?: string;
+};
 
-export default function EventCard({ event }: { event: EventItem }) {
-  const date = dateParts(event.start_at, event.timezone);
-  const city = [event.city, event.country].filter(Boolean).join(', ');
+export default function EventCard({ slug, title, city, country, start_at, image_url }: Props) {
   return (
-    <Link href={`/events/${event.slug}`} className="be-event-card group">
-      <div className="be-event-art">
-        {event.image_url ? <img src={event.image_url} alt={event.title} loading="lazy" /> : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/5" />
-        <div className="be-event-date"><span className="text-2xl">{date.day}</span><small>{date.month}</small></div>
+    <Link href={`/events/${slug}`} className="group block rounded-2xl overflow-hidden bg-[#1a1635] border border-white/10 hover:border-[#7C3AED]/40 transition-all hover:-translate-y-1">
+      <div className="aspect-[4/3] relative overflow-hidden">
+        {image_url ? (
+          <img src={image_url} alt={title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#7C3AED]/30 to-[#15112F]" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#10152B]/80 to-transparent" />
       </div>
-      <div className="flex min-w-0 flex-col justify-between gap-4 p-4 sm:p-5">
-        <div>
-          <h3 className="line-clamp-2 text-lg font-extrabold leading-snug tracking-tight text-[#171717] sm:text-xl">{event.title}</h3>
-          {city && <p className="mt-3 flex items-center gap-2 text-sm text-[#687080]"><span className="text-[#c65322]">⌖</span>{city}</p>}
-          <p className="mt-2 flex items-center gap-2 text-sm text-[#687080]"><span className="text-[#c65322]">▦</span>{formatDate(event.start_at, event.timezone)}</p>
-          {event.short_description && <p className="mt-2 line-clamp-2 text-sm leading-5 text-[#687080]">{event.short_description}</p>}
-        </div>
-        <span className="inline-flex items-center justify-center gap-2 rounded-full bg-[#c65322] px-4 py-3 text-center text-sm font-bold text-white transition group-hover:bg-[#a94018]">Detalji događaja <span>→</span></span>
+      <div className="p-4">
+        <p className="font-bold leading-tight line-clamp-2 group-hover:text-[#A78BFA] transition">{title}</p>
+        <p className="text-xs text-zinc-400 mt-1.5">{city}{country ? `, ${country}` : ''}</p>
+        <p className="text-xs text-zinc-500 mt-0.5">{new Date(start_at).toLocaleDateString('bs-BA')}</p>
+        <span className="inline-block mt-3 text-xs font-semibold bg-gradient-to-r from-[#7C3AED] to-[#A020F0] text-white px-3 py-1.5 rounded-full">Kupi ulaznice →</span>
       </div>
     </Link>
   );

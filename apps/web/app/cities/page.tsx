@@ -1,31 +1,65 @@
 export const dynamic = 'force-dynamic';
-import { EmptyState } from '@/components/ui';
+import CitiesDirectory from '@/components/CitiesDirectory';
 
 export const metadata = { title: 'Gradovi · BALKAN EVENTS' };
 
+const FALLBACK_CITIES = [
+  'Sarajevo',
+  'Banja Luka',
+  'Zagreb',
+  'Split',
+  'Beograd',
+  'Novi Sad',
+  'Podgorica',
+  'Ljubljana',
+  'Berlin',
+  'Beč',
+  'Pariz',
+  'Rim',
+  'London',
+];
+
+type City = { id: number | string; name: string };
+
 export default async function CitiesPage() {
-  let cities: any[] = [];
+  const api = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || '/api';
+  let cities: City[] = [];
+
+  // Prefer the canonical city catalog from the API.
   try {
-    const res = await fetch(`${process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || '/api'}/locations/cities?limit=50`, { next: { revalidate: 60 } });
-    if (res.ok) cities = await res.json();
-  } catch {}
+    const res = await fetch(`${api}/locations/cities?limit=200`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) cities = data.filter((city) => city && typeof city.name === 'string' && city.name.trim());
+    }
+  } catch {
+    // Continue with the public-event fallback below.
+  }
+
+  // If the locations table has not been seeded yet, derive available cities
+  // from published events so the page remains useful without changing the DB.
+  if (cities.length === 0) {
+    try {
+      const res = await fetch(`${api}/events?limit=100`, { cache: 'no-store' });
+      if (res.ok) {
+        const events = await res.json();
+        if (Array.isArray(events)) {
+          const names = [...new Set(events.map((event) => event?.city).filter((name): name is string => typeof name === 'string' && Boolean(name.trim())))];
+          cities = names.sort((a, b) => a.localeCompare(b, 'bs')).map((name) => ({ id: name, name }));
+        }
+      }
+    } catch {
+      // Use the built-in regional starter catalog as a last-resort fallback.
+    }
+  }
+
+  if (cities.length === 0) {
+    cities = FALLBACK_CITIES.map((name) => ({ id: name, name }));
+  }
+
   return (
-    <div className="bg-[#f6f5fb] min-h-screen pt-20 pb-8">
-      <div className="max-w-6xl mx-auto px-5">
-        <h1 className="text-3xl md:text-4xl font-display font-extrabold text-[#0d0b1f]">Gradovi</h1>
-        <p className="text-gray-500 mt-1">Pronađi događaje u svom gradu.</p>
-        {cities.length === 0 ? (
-          <div className="mt-10"><EmptyState title="Nema gradova" description="Katalog se učitava ili API nije dostupan." /></div>
-        ) : (
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {cities.map(c => (
-              <a key={c.id} href={`/search?city=${encodeURIComponent(c.name)}`} className="bg-white rounded-xl px-4 py-3 shadow-sm border border-gray-100 hover:shadow-md hover:border-[#6d3df5]/30 transition text-[#0d0b1f]">
-                {c.name}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
+    <div className="min-h-screen bg-[#fff5eb] pb-[calc(180px+env(safe-area-inset-bottom))] pt-10 text-[#191923]">
+      <CitiesDirectory cities={cities} />
     </div>
   );
 }

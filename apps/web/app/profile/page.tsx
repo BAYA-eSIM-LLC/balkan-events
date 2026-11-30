@@ -42,18 +42,18 @@ export default function Profile() {
   }, []);
 
   if (err) return (
-    <div className="min-h-screen bg-[#f6f5fb] flex items-center justify-center">
+    <div className="min-h-screen bg-[#F2EBE4] flex items-center justify-center">
       <div className="text-center">
         <p className="text-gray-600">{err}</p>
-        <Link href="/login" className="mt-4 inline-block text-[#6d3df5]">Prijavi se</Link>
+        <Link href="/login" className="mt-4 inline-block text-[#B95A3D]">Prijavi se</Link>
       </div>
     </div>
   );
-  if (!user) return <div className="min-h-screen bg-[#f6f5fb] flex items-center justify-center">Učitavanje...</div>;
+  if (!user) return <div className="min-h-screen bg-[#F2EBE4] flex items-center justify-center">Učitavanje...</div>;
 
   return (
-    <div className="min-h-screen bg-[#f6f5fb]">
-      <div className="bg-[#0d0b1f] text-white py-12">
+    <div className="min-h-screen bg-[#F2EBE4]">
+      <div className="bg-[#191923] text-white py-12">
         <div className="max-w-3xl mx-auto px-5">
           <h1 className="text-3xl font-display font-semibold">Moj profil</h1>
           <p className="text-white/70 mt-1">{user.email}</p>
@@ -68,7 +68,7 @@ export default function Profile() {
           <p className="text-sm text-gray-500">Email</p>
           <p className="font-medium">{user.email}</p>
         </div>
-        <Link href="/tickets" className="block bg-white rounded-2xl p-6 shadow-sm border border-black/5 hover:border-[#7047EB]/30">
+        <Link href="/tickets" className="block bg-white rounded-2xl p-6 shadow-sm border border-black/5 hover:border-[#B95A3D]/30">
           <p className="font-medium">Moje ulaznice</p>
           <p className="text-sm text-gray-500 mt-1">Pregledaj kupljene ulaznice</p>
         </Link>
@@ -76,7 +76,7 @@ export default function Profile() {
           <p className="font-medium mb-3">Promjena lozinke</p>
           <input type="password" value={curPw} onChange={e => setCurPw(e.target.value)} placeholder="Trenutna" className="w-full border rounded-lg px-3 py-2 mb-2 text-sm" />
           <input type="password" value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="Nova" className="w-full border rounded-lg px-3 py-2 mb-2 text-sm" />
-          <button onClick={changePw} className="bg-[#6d3df5] text-white px-4 py-2 rounded-lg text-sm">Spremi</button>
+          <button onClick={changePw} className="bg-[#B95A3D] text-white px-4 py-2 rounded-lg text-sm">Spremi</button>
           {pwMsg && <p className="text-sm mt-2">{pwMsg}</p>}
         </div>
       </div>

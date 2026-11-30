@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string };
-const colors = ["#23363F","#4A2A1C","#2E2A4A","#34402C","#4A302A","#2C3558","#34452E","#14506E"];
+const colors = ["#2D3031","#4A302A","#8F3D08","#6B4B3E","#3A3431","#A85A32","#5A4034","#8A6A55"];
 const categories = [
   { name:"Koncerti", key:"concerts" },
   { name:"Festivali", key:"festivals" },

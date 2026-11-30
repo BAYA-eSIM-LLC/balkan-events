@@ -27,6 +27,9 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
   const {slug}=await params; const event=await fetchEventBySlug(slug); if(!event)notFound();
   const img=event.image_url||"https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1600&q=80";
   const shareUrl=`https://balkanevents.org/events/${slug}`; const videoId=EVENT_VIDEOS[slug];
+  const locationQuery=[event.venue_name,event.city,event.country].filter(Boolean).join(", ");
+  const mapsEmbedUrl=locationQuery ? `https://www.google.com/maps?q=${encodeURIComponent(locationQuery)}&output=embed` : "";
+  const mapsDirectionsUrl=locationQuery ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationQuery)}` : "";
   const jsonLd={"@context":"https://schema.org","@type":"Event",name:event.title,description:event.short_description||event.title,startDate:event.start_at,endDate:event.end_at||event.start_at,eventStatus:"https://schema.org/EventScheduled",eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",location:{"@type":"Place",name:event.venue_name||event.city||"Lokacija",address:{"@type":"PostalAddress",addressLocality:event.city||"",addressCountry:event.country||"BA"}},image:img,organizer:{"@type":"Organization",name:"BALKAN EVENTS",url:"https://balkanevents.org"},offers:{"@type":"Offer",url:shareUrl,availability:"https://schema.org/InStock",priceCurrency:"EUR"}};
   return <div className="be-c be-c-event">
     <div className="be-c-container">
@@ -43,6 +46,16 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
         {event.start_at&&<div className="be-c-countdown"><Countdown date={event.start_at}/></div>}
         {event.short_description&&<p>{event.short_description}</p>}
       </section>
+      {locationQuery&&<section className="be-c-event-panel be-c-location-panel">
+        <div className="be-c-location-heading">
+          <div><span className="be-c-eyebrow">LOKACIJA</span><h2>Gdje se održava?</h2><p>{event.venue_name||event.city}{event.city&&event.venue_name?", "+event.city:""}{event.country?", "+event.country:""}</p></div>
+          <span className="be-c-location-pin" aria-hidden="true">⌖</span>
+        </div>
+        <div className="be-c-map-frame">
+          <iframe src={mapsEmbedUrl} title={"Karta lokacije događaja "+event.title} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        </div>
+        <a className="be-c-map-directions" href={mapsDirectionsUrl} target="_blank" rel="noopener noreferrer">Otvori navigaciju u Google Maps <span aria-hidden="true">↗</span></a>
+      </section>}
       {(event.performers?.length??0)>0&&<section className="be-c-event-panel be-c-description">
         <h2><LocalizedText k="performers" /></h2>
         {(event.performers??[]).map((person:any)=><div className="be-c-performer" key={person.id}>

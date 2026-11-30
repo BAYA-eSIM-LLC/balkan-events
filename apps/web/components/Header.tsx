@@ -52,8 +52,8 @@ export default function Header() {
         const response = await authFetch('/me');
         if (response.ok && active) {
           const account = await response.json();
-          const role = String(account?.role || '').toLowerCase();
-          if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+          const role = String(account?.role || '').toLowerCase().replace(/[^a-z]/g, '');
+          if (role === 'admin' || role === 'superadmin') {
             const access = getAccessToken();
             const refresh = getRefreshToken();
             if (access) setAdminTokens(access, refresh || undefined);

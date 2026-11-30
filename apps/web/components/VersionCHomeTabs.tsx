@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import SafeEventImage from "@/components/SafeEventImage";
 
 type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string; image_url?:string };
 const colors = ["#2D3031","#4A302A","#8F3D08","#6B4B3E","#3A3431","#A85A32","#5A4034","#8A6A55"];
@@ -50,7 +51,7 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
     <p className="be-c-tab-description">{tab==="pop"?"Odaberi svoj sljedeći nezaboravan izlazak.":tab==="cat"?"Šta te pokreće?":"Izaberi grad i otkrij događaje."}</p>
     <div className="be-c-list" role="tabpanel">
       {rows.slice(0,tab==="pop"?6:tab==="cat"?6:5).map((row,i)=><Link href={row.href} className="be-c-list-card" key={row.href}>
-        {row.image ? <span className="be-c-list-thumb"><img src={row.image} alt="" loading="lazy"/></span> : <span className={`be-c-date ${row.category?"be-c-date-category":""}`} style={{background:colors[i%colors.length]}}>
+        {row.image ? <span className="be-c-list-thumb"><SafeEventImage src={row.image} title={row.title}/></span> : <span className={`be-c-date ${row.category?"be-c-date-category":""}`} style={{background:colors[i%colors.length]}}>
           {row.category?<CategoryMotion type={row.category}/>:<><strong>{row.day}</strong>{row.month&&<small>{row.month}</small>}</>}
         </span>}
         <span className="be-c-list-copy"><strong>{row.title}</strong><small>{row.sub}</small></span><span className="be-c-chevron" aria-hidden="true">›</span>

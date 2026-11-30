@@ -462,3 +462,23 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media (prefers-reduced-motion:reduce) {
   .be-c-motion, .be-c-motion * { animation:none !important; }
 }
+
+/* Version C consistency fixes: event media and account pages */
+.be-c-event-image-fallback{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:26px;background:radial-gradient(circle at 75% 20%,#f3a56b 0,#9b573c 28%,#4a2a1c 70%);color:#fff}
+.be-c-event-image-fallback span{font-size:11px;font-weight:900;letter-spacing:.2em;color:#ffd1aa}
+.be-c-event-image-fallback strong{max-width:90%;font-size:24px;line-height:1.12;font-weight:900}
+.be-c-auth-page{min-height:100svh;background:#F1EAE3;padding-bottom:26px;color:#171513}
+.be-c-auth-page .be-c-container{min-height:100svh;gap:22px;padding-bottom:24px}
+.be-c-auth-header{display:flex;align-items:center;justify-content:space-between;padding-top:20px}
+.be-c-auth-card{display:flex;flex-direction:column;gap:12px;margin:24px 0 0;padding:28px 22px;border-radius:28px;background:#fff;box-shadow:0 12px 35px rgba(60,40,20,.07)}
+.be-c-auth-card h1{font-size:30px;font-weight:850;line-height:1.1;letter-spacing:-.04em}
+.be-c-auth-card>p{color:#716a64;font-size:14px;line-height:1.55}
+.be-c-auth-card form{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.be-c-auth-card label{display:flex;flex-direction:column;gap:7px;color:#514a45;font-size:12px;font-weight:800}
+.be-c-auth-card input{width:100%;min-height:54px;border:1px solid #d8d0c8;border-radius:15px;background:#fff;padding:0 16px;color:#191513;font-size:16px;outline:none}
+.be-c-auth-card input:focus{border-color:#e99458;box-shadow:0 0 0 3px #e9945824}
+.be-c-auth-card form button{min-height:58px;border:0;border-radius:999px;background:#F08C46;color:#171513;font-size:17px;font-weight:850}
+.be-c-auth-error{color:#b42318!important;font-size:13px!important}
+.be-c-auth-switch{padding-top:4px;text-align:center;color:#655e58;font-size:13px}
+.be-c-auth-switch a{color:#b9542c;font-weight:850}
+.be-c-auth-page .be-c-bottom-nav{position:static;margin-top:auto;box-shadow:0 8px 24px rgba(60,40,20,.08)}

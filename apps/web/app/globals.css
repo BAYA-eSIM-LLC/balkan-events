@@ -677,3 +677,26 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media(min-width:768px){
   .be-c-home .be-c-home-bottom-nav{left:50%!important;right:auto!important;width: min(760px,calc(100vw - 48px))!important;transform:translateX(-50%)!important;}
 }
+
+
+/* iPhone homepage follow-up: keep hero copy legible over event poster artwork. */
+.be-c-home .be-c-featured{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background-position:72% center;
+}
+.be-c-home .be-c-featured-overlay{
+  display:block!important;
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(8,6,5,.94) 0%,rgba(8,6,5,.84) 46%,rgba(8,6,5,.34) 100%),
+    linear-gradient(0deg,rgba(8,6,5,.42),transparent 62%);
+}
+.be-c-home .be-c-featured-copy{z-index:2;}
+.be-c-home .be-c-price-badge{z-index:3;}
+.be-c-home .be-c-home-container{padding-bottom:34px;}
+.be-c-home{padding-bottom:calc(174px + env(safe-area-inset-bottom));}

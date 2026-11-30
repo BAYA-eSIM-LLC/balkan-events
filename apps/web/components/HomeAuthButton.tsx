@@ -51,7 +51,9 @@ export default function HomeAuthButton() {
   if (!ready) return <span className="be-c-login be-c-profile-loading" aria-label="Provjera prijave">…</span>;
   if (user) {
     const label = user.full_name || user.name || user.email?.split("@")[0] || "Moj profil";
-    const initials = label.split(/[\s._-]+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+    const nameParts = label.trim().split(/[\s._-]+/).filter(Boolean);
+    const emailParts = (user.email || "").split("@")[0].split(/[\s._-]+/).filter(Boolean);
+    const initials = (nameParts.length > 1 ? nameParts : emailParts.length > 1 ? emailParts : nameParts).slice(0,2).map(part=>part[0]).join("").toUpperCase();
     return <Link href="/profile" className="be-c-login be-c-profile-avatar" aria-label={`Otvori profil: ${label}`}>{initials || "DP"}</Link>;
   }
   return <Link href="/login" className="be-c-login be-c-profile-login">Prijava</Link>;

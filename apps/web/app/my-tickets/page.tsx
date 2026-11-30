@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { authFetch, clearTokens, getAccessToken, getRefreshToken, setAdminTokens } from '@/lib/auth';
+import { authFetch, clearTokens, getRefreshToken } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 function TicketCard({ t }: { t: any }) {
@@ -100,9 +100,6 @@ export default function MyTickets() {
         const profile = await profileResponse.json();
         const role = String(profile?.role || '').toLowerCase().replace(/[^a-z]/g, '');
         if (role === 'admin' || role === 'superadmin') {
-          const access = getAccessToken();
-          if (access) setAdminTokens(access, getRefreshToken() || undefined);
-          clearTokens();
           window.location.replace('/admin');
           return null;
         }

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { authFetch, getRefreshToken, getAccessToken, clearTokens, setAdminTokens } from '@/lib/auth';
+import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
 import LanguageSelector from '@/components/LanguageSelector';
 import { useLanguage } from '@/components/LanguageProvider';
 
@@ -54,11 +54,8 @@ export default function Header() {
           const account = await response.json();
           const role = String(account?.role || '').toLowerCase().replace(/[^a-z]/g, '');
           if (role === 'admin' || role === 'superadmin') {
-            const access = getAccessToken();
-            const refresh = getRefreshToken();
-            if (access) setAdminTokens(access, refresh || undefined);
-            clearTokens();
             setUser(null);
+            window.location.replace('/admin');
             return;
           }
           setUser(account);

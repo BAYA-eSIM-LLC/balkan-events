@@ -133,3 +133,67 @@ body {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
+
+
+/* Seat-map CTA contrast lock: scoped to the public event ticket panel only.
+   Keeps the premium purple/gold button readable in iOS Safari states. */
+.be-c-ticket-panel a.be-c-seats-link,
+.be-c-ticket-panel button.be-c-seats-link,
+.be-c-ticket-panel .be-c-seats-link,
+.be-c-ticket-panel .be-c-seats-link:link,
+.be-c-ticket-panel .be-c-seats-link:visited,
+.be-c-ticket-panel .be-c-seats-link:hover,
+.be-c-ticket-panel .be-c-seats-link:active,
+.be-c-ticket-panel .be-c-seats-link:focus,
+.be-c-ticket-panel .be-c-seats-link:focus-visible,
+.be-c-ticket-panel .be-c-seats-link:disabled,
+.be-c-ticket-panel .be-c-seats-link[aria-disabled="true"] {
+  -webkit-appearance:none !important;
+  appearance:none !important;
+  opacity:1 !important;
+  border:2px solid #d8a45c !important;
+  background:#211a2c !important;
+  background-image:linear-gradient(115deg,#211a2c 0%,#30233a 100%) !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  text-decoration:none !important;
+  filter:none !important;
+  box-shadow:0 12px 26px rgba(33,26,44,.22),inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.be-c-ticket-panel .be-c-seats-link *,
+.be-c-ticket-panel .be-c-seats-link:visited *,
+.be-c-ticket-panel .be-c-seats-link:active * {
+  color:#fff !important;
+  -webkit-text-fill-color:currentColor !important;
+  opacity:1 !important;
+}
+.be-c-ticket-panel .be-c-seats-link-copy strong {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+.be-c-ticket-panel .be-c-seats-link-copy small {
+  color:#e8c99d !important;
+  -webkit-text-fill-color:#e8c99d !important;
+}
+.be-c-ticket-panel .be-c-seats-link-arrow {
+  background:#e7b66e !important;
+  color:#241b2b !important;
+  -webkit-text-fill-color:#241b2b !important;
+}
+.be-c-ticket-panel .be-c-seats-link:disabled,
+.be-c-ticket-panel .be-c-seats-link[aria-disabled="true"] {
+  cursor:not-allowed !important;
+}
+@media(max-width:480px) {
+  .be-c-ticket-panel .be-c-seats-link,
+  .be-c-ticket-panel .be-c-seats-link:visited,
+  .be-c-ticket-panel .be-c-seats-link:active,
+  .be-c-ticket-panel .be-c-seats-link:disabled,
+  .be-c-ticket-panel .be-c-seats-link[aria-disabled="true"] {
+    min-height:82px !important;
+    border:2px solid #d8a45c !important;
+    background:#211a2c !important;
+    background-image:linear-gradient(115deg,#211a2c 0%,#30233a 100%) !important;
+    opacity:1 !important;
+  }
+}

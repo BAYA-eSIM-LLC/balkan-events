@@ -962,3 +962,17 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
     opacity:1 !important;
   }
 }
+
+/* Always-visible public account actions on the homepage header. */
+.be-c-account-quick-link,
+.be-c-account-quick-logout {
+  display:inline-flex; min-height:40px; align-items:center; justify-content:center;
+  border:1px solid #e7d9ce; border-radius:999px; background:#fffaf6;
+  padding:0 14px; color:#493b34; font-size:12px; font-weight:850; white-space:nowrap;
+}
+.be-c-account-quick-link:hover { border-color:#e98e4f; color:#a3482e; }
+.be-c-account-quick-logout { border-color:#ead0c7; background:#fff4ef; color:#a3482e; }
+.be-c-account-quick-logout:hover { background:#fbe5dc; }
+@media(max-width:480px) {
+  .be-c-account-quick-link,.be-c-account-quick-logout { min-height:36px; padding-inline:10px; font-size:11px; }
+}

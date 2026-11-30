@@ -65,7 +65,7 @@ export default async function HomePage() {
           </span>
           <span className="be-c-featured-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 10v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-10Z"/><path d="M13 7v2m0 3v2m0 3v0"/></svg>Kupi ulaznice <span aria-hidden="true">→</span></span>
         </span>
-        <span className="be-c-price-badge"><small>od</small><strong>{prices[featured.id]!==undefined?`${prices[featured.id].toFixed(2)} €`:"Ulaznice"}</strong></span>
+        <span className="be-c-price-badge"><small>{prices[featured.id]!==undefined?"od":"ULAZNICE"}</small><strong>{prices[featured.id]!==undefined?`${prices[featured.id].toFixed(2)} €`:"Pogledaj"}</strong></span>
       </Link>}
 
       <VersionCHomeTabs events={list}/>

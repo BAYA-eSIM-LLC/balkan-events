@@ -95,7 +95,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {isTest && <span className="text-[10px] font-bold tracking-wide bg-amber-400 text-black px-2 py-1 rounded-md">TEST</span>}
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link href="/" className="text-xs px-3 py-2 rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:bg-white/5 whitespace-nowrap">Javna stranica</Link>
+            <a href="https://balkanevents.org/" className="text-xs px-3 py-2 rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:bg-white/5 whitespace-nowrap">Javna stranica</a>
             <div className="text-right hidden sm:block">
               <p className="text-sm font-medium truncate max-w-[220px]">{me?.email || 'Administrator'}</p>
               <p className="text-[11px] text-zinc-500 uppercase">{me?.role || 'SUPER ADMIN'}</p>

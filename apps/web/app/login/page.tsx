@@ -32,9 +32,9 @@ export default function Login() {
     let role = '';
     try {
       const payload = token.split('.')[1];
-      role = String(JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).role || '').toLowerCase();
+      role = String(JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).role || '').toLowerCase().replace(/[^a-z]/g, '');
     } catch {}
-    if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+    if (role === 'admin' || role === 'superadmin') {
       setErr('Ovo je administratorski račun. Koristi odvojenu Admin prijavu ispod.');
       return;
     }

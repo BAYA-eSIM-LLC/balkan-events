@@ -20,7 +20,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0d0b1f] px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#191923] px-4">
       <div className="w-full max-w-sm bg-white/5 rounded-2xl p-6">
         <h1 className="text-xl font-bold mb-4">Zaboravljena lozinka</h1>
         <input value={email} onChange={e => setEmail(e.target.value)} placeholder="E-mail" className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 mb-3 text-sm" />

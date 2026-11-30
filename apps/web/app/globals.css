@@ -484,3 +484,16 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-auth-page .be-c-bottom-nav{position:static;margin-top:auto;box-shadow:0 8px 24px rgba(60,40,20,.08)}
 
 /* Release marker: publish the approved Version C public storefront. */
+
+
+/* Header correction: compact wordmark and language control beside login. */
+.be-site-brand-wordmark{display:inline-flex;align-items:center;color:#8F3D08!important;font-size:24px;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.be-site-header-actions{gap:9px}
+.be-language-control,.be-c-language{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border:1px solid #e7dcd2;border-radius:999px;background:#fffaf5;padding:0 10px;color:#514d55}
+.be-language-control select,.be-c-language select{border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:800;appearance:none;-webkit-appearance:none;cursor:pointer}
+.be-language-control span{margin-right:5px;font-size:14px}
+.be-c-home-header-actions{display:flex;align-items:center;gap:10px}
+.be-c-brand{color:#8F3D08!important}
+.be-c-language{min-height:38px;padding:0 11px;font-size:13px}
+.be-c-home-header .be-c-login{padding:12px 0 12px 8px}
+@media(max-width:380px){.be-site-brand-wordmark{font-size:20px}.be-c-brand{font-size:22px!important}.be-c-home-header-actions{gap:6px}.be-c-language{min-height:34px;padding:0 8px}}

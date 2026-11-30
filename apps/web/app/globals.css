@@ -868,3 +868,33 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   .be-c-seats-link-copy small { font-size:11px; }
   .be-c-seats-link-arrow { width:31px; height:31px; }
 }
+
+
+
+/* Event sponsor heading: stronger hierarchy, matching the warm premium palette. */
+.be-c-event-sponsors .be-c-sponsors-heading {
+  display:flex; width:100%; align-items:center; justify-content:center; gap:14px;
+  margin:0 0 22px; padding:0 8px; box-sizing:border-box;
+}
+.be-c-event-sponsors .be-c-sponsors-heading-copy {
+  display:flex; flex:none; flex-direction:column; align-items:center; gap:5px;
+}
+.be-c-event-sponsors .be-c-sponsors-title {
+  color:#a86649; font-size:18px; font-weight:900; line-height:1.15;
+  letter-spacing:.19em; text-transform:uppercase;
+}
+.be-c-event-sponsors .be-c-sponsors-subtitle {
+  color:#8b817b; font-size:11px; font-weight:600; line-height:1.3; letter-spacing:.035em;
+}
+.be-c-event-sponsors .be-c-sponsors-rule {
+  display:block; width:clamp(24px,12vw,76px); height:1px; flex:1;
+  background:linear-gradient(90deg,transparent,#dfc9b8);
+}
+.be-c-event-sponsors .be-c-sponsors-rule:last-child {
+  background:linear-gradient(90deg,#dfc9b8,transparent);
+}
+@media(max-width:480px) {
+  .be-c-event-sponsors .be-c-sponsors-heading { gap:10px; margin-bottom:20px; }
+  .be-c-event-sponsors .be-c-sponsors-title { font-size:16px; letter-spacing:.17em; }
+  .be-c-event-sponsors .be-c-sponsors-subtitle { font-size:10px; }
+}

@@ -1,9 +1,9 @@
-export const metadata = { title: 'Uslovi korištenja' };
-export default function TermsPage() {
+export default function Page() {
   return (
-    <article>
-      <h1 className="text-2xl font-bold mb-4">Uslovi korištenja</h1>
-      <p>Korištenjem platforme BALKAN EVENTS prihvatate da su informacije o događajima pružene od strane organizatora. Platforma nije odgovorna za sadržaj događaja. Kupovina karata će biti regulisana posebnim uslovima kada bude aktivirana.</p>
-    </article>
+    <div className="max-w-3xl mx-auto px-6 py-16">
+      <h1 className="text-3xl font-bold mb-6">Uslovi korištenja</h1>
+      <p className="text-zinc-600 leading-relaxed">Uslovi korištenja BALKAN EVENTS platforme. Dokument je u pripremi za pravnu provjeru prije objavljivanja.</p>
+      <p className="mt-4 text-sm text-zinc-500">Kontakt: support@balkanevents.org</p>
+    </div>
   );
 }

@@ -1,4 +1,9 @@
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+// Client (browser) uses relative /api (nginx proxy).
+// Server (SSR) uses internal Docker URL so server components can reach the API.
+const isServer = typeof window === 'undefined';
+export const API = isServer
+  ? (process.env.INTERNAL_API_URL || 'http://api:8000')
+  : (process.env.NEXT_PUBLIC_API_URL || '/api');
 
 export interface EventItem {
   id: number;
@@ -14,11 +19,12 @@ export interface EventItem {
   image_url?: string;
   is_featured?: boolean;
   status?: string;
+  performers?: { id: number; name: string; slug?: string; type?: string; bio?: string; image_url?: string; role?: string }[];
 }
 
 export async function fetchEvents(path: string): Promise<EventItem[]> {
   try {
-    const res = await fetch(`${API}${path}`, { cache: 'no-store' });
+    const res = await fetch(`${API}${path}`, { next: { revalidate: 60 } });
     if (!res.ok) return [];
     const data = await res.json();
     return Array.isArray(data) ? data : data.results || [];
@@ -29,6 +35,7 @@ export async function fetchEvents(path: string): Promise<EventItem[]> {
 
 export async function fetchEventBySlug(slug: string): Promise<EventItem | null> {
   try {
+    // Backend exposes GET /events/{slug}
     const res = await fetch(`${API}/events/slug/${slug}`, { next: { revalidate: 60 } });
     if (!res.ok) return null;
     return res.json();
@@ -39,7 +46,10 @@ export async function fetchEventBySlug(slug: string): Promise<EventItem | null> 
 
 export function formatDate(iso: string, tz = 'Europe/Sarajevo') {
   try {
-    return new Date(iso).toLocaleString('bs-BA', { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' });
+    // Naive datetime (no Z/offset) is event-local, not UTC
+    const hasTz = /Z$|[+-]\d{2}:?\d{2}$/.test(iso);
+    const d = hasTz ? new Date(iso) : new Date(iso + (tz === 'Europe/Sarajevo' ? '+01:00' : 'Z'));
+    return d.toLocaleString('bs-BA', { timeZone: tz, dateStyle: 'medium', timeStyle: 'short' });
   } catch {
     return iso;
   }

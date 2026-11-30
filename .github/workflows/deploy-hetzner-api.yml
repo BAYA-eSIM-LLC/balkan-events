@@ -96,15 +96,32 @@ jobs:
             fi
 
             echo "Checking authentication endpoint and database connectivity with a dummy account..."
-            if ! docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" exec -T api python -c 'import urllib.request, urllib.error, json; req=urllib.request.Request("http://127.0.0.1:8000/auth/login", data=json.dumps({"email":"deployment-check-nonexistent@example.invalid","password":"invalid-dummy-password"}).encode(), headers={"Content-Type":"application/json"}, method="POST"); 
-try:
- r=urllib.request.urlopen(req, timeout=10); code=r.status; body=r.read().decode()
-except urllib.error.HTTPError as e:
- code=e.code; body=e.read().decode()
-print("Authentication diagnostic HTTP:", code, body[:500])
-raise SystemExit(0 if code == 401 else 1)' ; then
-              echo "Authentication endpoint and database check passed (expected 401 for dummy account)."
-            else
+            if ! docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" exec -T api python - <<'PY'
+            import json
+            import urllib.error
+            import urllib.request
+
+            payload = json.dumps({
+                "email": "deployment-check-nonexistent@example.invalid",
+                "password": "invalid-dummy-password",
+            }).encode()
+            request = urllib.request.Request(
+                "http://127.0.0.1:8000/auth/login",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                response = urllib.request.urlopen(request, timeout=10)
+                status = response.status
+                body = response.read().decode()
+            except urllib.error.HTTPError as error:
+                status = error.code
+                body = error.read().decode()
+            print("Authentication diagnostic HTTP:", status, body[:500])
+            raise SystemExit(0 if status == 401 else 1)
+            PY
+            then
               echo "Authentication/database diagnostic failed; recent API logs:"
               docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" logs --tail 200 api || true
               exit 1

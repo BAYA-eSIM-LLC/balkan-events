@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { authFetch } from '@/lib/auth';
 
 export default function Profile() {
   const [curPw, setCurPw] = useState('');
@@ -21,11 +22,23 @@ export default function Profile() {
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) { setErr('Nisi prijavljen'); return; }
-    fetch(`${process.env.NEXT_PUBLIC_API_URL || '/api'}/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    }).then(r => r.ok ? r.json() : Promise.reject()).then(setUser).catch(() => setErr('Ne mogu učitati profil'));
+    let active = true;
+    async function loadProfile() {
+      try {
+        // Use the same authenticated endpoint as the site header, including token refresh.
+        const response = await authFetch('/auth/me');
+        if (!response.ok) {
+          if (response.status === 401) throw new Error('Sesija je istekla. Prijavi se ponovo.');
+          throw new Error(`Profil nije dostupan (HTTP ${response.status}).`);
+        }
+        const data = await response.json();
+        if (active) setUser(data);
+      } catch (error) {
+        if (active) setErr(error instanceof Error ? error.message : 'Ne mogu učitati profil');
+      }
+    }
+    loadProfile();
+    return () => { active = false; };
   }, []);
 
   if (err) return (

@@ -59,7 +59,7 @@ export default function Header() {
         <Link href="/search" onClick={() => setOpen(false)}>Događaji</Link>
         <Link href="/categories" onClick={() => setOpen(false)}>Kategorije</Link>
         <Link href="/cities" onClick={() => setOpen(false)}>Gradovi</Link>
-        {user ? <Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link> : <Link href="/login" onClick={() => setOpen(false)}>Prijava</Link>}
+        {user ? <><Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link><Link href="/my-tickets" onClick={() => setOpen(false)}>Moje ulaznice</Link><button type="button" onClick={() => { setOpen(false); logout(); }} className="be-site-mobile-logout">Odjava</button></> : <Link href="/login" onClick={() => setOpen(false)}>Prijava</Link>}
       </nav>}
     </header>
   );

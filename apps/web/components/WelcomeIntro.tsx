@@ -9,7 +9,7 @@ export default function WelcomeIntro({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(STORAGE_KEY) === '1') setVisible(false);
+      if (window.sessionStorage.getItem(STORAGE_KEY) === '1') setVisible(false);
     } catch {
       // Keep the welcome screen available if browser storage is disabled.
     }
@@ -17,7 +17,7 @@ export default function WelcomeIntro({ children }: { children: React.ReactNode }
 
   function continueToWebsite() {
     try {
-      window.localStorage.setItem(STORAGE_KEY, '1');
+      window.sessionStorage.setItem(STORAGE_KEY, '1');
     } catch {
       // The current visit can still continue when storage is unavailable.
     }

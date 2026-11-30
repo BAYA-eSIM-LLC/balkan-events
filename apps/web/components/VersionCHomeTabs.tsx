@@ -59,3 +59,16 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
     </div>
   </>;
 }
+
+
+export function LanguageSelector({className}:{className:string}) {
+  const [language,setLanguage]=useState("BS");
+  useEffect(()=>{
+    try { const saved=localStorage.getItem("balkan-language"); if(saved==="BS"||saved==="HR"||saved==="EN") setLanguage(saved); } catch {}
+  },[]);
+  return <label className={className} aria-label="Odaberi jezik">
+    <select value={language} aria-label="Jezik" onChange={(event)=>{setLanguage(event.target.value);try{localStorage.setItem("balkan-language",event.target.value);}catch{}}}>
+      <option value="BS">BS</option><option value="HR">HR</option><option value="EN">EN</option>
+    </select>
+  </label>;
+}

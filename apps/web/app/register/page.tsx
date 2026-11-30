@@ -1,52 +1,23 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Button } from '@/components/ui';
 
 export default function RegisterPage() {
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  const [fullName,setFullName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState('');
+  const [error,setError]=useState(''); const [loading,setLoading]=useState(false);
+  async function submit(e:React.FormEvent) {
+    e.preventDefault(); setError(''); setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || '/api'}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: fullName, email, password }),
-      });
-      if (!res.ok) { setError('Registracija nije uspjela'); setLoading(false); return; }
-      const data = await res.json();
-      localStorage.setItem('access_token', data.access_token);
-      if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
-      router.push('/profile');
-    } catch {
-      setError('Greška pri registraciji');
-      setLoading(false);
-    }
+      const res=await fetch(`${process.env.NEXT_PUBLIC_API_URL||'/api'}/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name:fullName,email,password})});
+      if(!res.ok){setError('Registracija nije uspjela. Provjeri podatke.');setLoading(false);return;}
+      const data=await res.json(); localStorage.setItem('token',data.access_token); if(data.refresh_token)localStorage.setItem('refresh_token',data.refresh_token); window.location.href='/profile';
+    } catch {setError('Greška pri registraciji. Pokušaj ponovo.');setLoading(false);}
   }
-
-  return (
-    <div className="min-h-[70vh] flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-3xl font-display font-bold text-center mb-2">Registracija</h1>
-        <p className="text-center text-gray-500 text-sm mb-8">Kreiraj račun i otkrij događaje</p>
-        <form onSubmit={submit} className="space-y-4">
-          <input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Ime i prezime" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Lozinka" required className="w-full border border-gray-200 rounded-xl px-4 py-3" />
-          {error && <p className="text-red-600 text-sm text-center">{error}</p>}
-          <Button type="submit" disabled={loading} className="w-full btn-gradient text-white py-3">{loading ? 'Kreiranje...' : 'Registruj se'}</Button>
-        </form>
-        <p className="mt-6 text-center text-sm"><Link href="/login" className="text-violet-600 hover:underline">Već imaš račun? Prijavi se</Link></p>
-      </div>
-    </div>
-  );
+  return <div className="be-c be-c-auth-page"><div className="be-c-container">
+    <header className="be-c-auth-header"><Link href="/" className="be-c-brand">Balkan Events</Link><Link href="/login" className="be-c-login">Prijava</Link></header>
+    <section className="be-c-auth-card"><span className="be-c-eyebrow">BALKAN EVENTS</span><h1>Kreiraj račun</h1><p>Pridruži se i otkrij događaje širom regije.</p>
+      <form onSubmit={submit}><label>Ime i prezime<input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Ime i prezime" required autoComplete="name"/></label><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email adresa" required autoComplete="email"/></label><label>Lozinka<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Lozinka" required autoComplete="new-password"/></label><button disabled={loading}>{loading?'Kreiranje...':'Registruj se'}</button></form>
+      {error&&<p className="be-c-auth-error">{error}</p>}<p className="be-c-auth-switch">Već imaš račun? <Link href="/login">Prijavi se</Link></p>
+    </section><nav className="be-c-bottom-nav" aria-label="Brza navigacija"><Link href="/">⌂<small>Početna</small></Link><Link href="/search">⌕<small>Pretraga</small></Link><Link href="/cities">◎<small>Gradovi</small></Link></nav>
+  </div></div>;
 }

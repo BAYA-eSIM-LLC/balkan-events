@@ -1,62 +1,80 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
+import { authFetch } from '@/lib/auth';
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
-
-export default function BuyTickets({ eventId }: { eventId: number }) {
-  const router = useRouter();
-  const [types, setTypes] = useState<any[]>([]);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [msg, setMsg] = useState('');
-
-  useEffect(() => {
-    fetch(`${API}/events/${eventId}/ticket-types`).then(r => r.json()).then(setTypes).catch(() => setTypes([]));
-  }, [eventId]);
-
-  const buy = async () => {
-    const token = localStorage.getItem('token');
-    if (!token) { router.push(`/login?next=/events/${eventId}`); return; }
-    if (!selected) return;
-    try {
-      const r = await fetch(`${API}/orders`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ items: [{ ticket_type_id: selected, quantity: 1 }] }),
-      });
-      const d = await r.json();
-      if (r.ok) {
-        router.push(`/checkout?order=${d.id}`);
-      } else if (r.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('refresh_token');
-        router.push(`/login?next=/events/${eventId}`);
-      } else {
-        setMsg(d.detail || 'Greška');
+type TicketType = { id:number; name:string; available:number; price:number|string; currency:string; description?:string|null };
+function formatPrice(value:number|string,currency:string) {
+  const amount=Number(value);
+  if(!Number.isFinite(amount)) return String(value)+' '+currency;
+  return new Intl.NumberFormat('bs-BA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(amount)+' '+currency;
+}
+export default function BuyTickets({eventId,eventSlug}:{eventId:number;eventSlug:string}) {
+  const router=useRouter();
+  const [types,setTypes]=useState<TicketType[]>([]);
+  const [selected,setSelected]=useState<number|null>(null);
+  const [msg,setMsg]=useState('');
+  const [loadingTypes,setLoadingTypes]=useState(true);
+  const [buying,setBuying]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    fetch(API+'/events/'+eventId+'/ticket-types')
+      .then(r=>{if(!r.ok) throw new Error('Ulaznice trenutno nisu dostupne.'); return r.json();})
+      .then(data=>{if(active)setTypes(Array.isArray(data)?data:[]);})
+      .catch(()=>{if(active)setTypes([]);})
+      .finally(()=>{if(active)setLoadingTypes(false);});
+    return ()=>{active=false;};
+  },[eventId]);
+  // Seat maps are a separate experience and must never appear as a €0 ticket type.
+  const purchasableTypes=useMemo(()=>types.filter(t=>!/seat\s*map|mapa\s*sjedišta/i.test(t.name||'')),[types]);
+  const selectedType=purchasableTypes.find(t=>t.id===selected)||null;
+  const buy=async()=>{
+    const token=localStorage.getItem('token');
+    if(!token){router.push('/login?next='+encodeURIComponent('/events/'+eventSlug));return;}
+    if(!selected||buying)return;
+    setBuying(true);setMsg('');
+    try{
+      const r=await authFetch('/orders',{method:'POST',body:JSON.stringify({items:[{ticket_type_id:selected,quantity:1}]})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok){
+        if(d?.id===undefined||d?.id===null||String(d.id).trim()===''){
+          setMsg('Narudžba je kreirana, ali nedostaje referenca za nastavak. Obratite se podršci prije ponovnog pokušaja.');
+          setBuying(false);
+          return;
+        }
+        // Use a full document navigation so Safari cannot reuse a stale Next.js client route manifest.
+        window.location.assign('/checkout?order='+encodeURIComponent(String(d.id)));
+        return;
       }
-    } catch { setMsg('Greška pri kreiranju narudžbe'); }
+      if(r.status===401){router.push('/login?next='+encodeURIComponent('/events/'+eventSlug));}
+      else{setMsg(d.detail||'Kupovinu trenutno nije moguće pokrenuti.');setBuying(false);}
+    }catch{setMsg('Greška pri kreiranju narudžbe. Pokušajte ponovo.');setBuying(false);}
   };
-
-  if (!types.length) return <p className="text-gray-500 text-sm">Nema dostupnih ulaznica.</p>;
-
+  if(loadingTypes)return <div className="be-c-ticket-loading" aria-live="polite">Učitavamo dostupne ulaznice…</div>;
+  if(!purchasableTypes.length)return <div className="be-c-ticket-empty">Trenutno nema dostupnih kategorija ulaznica. Provjerite ponovo uskoro.</div>;
   return (
-    <div className="mt-6 space-y-3">
-      {types.map(t => (
-        <label key={t.id} className={`flex items-center justify-between p-4 border-2 rounded-2xl cursor-pointer transition ${selected === t.id ? 'border-[#7C3AED] bg-purple-50 shadow-sm' : 'border-zinc-200 hover:border-zinc-300'}`}>
-          <div>
-            <p className="font-semibold text-[#0d0b1f]">{t.name}</p>
-            <p className="text-sm text-zinc-500 mt-0.5">{t.available} dostupno</p>
-          </div>
-          <div className="text-right flex items-center gap-3">
-            <p className="font-bold text-lg text-[#0d0b1f]">{t.price} {t.currency}</p>
-            <input type="radio" name="ticket" checked={selected === t.id} onChange={() => setSelected(t.id)} className="accent-[#7C3AED]" />
-          </div>
-        </label>
-      ))}
-      <button onClick={buy} disabled={!selected} className="w-full bg-gradient-to-r from-[#7C3AED] to-[#A020F0] disabled:opacity-40 text-white py-3.5 rounded-2xl font-semibold shadow-lg shadow-purple-500/25 hover:opacity-95 transition">
-        Kupi ulaznicu
-      </button>
-      {msg && <p className="text-red-500 text-sm">{msg}</p>}
+    <div className="be-c-ticket-picker">
+      <div className="be-c-ticket-list" role="radiogroup" aria-label="Odaberi kategoriju ulaznice">
+        {purchasableTypes.map(t=>{
+          const available=Math.max(0,Number(t.available)||0);
+          const isSelected=selected===t.id;
+          const soldOut=available<=0;
+          return <label key={t.id} className={'be-c-ticket-choice '+(isSelected?'is-selected ':'')+(soldOut?'is-sold-out':'')}>
+            <input type="radio" name="ticket" value={t.id} checked={isSelected} disabled={soldOut} onChange={()=>setSelected(t.id)}/>
+            <span className="be-c-ticket-choice-main">
+              <strong>{t.name}</strong>
+              {t.description&&<small>{t.description}</small>}
+              <small className={soldOut?'be-c-ticket-sold-label':'be-c-ticket-stock'}>{soldOut?'Rasprodano':available+' dostupno'}</small>
+            </span>
+            <span className="be-c-ticket-price">{formatPrice(t.price,t.currency||'EUR')}</span>
+            <span className="be-c-ticket-radio" aria-hidden="true">{isSelected?'✓':''}</span>
+          </label>;
+        })}
+      </div>
+      {selectedType&&<div className="be-c-ticket-total"><span>Odabrana ulaznica</span><strong>{selectedType.name} · {formatPrice(selectedType.price,selectedType.currency||'EUR')}</strong></div>}
+      <button onClick={buy} disabled={!selected||buying||!selectedType||Number(selectedType.available)<=0}>{buying?'Pripremamo narudžbu…':'KUPI ULAZNICU · NASTAVI NA PLAĆANJE'} <span aria-hidden="true">→</span></button>
+      {msg&&<p className="be-c-ticket-error" role="alert">{msg}</p>}
+      <small className="be-c-ticket-note">Odaberi kategoriju ulaznice. Cijena i raspoloživost potvrđuju se prije kreiranja narudžbe.</small>
     </div>
   );
 }

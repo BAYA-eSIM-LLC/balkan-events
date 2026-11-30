@@ -20,7 +20,7 @@ const demoPhoto = (title: string): string | undefined => {
     return 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=82';
   }
   if (name.includes('izlozb') || name.includes('galerij') || name.includes('lica balkana')) {
-    return 'https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1000&q=82';
+    return 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=82';
   }
   if (name.includes('komed') || name.includes('stand up') || name.includes('stand-up')) {
     return 'https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1000&q=82';

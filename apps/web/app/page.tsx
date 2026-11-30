@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { fetchEvents, API, formatDate } from "@/lib/api";
+import { fetchEvents, formatDate } from "@/lib/api";
+
+const API = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://api:8000";
 import VersionCHomeTabs from "@/components/VersionCHomeTabs";
 
 type EventItem = {

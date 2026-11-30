@@ -42,7 +42,7 @@ function TicketCard({ t, token }: { t: any; token: string }) {
           </div>
           <div className="mt-2 flex gap-2">
             <button onClick={() => setFull(true)} className="flex-1 bg-white/10 hover:bg-white/15 rounded-xl py-2 text-sm">Puni ekran</button>
-            <a href={`${API}/tickets/${t.id}/pdf`} className="flex-1 bg-violet-600 hover:bg-violet-500 text-center rounded-xl py-2 text-sm">PDF</a>
+            <a href={`${API}/tickets/${t.id}/pdf`} className="flex-1 bg-[#8F3D08] hover:bg-[#A85A32] text-center rounded-xl py-2 text-sm">PDF</a>
           </div>
         </div>
       </article>
@@ -88,7 +88,7 @@ export default function MyTickets() {
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">Moje ulaznice</h1>
           <p className="text-zinc-400 mb-6">Prijavite se da vidite svoje ulaznice.</p>
-          <Link href="/login?next=/my-tickets" className="inline-block bg-violet-600 text-white px-6 py-3 rounded-xl font-semibold">Prijavi se</Link>
+          <Link href="/login?next=/my-tickets" className="inline-block bg-[#8F3D08] text-white px-6 py-3 rounded-xl font-semibold">Prijavi se</Link>
         </div>
       </div>
     );

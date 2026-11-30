@@ -9,6 +9,7 @@ import EventHeroImage from "@/components/EventHeroImage";
 import EventVideo from "@/components/EventVideo";
 import type { Metadata } from "next";
 import LanguageSelector from "@/components/LanguageSelector";
+import HomeAuthButton from "@/components/HomeAuthButton";
 import LocalizedText from "@/components/LocalizedText";
 
 const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};
@@ -32,7 +33,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       <header className="be-c-event-header">
         <a href="/" aria-label="Nazad na događaje" className="be-c-back">←</a>
         <strong>Balkan Events</strong>
-        <div className="be-c-event-header-actions"><LanguageSelector /><Link href="/login" className="be-c-login"><LocalizedText k="login" /></Link></div>
+        <div className="be-c-event-header-actions"><LanguageSelector /><HomeAuthButton /></div>
       </header>
       <EventHeroImage src={img} title={event.title}/>
       <section className="be-c-event-panel be-c-event-summary">

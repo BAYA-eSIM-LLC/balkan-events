@@ -29,20 +29,19 @@ export default function Login() {
   }, []);
 
   function finish(token: string, refresh?: string) {
-    const params = new URLSearchParams(window.location.search);
-    const next = params.get('next');
-    const adminLogin = isAdminDestination();
-
-    if (adminLogin) {
-      if (refresh) setAdminTokens(token, refresh);
-      else localStorage.setItem('admin_token', token);
-      window.location.href = next || '/admin';
+    let role = '';
+    try {
+      const payload = token.split('.')[1];
+      role = String(JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).role || '').toLowerCase();
+    } catch {}
+    if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+      setErr('Ovo je administratorski račun. Koristi odvojenu Admin prijavu ispod.');
       return;
     }
-
     if (refresh) setTokens(token, refresh);
     else localStorage.setItem('token', token);
-    if (next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')) {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\\\') && !next.startsWith('/admin')) {
       window.location.href = next;
       return;
     }
@@ -104,6 +103,7 @@ export default function Login() {
         )}
         <p className="text-center text-sm text-gray-500 mt-6">
           {t("noAccount")} <Link href="/register" className="text-[#a45c34] font-medium">{t("register")}</Link>
+          <span className="mx-2">·</span><Link href="/admin/login" className="font-semibold text-[#6d3df5]">Admin portal</Link>
         </p>
       </div>
     </div>

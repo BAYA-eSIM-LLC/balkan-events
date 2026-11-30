@@ -11,11 +11,11 @@ export default function Header() {
     async function loadUser() {
       let token = getAccessToken();
       if (!token) return;
-      let response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      let response = await fetch('/api/me', { headers: { Authorization: `Bearer ${token}` } });
       if (response.status === 401) {
         token = await refreshAccessToken();
         if (!token) { clearTokens(); return; }
-        response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+        response = await fetch('/api/me', { headers: { Authorization: `Bearer ${token}` } });
       }
       if (response.ok) setUser(await response.json());
     }
@@ -46,7 +46,7 @@ export default function Header() {
           </label>
           {user ? (
             <>
-              <Link href="/profile" className="be-site-login">{user.first_name || user.email?.split('@')[0]}</Link>
+              <Link href="/profile" className="be-site-login">{user.full_name || user.email?.split('@')[0]}</Link>
               <button onClick={logout} className="be-site-logout">Odjava</button>
             </>
           ) : <Link href="/login" className="be-site-login">Prijava</Link>}

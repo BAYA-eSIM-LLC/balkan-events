@@ -67,7 +67,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
         <h2><LocalizedText k="video" /></h2>
         <EventVideo videoId={videoId} title={event.title}/>
       </section>}
-      <Sponsors position="EVENT_PAGE" eventId={event.id} title="Sponzori" className="be-c-event-sponsors"/>
+      <Sponsors position="EVENT_PAGE" eventId={event.id} title="Sponzori"/>
       <section className="be-c-event-panel be-c-share-panel">
         <span className="be-c-eyebrow"><LocalizedText k="share" /></span>
         <ShareButtons title={event.title} url={shareUrl}/>

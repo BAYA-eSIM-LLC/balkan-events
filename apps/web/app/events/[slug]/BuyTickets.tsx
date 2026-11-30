@@ -72,9 +72,9 @@ export default function BuyTickets({eventId,eventSlug}:{eventId:number;eventSlug
         })}
       </div>
       {selectedType&&<div className="be-c-ticket-total"><span>Odabrana ulaznica</span><strong>{selectedType.name} · {formatPrice(selectedType.price,selectedType.currency||'EUR')}</strong></div>}
-      <button onClick={buy} disabled={!selected||buying||!selectedType||Number(selectedType.available)<=0}>{buying?'Pripremamo narudžbu…':'Nastavi na plaćanje'} <span aria-hidden="true">→</span></button>
+      <button onClick={buy} disabled={!selected||buying||!selectedType||Number(selectedType.available)<=0}>{buying?'Pripremamo narudžbu…':'KUPI ULAZNICU · NASTAVI NA PLAĆANJE'} <span aria-hidden="true">→</span></button>
       {msg&&<p className="be-c-ticket-error" role="alert">{msg}</p>}
-      <small className="be-c-ticket-note">Cijena i raspoloživost potvrđuju se prije kreiranja narudžbe.</small>
+      <small className="be-c-ticket-note">Odaberi kategoriju ulaznice. Cijena i raspoloživost potvrđuju se prije kreiranja narudžbe.</small>
     </div>
   );
 }

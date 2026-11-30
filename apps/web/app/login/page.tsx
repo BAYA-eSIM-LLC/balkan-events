@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getAccessToken, getAdminAccessToken, setTokens, setAdminTokens } from '@/lib/auth';
+import { getAccessToken, setTokens } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
@@ -21,7 +21,8 @@ export default function Login() {
 
   useEffect(() => {
     if (isAdminDestination()) {
-      if (getAdminAccessToken()) window.location.href = new URLSearchParams(window.location.search).get('next') || '/admin';
+      const next = new URLSearchParams(window.location.search).get('next') || '/admin';
+      window.location.replace('/admin/login?next=' + encodeURIComponent(next));
       return;
     }
     if (getAccessToken()) window.location.href = '/profile';

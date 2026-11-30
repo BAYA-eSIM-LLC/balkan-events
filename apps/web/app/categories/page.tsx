@@ -19,7 +19,7 @@ export default async function CategoriesPage() {
         ) : (
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {cats.map(c => (
-              <a key={c.id} href={`/search?category_id=${c.id}`} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md hover:border-[#B95A3D]/30 transition">
+              <a key={c.id} href={`/search?category=${encodeURIComponent(c.slug || c.name)}`} className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 hover:shadow-md hover:border-[#B95A3D]/30 transition">
                 <h3 className="font-semibold text-[#191923]">{c.name}</h3>
                 <p className="text-sm text-gray-400 mt-1">{c.slug}</p>
               </a>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { authFetch, clearTokens, getRefreshToken } from '@/lib/auth';
+import { authFetch, clearTokens, getAccessToken, getRefreshToken } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 type Account = { full_name?: string | null; first_name?: string | null; name?: string | null; email?: string; role?: string | null };

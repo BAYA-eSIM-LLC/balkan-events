@@ -57,6 +57,10 @@ jobs:
             docker compose version >/dev/null
             test -f "$HOME/web.tar.gz"
 
+            # Remove only the temporary release workspace so files from older uploads
+            # (for example the mobile app) cannot leak into this web-only Docker build.
+            test "$RELEASE_DIR" = "$HOME/balkan-release"
+            rm -rf -- "$RELEASE_DIR"
             mkdir -p "$RELEASE_DIR"
             tar -xzf "$HOME/web.tar.gz" -C "$RELEASE_DIR"
             rm -f "$HOME/web.tar.gz"

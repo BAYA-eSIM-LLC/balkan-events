@@ -505,3 +505,11 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-search-submit,.be-warm-primary{background:#F08C46;color:#141210}
 .be-c-search-field input:focus{border-color:#8F3D08;box-shadow:0 0 0 2px rgba(143,61,8,.12)}
 .be-c-bottom-nav a[aria-current=page],.be-bottom-nav a.is-active{background:#E9DDD1;color:#8F3D08}
+
+
+/* Event venue map — responsive Google Maps embed */
+.be-c-map-panel>p{margin:0;color:#5F5852;font-size:14px;line-height:1.5}
+.be-c-map-frame{height:230px;overflow:hidden;border:1px solid #D5CEC7;border-radius:18px;background:#E9DDD1}
+.be-c-map-frame iframe{display:block;width:100%;height:100%;border:0}
+.be-c-map-link{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:#F8E6D8;color:#8F3D08!important;font-size:14px;font-weight:800}
+@media(min-width:768px){.be-c-map-frame{height:320px}}

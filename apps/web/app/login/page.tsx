@@ -103,7 +103,6 @@ export default function Login() {
         )}
         <p className="text-center text-sm text-gray-500 mt-6">
           {t("noAccount")} <Link href="/register" className="text-[#a45c34] font-medium">{t("register")}</Link>
-          <span className="mx-2">·</span><Link href="/admin/login" className="font-semibold text-[#6d3df5]">Admin portal</Link>
         </p>
       </div>
     </div>

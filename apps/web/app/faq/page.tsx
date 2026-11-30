@@ -14,7 +14,7 @@ export default function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#1a1230] to-[#0d0b1f] text-white pt-24 pb-16">
+    <div className="min-h-screen bg-gradient-to-b from-[#2D3031] to-[#191923] text-white pt-24 pb-16">
       <div className="max-w-2xl mx-auto px-4">
         <h1 className="text-3xl font-bold mb-2">Česta pitanja</h1>
         <p className="text-zinc-400 mb-8">Odgovori na najčešća pitanja.</p>

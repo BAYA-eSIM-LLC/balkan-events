@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
-import VersionCHomeTabs from "@/components/VersionCHomeTabs";
+import VersionCHomeTabs, { LanguageSelector } from "@/components/VersionCHomeTabs";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;
@@ -34,11 +34,7 @@ export default async function HomePage() {
       <header className="be-c-home-header">
         <Link href="/" className="be-c-brand">Balkan Events</Link>
         <div className="be-c-home-header-actions">
-          <label className="be-c-language" aria-label="Odaberi jezik">
-            <select defaultValue="BS" aria-label="Jezik" onChange={(event) => { try { localStorage.setItem("balkan-language", event.target.value); } catch {} }}>
-              <option value="BS">BS</option><option value="HR">HR</option><option value="EN">EN</option>
-            </select>
-          </label>
+          <LanguageSelector className="be-c-language" />
           <Link href="/login" className="be-c-login">Prijava</Link>
         </div>
       </header>

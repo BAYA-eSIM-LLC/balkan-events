@@ -37,6 +37,8 @@ export default async function CitiesPage() {
     cities = [...unique.values()].sort((a, b) => a.name.localeCompare(b.name, 'bs'));
   }
 
+  if (cities.length === 0) cities = ['Banja Luka','Sarajevo','Mostar','Tuzla','Zenica','Bijeljina','Zagreb','Split','Dubrovnik','Rijeka','Beograd','Novi Sad','Niš','Podgorica','Skoplje','Ljubljana'].map(name => ({ name }));
+
   return (
     <div className="bg-[#F2EBE4] min-h-screen pt-20 pb-8">
       <div className="max-w-6xl mx-auto px-5">

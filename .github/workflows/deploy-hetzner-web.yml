@@ -3,7 +3,7 @@ name: Deploy BALKAN EVENTS web to Hetzner
 on:
   workflow_dispatch:
   push:
-    branches: [main, fix/production-homepage-warm-design]
+    branches: [main]
     paths:
       - '.github/workflows/deploy-hetzner-web.yml'
       - 'apps/web/**'
@@ -16,10 +16,10 @@ jobs:
   deploy-web:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout approved public web release
+      - name: Checkout merged main web release
         uses: actions/checkout@v4
         with:
-          ref: fix/production-homepage-warm-design
+          ref: main
           sparse-checkout: apps/web
           sparse-checkout-cone-mode: true
 

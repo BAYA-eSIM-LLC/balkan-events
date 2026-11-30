@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { authFetch, clearTokens, getAccessToken, getRefreshToken, setAdminTokens } from '@/lib/auth';
+import { authFetch, clearTokens, getRefreshToken } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 type Account = { full_name?: string | null; first_name?: string | null; name?: string | null; email?: string; role?: string | null };
@@ -23,12 +23,9 @@ export default function HomeAuthButton() {
         const account = await response.json();
         const role = String(account?.role || '').toLowerCase().replace(/[^a-z]/g, '');
         if (role === 'admin' || role === 'superadmin') {
-          const access = getAccessToken();
-          const refresh = getRefreshToken();
-          if (access) setAdminTokens(access, refresh || undefined);
-          clearTokens();
           setUser(null);
           setOpen(false);
+          window.location.replace('/admin');
           return;
         }
         setUser(account);

@@ -23,6 +23,8 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
   const {slug}=await params; const event=await fetchEventBySlug(slug); if(!event)notFound();
   const img=event.image_url||"https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1600&q=80";
   const shareUrl=`https://balkanevents.org/events/${slug}`; const videoId=EVENT_VIDEOS[slug];
+  const mapQuery=[event.venue_name,event.city,event.country].filter(Boolean).join(", ");
+  const mapUrl=mapQuery?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`:"";
   const jsonLd={"@context":"https://schema.org","@type":"Event",name:event.title,description:event.short_description||event.title,startDate:event.start_at,endDate:event.end_at||event.start_at,eventStatus:"https://schema.org/EventScheduled",eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",location:{"@type":"Place",name:event.venue_name||event.city||"Lokacija",address:{"@type":"PostalAddress",addressLocality:event.city||"",addressCountry:event.country||"BA"}},image:img,organizer:{"@type":"Organization",name:"BALKAN EVENTS",url:"https://balkanevents.org"},offers:{"@type":"Offer",url:shareUrl,availability:"https://schema.org/InStock",priceCurrency:"EUR"}};
   return <div className="be-c be-c-event">
     <div className="be-c-container">
@@ -39,6 +41,12 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
         {event.start_at&&<div className="be-c-countdown"><Countdown date={event.start_at}/></div>}
         {event.short_description&&<p>{event.short_description}</p>}
       </section>
+      {mapQuery&&<section className="be-c-event-panel be-c-map-panel">
+        <h2>Lokacija događaja</h2>
+        <p>{mapQuery}</p>
+        <div className="be-c-map-frame"><iframe title={`Mapa lokacije: ${event.title}`} src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/></div>
+        <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="be-c-map-link">Otvori u Google Maps →</a>
+      </section>}
       {(event.performers?.length??0)>0&&<section className="be-c-event-panel be-c-description">
         <h2>Izvođači</h2>
         {(event.performers??[]).map((person:any)=><div className="be-c-performer" key={person.id}>

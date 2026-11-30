@@ -668,3 +668,30 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media(prefers-reduced-motion:reduce){
   .be-c-video-card>img,.be-c-ticket-choice,.be-c-ticket-panel .be-c-seats-link{transition:none}
 }
+
+
+/* Mobile public header: keep the top row calm and move account actions into the menu. */
+@media (max-width: 480px) {
+  .be-site-header-inner { gap: 10px; }
+  .be-site-header-actions { gap: 9px; }
+  .be-site-header-actions .be-site-account-link,
+  .be-site-header-actions .be-site-logout { display: none; }
+  .be-site-header-actions .be-language-picker select {
+    width: 76px; max-width: 76px; min-height: 36px;
+    padding-left: 10px; padding-right: 18px; font-size: 11px;
+  }
+  .be-site-menu { width: 40px; height: 40px; gap: 5px; }
+  .be-site-menu span { width: 19px; }
+  .be-site-mobile-menu {
+    position: absolute; top: calc(100% + 8px); right: 12px; left: auto;
+    width: min(290px, calc(100vw - 24px)); box-sizing: border-box;
+    border: 1px solid #eadfd6; border-radius: 18px;
+    background: #fffdfa; padding: 10px 18px 14px;
+    box-shadow: 0 16px 40px rgba(39, 28, 23, .14);
+  }
+  .be-site-mobile-menu a,
+  .be-site-mobile-menu button { min-height: 44px; display: flex; align-items: center; }
+  .be-site-mobile-menu a[href="/profile"] {
+    border-bottom: 1px solid #f0e5dc; margin-bottom: 4px;
+  }
+}

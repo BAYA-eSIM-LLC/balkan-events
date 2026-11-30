@@ -482,3 +482,5 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-auth-switch{padding-top:4px;text-align:center;color:#655e58;font-size:13px}
 .be-c-auth-switch a{color:#b9542c;font-weight:850}
 .be-c-auth-page .be-c-bottom-nav{position:static;margin-top:auto;box-shadow:0 8px 24px rgba(60,40,20,.08)}
+
+/* Release marker: publish the approved Version C public storefront. */

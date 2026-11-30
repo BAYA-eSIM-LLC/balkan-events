@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { authFetch, clearTokens, getAccessToken, getRefreshToken } from '@/lib/auth';
+import { authFetch, clearTokens, getAccessToken, getRefreshToken, setAdminTokens } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 type Account = { full_name?: string | null; first_name?: string | null; name?: string | null; email?: string; role?: string | null };
@@ -19,8 +19,20 @@ export default function HomeAuthButton() {
     }
     try {
       const response = await authFetch('/me');
-      if (response.ok) setUser(await response.json());
-      else setUser(null);
+      if (response.ok) {
+        const account = await response.json();
+        const role = String(account?.role || '').toLowerCase();
+        if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+          const access = getAccessToken();
+          const refresh = getRefreshToken();
+          if (access) setAdminTokens(access, refresh || undefined);
+          clearTokens();
+          setUser(null);
+          setOpen(false);
+          return;
+        }
+        setUser(account);
+      } else setUser(null);
     } catch {
       // Keep the homepage available if the account service is temporarily unavailable.
     }
@@ -58,7 +70,6 @@ export default function HomeAuthButton() {
 
   const candidates = [user?.full_name, user?.first_name, user?.name];
   const label = candidates.find(value => value?.trim())?.trim() || user?.email?.split('@')[0] || 'Moj račun';
-  const isAdmin = user?.role === 'admin' || user?.role === 'superadmin';
 
   return (
     <div className="be-c-account-menu">
@@ -83,7 +94,6 @@ export default function HomeAuthButton() {
                 </div>
                 <Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link>
                 <Link href="/my-tickets" onClick={() => setOpen(false)}>Moje ulaznice</Link>
-                {isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>Admin panel</Link>}
                 <button type="button" className="be-c-account-logout" onClick={logout}>Odjava</button>
               </>
             ) : (

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { authFetch, getRefreshToken, clearTokens } from '@/lib/auth';
+import { authFetch, getRefreshToken, getAccessToken, clearTokens, setAdminTokens } from '@/lib/auth';
 import LanguageSelector from '@/components/LanguageSelector';
 import { useLanguage } from '@/components/LanguageProvider';
 
@@ -50,8 +50,19 @@ export default function Header() {
       }
       try {
         const response = await authFetch('/me');
-        if (response.ok && active) setUser(await response.json());
-        else if (response.status === 401 && active) setUser(null);
+        if (response.ok && active) {
+          const account = await response.json();
+          const role = String(account?.role || '').toLowerCase();
+          if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+            const access = getAccessToken();
+            const refresh = getRefreshToken();
+            if (access) setAdminTokens(access, refresh || undefined);
+            clearTokens();
+            setUser(null);
+            return;
+          }
+          setUser(account);
+        } else if (response.status === 401 && active) setUser(null);
       } catch {
         // Keep the public navigation usable if the account endpoint is temporarily unavailable.
       }
@@ -75,7 +86,6 @@ export default function Header() {
     window.location.href = '/';
   }
 
-  const isAdmin = user?.role === 'superadmin' || user?.role === 'admin';
   const accountLabel = getAccountLabel(user);
 
   return (
@@ -106,7 +116,6 @@ export default function Header() {
         <Link href="/cities" onClick={() => setOpen(false)}>{t("cities")}</Link>
         {user && <Link href="/profile" onClick={() => setOpen(false)}>Moj korisnički račun</Link>}
         {user && <button type="button" onClick={logout} className="py-3 text-left font-extrabold text-[#b94c2e]">Odjava</button>}
-        {isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>Admin panel</Link>}
         {!user && <Link href="/login" onClick={() => setOpen(false)}>{t("login")}</Link>}
       </nav>}
     </header>

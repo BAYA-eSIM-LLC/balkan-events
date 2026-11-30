@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { adminFetch } from '@/lib/admin-api';
-import { clearAdminTokens } from '@/lib/auth';
+import { clearAdminTokens, getAdminAccessToken, getAdminRefreshToken } from '@/lib/auth';
 
 const groups = [
   { title: 'Pregled', items: [{ href: '/admin', label: 'Dashboard' }, { href: '/admin/analytics', label: 'Analitika' }] },
@@ -42,17 +42,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isTest = process.env.NEXT_PUBLIC_ADMIN_ENV === 'TEST';
 
   useEffect(() => {
+    if (path === '/admin/login') return;
+    if (!getAdminAccessToken()) {
+      const next = window.location.pathname + window.location.search;
+      window.location.replace('/admin/login?next=' + encodeURIComponent(next));
+      return;
+    }
     adminFetch('/admin/me').then(setMe).catch(() => setMe(null));
-  }, []);
+  }, [path]);
 
   function active(href: string) {
     return href === '/admin' ? path === '/admin' : path.startsWith(href);
   }
 
-  function logout() {
+  async function logout() {
+    const refresh = getAdminRefreshToken();
+    if (refresh) {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refresh }) });
+      } catch {}
+    }
     clearAdminTokens();
-    window.location.href = '/';
+    window.location.href = '/admin/login';
   }
+
+  if (path === '/admin/login') return <>{children}</>;
 
   return (
     <div className="min-h-screen bg-[#07071a] text-white flex">

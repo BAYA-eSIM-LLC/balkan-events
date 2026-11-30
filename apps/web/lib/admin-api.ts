@@ -42,7 +42,7 @@ export async function adminFetch(path: string, options: RequestInit = {}) {
     else {
       clearAdminTokens();
       if (typeof window !== 'undefined') {
-        window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+        window.location.href = '/admin/login?next=' + encodeURIComponent(window.location.pathname);
       }
       throw new Error('Admin sesija je istekla. Prijavi se ponovo.');
     }

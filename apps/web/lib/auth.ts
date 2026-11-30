@@ -19,9 +19,10 @@ export function getAdminRefreshToken(): string | null {
   return typeof window !== 'undefined' ? localStorage.getItem('admin_refresh_token') : null;
 }
 
-export function setAdminTokens(access: string, refresh: string) {
+export function setAdminTokens(access: string, refresh?: string) {
   localStorage.setItem('admin_token', access);
-  localStorage.setItem('admin_refresh_token', refresh);
+  if (refresh) localStorage.setItem('admin_refresh_token', refresh);
+  else localStorage.removeItem('admin_refresh_token');
 }
 
 export function clearAdminTokens() {

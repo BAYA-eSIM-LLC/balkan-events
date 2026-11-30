@@ -95,4 +95,19 @@ jobs:
               exit 1
             fi
 
+            echo "Checking authentication endpoint and database connectivity with a dummy account..."
+            if ! docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" exec -T api python -c 'import urllib.request, urllib.error, json; req=urllib.request.Request("http://127.0.0.1:8000/auth/login", data=json.dumps({"email":"deployment-check-nonexistent@example.invalid","password":"invalid-dummy-password"}).encode(), headers={"Content-Type":"application/json"}, method="POST"); 
+try:
+ r=urllib.request.urlopen(req, timeout=10); code=r.status; body=r.read().decode()
+except urllib.error.HTTPError as e:
+ code=e.code; body=e.read().decode()
+print("Authentication diagnostic HTTP:", code, body[:500])
+raise SystemExit(0 if code == 401 else 1)' ; then
+              echo "Authentication endpoint and database check passed (expected 401 for dummy account)."
+            else
+              echo "Authentication/database diagnostic failed; recent API logs:"
+              docker compose --project-directory "$LIVE_DIR" -f "$BASE_COMPOSE" -f "$OVERRIDE_COMPOSE" logs --tail 200 api || true
+              exit 1
+            fi
+
             echo "SUCCESS: API service returned HTTP 200. Database, web, Stripe, checkout and admin were not recreated."

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { authFetch, clearTokens, getRefreshToken } from '@/lib/auth';
+import { authFetch, clearTokens, getRefreshToken, getAccessToken, setAdminTokens } from '@/lib/auth';
 import { useLanguage } from '@/components/LanguageProvider';
 
 type ProfileData = {
@@ -42,6 +42,14 @@ export default function Profile() {
         }
         if (!profileResponse.ok) throw new Error(t('profileLoadError'));
         const profile = await profileResponse.json();
+        const role = String(profile?.role || '').toLowerCase();
+        if (role === 'admin' || role === 'superadmin' || role === 'super_admin') {
+          const access = getAccessToken();
+          if (access) setAdminTokens(access, getRefreshToken() || undefined);
+          clearTokens();
+          window.location.replace('/admin');
+          return;
+        }
         const ticketRows = ticketsResponse.ok ? await ticketsResponse.json() : [];
         if (active) {
           setUser(profile);

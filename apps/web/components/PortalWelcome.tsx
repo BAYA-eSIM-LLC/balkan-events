@@ -1,21 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 type IntroState = 'checking' | 'welcome' | 'site';
 
 const STORAGE_KEY = 'balkan-events-welcome-dismissed';
 
 export default function PortalWelcome() {
+  const pathname = usePathname();
   const [state, setState] = useState<IntroState>('checking');
 
   useEffect(() => {
+    if (pathname !== '/') return;
     try {
       setState(window.sessionStorage.getItem(STORAGE_KEY) === '1' ? 'site' : 'welcome');
     } catch {
       setState('welcome');
     }
-  }, []);
+  }, [pathname]);
 
   function continueToPortal() {
     try {
@@ -26,7 +29,8 @@ export default function PortalWelcome() {
     setState('site');
   }
 
-  if (state === 'site') return null;
+  // The intro belongs only to the public homepage, never user/admin routes.
+  if (pathname !== '/' || state === 'site') return null;
 
   return (
     <div className="be-welcome-overlay" role="dialog" aria-modal="true" aria-label="Dobro došli u Balkan Events">

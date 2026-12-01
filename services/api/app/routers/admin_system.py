@@ -118,7 +118,7 @@ async def set_user_active(user_id: int, active: bool, user: User = Depends(requi
 async def pending_organizations(user: User = Depends(require_admin_role(*REVIEWER_ROLES)), db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Organization).where(Organization.verification_status == "SUBMITTED"))
     orgs = result.scalars().all()
-    return [{"id": o.id, "name": o.name, "verification_status": o.verification_status, "submitted_at": o.verification_submitted_at.isoformat() if o.verification_submitted_at else None} for o in orgs]
+    return [{"id": o.id, "name": o.name, "slug": o.slug, "email": o.email, "phone": o.phone, "legal_form": o.legal_form, "registration_number": o.registration_number, "vat_number": o.vat_number, "address": o.address, "postal_code": o.postal_code, "website": o.website, "description": o.description, "contact_person": o.contact_person, "org_type": o.org_type, "verification_status": o.verification_status, "submitted_at": o.verification_submitted_at.isoformat() if o.verification_submitted_at else None} for o in orgs]
 
 @router.post("/organizations/{org_id}/approve")
 async def approve_organization(org_id: int, user: User = Depends(require_admin_role(*REVIEWER_ROLES)), db: AsyncSession = Depends(get_db)):

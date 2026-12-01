@@ -1145,19 +1145,24 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-home-bottom-nav>a:first-child svg path{fill:none!important}
 .be-c-home-bottom-nav small{display:block!important;font-size:11px!important;line-height:1.15!important;white-space:nowrap!important}
 .be-c-app-main{padding:0 0 calc(112px + env(safe-area-inset-bottom,0px))!important;min-height:calc(100vh - 66px)}
-/* Account-page wordmark mirrors the homepage ticket mark and two-line lockup. */
-.be-site-brand-wordmark{gap:8px!important;font-size:0!important;letter-spacing:0!important}
-.be-site-brand-wordmark .be-site-brand-mark{display:grid;width:43px;height:43px;flex:none;place-items:center;border:0;border-radius:0;background:transparent;box-shadow:none;color:#914719;transform:rotate(-12deg)}
-.be-site-brand-wordmark .be-site-brand-mark svg{display:block;width:100%;height:100%}
-.be-site-brand-wordmark>span{display:flex;flex-direction:column;color:#914719;font-size:21px;line-height:.91;font-weight:950;letter-spacing:-.045em}
-.be-site-brand-wordmark>span strong{display:block}
+/* One shared brand lockup across home, search and every account route. */
+.be-site-brand-wordmark{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;font-size:0!important;letter-spacing:0!important;white-space:nowrap}
+.be-site-brand-wordmark .be-site-brand-mark{display:grid!important;width:43px!important;height:43px!important;min-width:43px;flex:none;place-items:center;border:0;border-radius:0;background:transparent;box-shadow:none;color:#914719;transform:rotate(-12deg)}
+.be-site-brand-wordmark .be-site-brand-mark svg{display:block!important;width:100%!important;height:100%!important;overflow:visible}
+.be-site-brand-wordmark .be-site-brand-words{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;margin:0!important;padding:0!important;color:#914719!important;font-size:21px!important;line-height:.91!important;font-weight:950!important;letter-spacing:-.045em!important}
+.be-site-brand-wordmark .be-site-brand-words strong{display:block!important;margin:0!important;padding:0!important;color:#914719!important;font:inherit!important}
+.be-c-search-header>.be-c-brand{display:flex;flex:none;align-items:center;gap:9px;color:#914719!important}
+.be-c-search-header>.be-c-brand .be-c-brand-mark{display:grid;width:43px;height:43px;flex:none;place-items:center;color:#914719;transform:rotate(-12deg)}
+.be-c-search-header>.be-c-brand .be-c-brand-mark svg{display:block;width:100%;height:100%}
+.be-c-search-header>.be-c-brand .be-c-brand-words{display:flex;flex-direction:column;color:#914719;font-size:21px;font-weight:950;line-height:.91;letter-spacing:-.045em}
+.be-c-search-header>.be-c-brand .be-c-brand-words strong{display:block}
 .be-c-app-main .min-h-screen{min-height:auto!important}
 @media(max-width:390px){
  .be-c-home-bottom-nav{width:calc(100vw - 18px)!important;padding:6px!important}
  .be-c-home-bottom-nav>a{min-height:62px!important}
  .be-c-home-bottom-nav svg{width:23px!important;height:23px!important}
  .be-c-home-bottom-nav small{font-size:10px!important}
- .be-site-brand-wordmark>span{font-size:15px}
+ .be-site-brand-wordmark .be-site-brand-words{font-size:15px!important}
 }
 
 .be-c-account-main{padding-top:80px!important}

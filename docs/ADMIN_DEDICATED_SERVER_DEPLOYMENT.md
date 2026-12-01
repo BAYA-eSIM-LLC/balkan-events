@@ -17,12 +17,13 @@ Configure these repository secrets before running the manual workflow:
 - `ADMIN_DEPLOY_HOST`: `2.29.199.6` (dedicated BALKAN-EVENTS-DEV server)
 - `ADMIN_DEPLOY_USER`: SSH deployment user on that server
 - `ADMIN_DEPLOY_KEY`: private SSH key for that user
+- `ADMIN_DEPLOY_FINGERPRINT`: verified SHA256 fingerprint of the server's SSH host key (Ed25519)
 
 Do not copy the public web/API `DEPLOY_*` secrets unless the infrastructure owner confirms that the same host is intentionally used. Do not place secrets in repository variables or source files.
 
 ## Server prerequisites
 
-1. Use the dedicated BALKAN-EVENTS-DEV server at `2.29.199.6`, not the production web/API server at `2.29.195.181`; verify its SSH host key before adding the deployment secret.
+1. Use the dedicated BALKAN-EVENTS-DEV server at `2.29.199.6`, not the production web/API server at `2.29.195.181`. On the server, obtain the Ed25519 host-key fingerprint with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256`; independently confirm the host identity in the Hetzner console, then store the `SHA256:...` value as `ADMIN_DEPLOY_FINGERPRINT`. The workflow pins this fingerprint for both SCP and SSH.
 2. Install Docker Engine and Docker Compose plugin; the workflow needs Docker access without interactive sudo.
 3. Confirm inbound SSH is restricted to trusted sources.
 4. Configure the existing `admin.balkanevents.org` DNS record to this server.
@@ -64,4 +65,4 @@ The workflow is manual only. It builds and replaces only the `balkan-events-admi
 
 ## Rollback
 
-The workflow records the prior container image tag at `~/balkan-admin-release/previous-image.txt`. If the new container is unhealthy, inspect `docker logs balkan-events-admin`, then start the previous image with the same container name and port mapping after removing the failed container. Do not roll back or restart the API/database as part of an admin-only rollback.
+The workflow records the prior immutable container image ID at `~/balkan-admin-release/previous-image.txt` and tags it as `balkan-events-admin:previous` before building the new release. It builds each release under its commit SHA, so the previous image cannot be overwritten before rollback. If the new container is unhealthy, inspect `docker logs balkan-events-admin`, then start the previous image with the same container name and port mapping after removing the failed container. Do not roll back or restart the API/database as part of an admin-only rollback.

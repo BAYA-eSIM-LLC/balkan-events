@@ -30,7 +30,7 @@ export default async function HomePage() {
   const featured=zeljko||events.find(e=>e.is_featured)||events[0]||null;
   const list=events.filter(e=>e.id!==featured?.id).slice(0,6);
   const prices=await getMinimumPrices([...(featured?[featured]:[]),...list]);
-  const zeljkoHeroImage="https://upload.wikimedia.org/wikipedia/commons/a/ad/%D0%97%D0%B5%D0%BD%D0%B8%D1%86%D0%B0_20190809_222244.jpg";
+  const zeljkoHeroImage="https://live.staticflickr.com/7220/7221294674_26e0f7c0e0_o.jpg";
   const featuredImage=zeljko?zeljkoHeroImage:(featured?.image_url||undefined);
   return <div className="be-c be-c-home">
     <div className="be-c-container be-c-home-container">
@@ -54,7 +54,6 @@ export default async function HomePage() {
         <span className="be-c-price-badge">{prices[featured.id]!==undefined?<><small>OD</small><strong>{`${prices[featured.id].toFixed(2)} €`}</strong></>:<strong>ULAZNICE</strong>}</span>
       </Link>}
 
-      {zeljko&&<p className="be-c-photo-credit">Foto: <a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B5%D0%BD%D0%B8%D1%86%D0%B0_20190809_222244.jpg" target="_blank" rel="noopener noreferrer">Obsuser / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>}
 
       <VersionCHomeTabs events={list}/>
       <a href="https://bayaesim.com" target="_blank" rel="noopener noreferrer" className="be-c-esim-card">
@@ -68,6 +67,7 @@ export default async function HomePage() {
         <Link href="/privacy"><T k="privacy"/></Link>
       </nav>
       <div className="be-c-copyright">© 2026 BALKAN EVENTS · BAYA eSIM LLC</div>
+      {zeljko&&<p className="be-c-photo-credit">Fotografija: <a href="https://www.flickr.com/photos/75980244@N07/7221294674/" target="_blank" rel="noopener noreferrer">Željko Joksimović</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a> · kadrirana</p>}
 
 
     </div>

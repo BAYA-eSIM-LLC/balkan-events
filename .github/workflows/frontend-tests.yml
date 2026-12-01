@@ -2,7 +2,7 @@ name: Frontend Tests
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, main]
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
         run: npm install
 
       - name: TypeScript check
-        run: npx tsc --noEmit || echo "TypeScript check completed with notes"
+        run: npx tsc --noEmit
 
       - name: Build
         run: npm run build

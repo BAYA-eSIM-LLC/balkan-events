@@ -150,6 +150,7 @@ async def create_checkout(
             client_reference_id=str(order.id),
             metadata={"order_id": str(order.id), "user_id": str(user.id)},
             payment_intent_data={"metadata": {"order_id": str(order.id)}},
+            expires_at=int(order.reserved_until.timestamp()),
             idempotency_key=f"balkan-events-order-{order.id}",
         )
     except stripe.error.StripeError:

@@ -32,7 +32,8 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       <header className="be-c-event-header">
         <Link href="/" aria-label="Nazad na događaje" className="be-c-back">←</Link>
         <strong>Balkan Events</strong>
-        <Link href="/login" className="be-c-login">Prijava</Link>
+        <LanguageSwitcher className="be-c-language" />
+        <Link href="/login" className="be-c-login"><T k="login"/></Link>
       </header>
       <EventHeroImage src={img} title={event.title} />
       <section className="be-c-event-panel be-c-event-summary">

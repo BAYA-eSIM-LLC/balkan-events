@@ -30,7 +30,7 @@ export default async function HomePage() {
   const featured=zeljko||events.find(e=>e.is_featured)||events[0]||null;
   const list=events.filter(e=>e.id!==featured?.id).slice(0,6);
   const prices=await getMinimumPrices([...(featured?[featured]:[]),...list]);
-  const zeljkoHeroImage="https://upload.wikimedia.org/wikipedia/commons/f/f0/%C5%BDeljko_Joksimovi%C4%87_2012_Eurovision.jpg";
+  const zeljkoHeroImage="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1800&q=85";
   const featuredImage=zeljko?zeljkoHeroImage:(featured?.image_url||undefined);
   return <div className="be-c be-c-home">
     <div className="be-c-container be-c-home-container">
@@ -67,7 +67,7 @@ export default async function HomePage() {
         <Link href="/privacy"><T k="privacy"/></Link>
       </nav>
       <div className="be-c-copyright">© 2026 BALKAN EVENTS · BAYA eSIM LLC</div>
-      {zeljko&&<p className="be-c-photo-credit">Fotografija: <a href="https://commons.wikimedia.org/wiki/File:%C5%BDeljko_Joksimovi%C4%87_2012_Eurovision.jpg" target="_blank" rel="noopener noreferrer">Željko Joksimović</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a> · kadrirana</p>}
+
 
 
     </div>

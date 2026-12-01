@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, or_, and_
+from sqlalchemy import select, or_, and_, func
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta
 from typing import Optional, List
@@ -10,6 +10,7 @@ from app.models.user import User, UserRole
 from app.models.event import Event, EventStatus
 from app.models.ticket import TicketType
 from app.models.inventory import TicketInventory
+from app.models.reservation import Reservation
 from app.models.organization import OrganizationMember
 from app.models.venue import Venue
 from app.models.performer import Performer, EventPerformer, EventSchedule
@@ -147,10 +148,18 @@ async def event_ticket_types(event_id: int, db: AsyncSession = Depends(get_db)):
 
     ticket_types = []
     for ticket_type, inventory in result.all():
+        expired_result = await db.execute(
+            select(func.coalesce(func.sum(Reservation.quantity), 0)).where(
+                Reservation.ticket_type_id == ticket_type.id,
+                Reservation.status == "active",
+                Reservation.expires_at <= now,
+            )
+        )
+        expired_quantity = int(expired_result.scalar_one() or 0)
         available = (
-            inventory.available
+            inventory.available + expired_quantity
             if inventory is not None
-            else ticket_type.quantity_total - ticket_type.quantity_sold - ticket_type.quantity_reserved
+            else ticket_type.quantity_total - ticket_type.quantity_sold - ticket_type.quantity_reserved + expired_quantity
         )
         if available <= 0:
             continue

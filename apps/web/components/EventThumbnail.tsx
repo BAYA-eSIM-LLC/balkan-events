@@ -2,6 +2,33 @@
 
 import { useState } from 'react';
 
+const DEMO_EVENT_IMAGES: Array<{ match: RegExp; url: string }> = [
+  {
+    match: /nocna gradska utrka|night run|5k/i,
+    url: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=640&h=640&q=82',
+  },
+  {
+    match: /zimski akusticni koncert|akusticni koncert/i,
+    url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=640&h=640&q=82',
+  },
+  {
+    match: /balkan winter fest|winter fest/i,
+    url: 'https://images.unsplash.com/photo-1482517967863-00e15c9b44be?auto=format&fit=crop&w=640&h=640&q=82',
+  },
+  {
+    match: /izlozba lica balkana|lica balkana|izlozba/i,
+    url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=640&h=640&q=82',
+  },
+  {
+    match: /komedija komsije|komedija|stand.?up/i,
+    url: 'https://images.unsplash.com/photo-1527224857830-43a7acc85260?auto=format&fit=crop&w=640&h=640&q=82',
+  },
+  {
+    match: /docek nove godine|orange night|new year/i,
+    url: 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=640&h=640&q=82',
+  },
+];
+
 function resolveImageUrl(value: string) {
   const src = value.trim();
   if (!src) return '';
@@ -10,6 +37,11 @@ function resolveImageUrl(value: string) {
   // not API routes. Keep root-relative paths rooted at the website.
   if (src.startsWith('/')) return src;
   return `/${src.replace(/^\\/+/, '')}`;
+}
+
+function getDemoImage(title: string) {
+  const match = DEMO_EVENT_IMAGES.find((item) => item.match.test(title.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')));
+  return match?.url || '';
 }
 
 function ThumbnailFallback({ title }: { title: string }) {
@@ -28,7 +60,7 @@ function ThumbnailFallback({ title }: { title: string }) {
 
 export default function EventThumbnail({ src, title }: { src?: string | null; title: string }) {
   const [failed, setFailed] = useState(false);
-  const imageUrl = src ? resolveImageUrl(src) : '';
-  if (!imageUrl || failed) return <ThumbnailFallback title={title} />;
-  return <img src={imageUrl} alt={title} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  const eventImage = src ? resolveImageUrl(src) : getDemoImage(title);
+  if (!eventImage || failed) return <ThumbnailFallback title={title} />;
+  return <img src={eventImage} alt={title} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }

@@ -5,6 +5,7 @@ import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import EventThumbnail from '@/components/EventThumbnail';
 import BrandLogo from '@/components/BrandLogo';
+import UserAccountLink from '@/components/UserAccountLink';
 import { T, LanguageSwitcher, useI18n } from '@/lib/i18n';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
@@ -124,7 +125,7 @@ function SearchContent() {
         <header className="be-c-search-header">
           <BrandLogo variant="home" />
           <strong><T k="search"/></strong>
-          <LanguageSwitcher className="be-c-language" />
+          <div className="flex items-center gap-2"><LanguageSwitcher className="be-c-language" /><UserAccountLink /></div>
         </header>
         <section className="be-c-search-intro">
           <h1>{categoryTitle === "Pronađi svoj događaj" ? <T k="findEvent"/> : categoryTitle}</h1>

@@ -9,13 +9,12 @@ export default function Profile() {
   const [newPw, setNewPw] = useState('');
   const [pwMsg, setPwMsg] = useState('');
   const changePw = async () => {
-    const token = localStorage.getItem('token');
     try {
-      const r = await fetch((process.env.NEXT_PUBLIC_API_URL || '/api') + '/me/password', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      const r = await authFetch('/me/password', {
+        method: 'POST',
         body: JSON.stringify({ current_password: curPw, new_password: newPw }),
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
       setPwMsg(r.ok ? 'Lozinka promijenjena.' : (d.detail || 'Greška'));
     } catch { setPwMsg('Greška'); }
   };

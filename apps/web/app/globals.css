@@ -982,3 +982,28 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media(prefers-reduced-motion:reduce){
   .be-c-home-bottom-nav{backdrop-filter:none;-webkit-backdrop-filter:none;}
 }
+
+
+/* December 2026: clear, licensed live photo for the featured Zeljko event. */
+.be-c-home .be-c-featured:before{
+  background-position:center 18%!important;
+  filter:brightness(.78) saturate(1.04)!important;
+  transform:scale(1.005)!important;
+}
+.be-c-home .be-c-featured-overlay{
+  background:
+    linear-gradient(90deg,rgba(8,6,5,.48) 0%,rgba(8,6,5,.20) 58%,rgba(8,6,5,.08) 100%),
+    linear-gradient(0deg,rgba(8,6,5,.30),transparent 62%)!important;
+}
+.be-c-photo-credit{
+  margin:7px 4px 0;
+  color:#8b7b70;
+  font-size:10px;
+  line-height:1.4;
+  text-align:right;
+}
+.be-c-photo-credit a{
+  color:#8F3D08;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}

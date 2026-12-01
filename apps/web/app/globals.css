@@ -1546,3 +1546,19 @@ body .be-c-home-bottom-nav.is-hidden {
     z-index:90!important;
   }
 }
+
+
+@media(max-width:767px){
+  .be-c-home .be-c-bottom-nav.be-c-home-bottom-nav{
+    position:fixed!important;
+    right:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    left:50%!important;
+    inset:auto auto calc(10px + env(safe-area-inset-bottom,0px)) 50%!important;
+    width:min(calc(100% - 28px),760px)!important;
+    max-width:760px!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+    z-index:90!important;
+  }
+}

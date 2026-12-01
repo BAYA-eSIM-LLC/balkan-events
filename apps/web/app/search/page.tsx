@@ -5,7 +5,7 @@ import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import EventThumbnail from '@/components/EventThumbnail';
 import BrandLogo from '@/components/BrandLogo';
-import { T } from '@/lib/i18n';
+import { T, LanguageSwitcher } from '@/lib/i18n';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type Category = { id: number; slug: string; name: string };

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { LanguageSwitcher, T } from '@/lib/i18n';
+import { T } from '@/lib/i18n';
 
 export default function RegisterPage() {
   const [fullName,setFullName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState('');

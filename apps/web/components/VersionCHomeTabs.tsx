@@ -46,7 +46,7 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
     cities.map((name)=>({title:name,sub:"Otkrij događaje",href:`/search?city=${encodeURIComponent(name)}`,day:name==="Mostar"?"MO":name==="Sarajevo"?"SA":name==="Beograd"?"BE":name==="Zagreb"?"ZA":"SP",month:"",category:"",image:""}));
   return <>
     <div className="be-c-tabs" role="tablist" aria-label="Istraži događaje">
-      {([{id:"pop",label:"Popularno"},{id:"cat",label:"Kategorije"},{id:"city",label:"Gradovi"}] as const).map(x=><button key={x.id} type="button" role="tab" data-tab={x.id} aria-selected={tab===x.id} onClick={()=>setTab(x.id)}>
+      {([{id:"pop",label:"popular"},{id:"cat",label:"categories"},{id:"city",label:"cities"}] as const).map(x=><button key={x.id} type="button" role="tab" data-tab={x.id} aria-selected={tab===x.id} onClick={()=>setTab(x.id)}>
         <span>{x.id==="pop"?"♨":x.id==="cat"?"▱":"⌖"}</span><T k={x.label}/>
       </button>)}
     </div>

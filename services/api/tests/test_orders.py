@@ -77,8 +77,10 @@ async def test_order_reserves_inventory_atomically(client: AsyncClient, db_sessi
     assert payload["currency"] == "EUR"
 
     await db_session.refresh(inventory)
+    await db_session.refresh(ticket_type)
     assert inventory.available == 4
     assert inventory.reserved == 3
+    assert ticket_type.quantity_reserved == 3
 
     order = await db_session.get(Order, payload["id"])
     assert order is not None
@@ -243,7 +245,9 @@ async def test_order_reclaims_expired_ticket_hold(client: AsyncClient, db_sessio
     assert response.status_code == 200
 
     await db_session.refresh(inventory)
+    await db_session.refresh(ticket_type)
     await db_session.refresh(expired)
     assert inventory.available == 0
     assert inventory.reserved == 1
+    assert ticket_type.quantity_reserved == 1
     assert expired.status == "released"

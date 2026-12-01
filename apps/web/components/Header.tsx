@@ -25,7 +25,7 @@ export default function Header() {
           <LanguageSwitcher className="be-language-control" />
           {signedIn ? (
             <>
-              <UserAccountLink className="be-site-account-link" />
+              <Link href="/profile" className="be-site-login be-site-account-link">{user?.full_name || user?.name || user?.email?.split('@')[0] || 'Moj profil'}</Link>
               <button type="button" onClick={logout} className="be-site-logout"><T k="logout"/></button>
             </>
           ) : status === 'checking' ? (

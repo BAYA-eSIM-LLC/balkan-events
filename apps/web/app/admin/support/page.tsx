@@ -11,7 +11,7 @@ type Ticket = {
 export default function SupportAdmin() {
   const [data, setData] = useState<Ticket[]>([]);
   const [error, setError] = useState('');
-  const [busyId, setBusyId] = useState<number | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);\n  const [assigneeIds, setAssigneeIds] = useState<Record<number,string>>({});
 
   async function load() {
     try {
@@ -29,6 +29,17 @@ export default function SupportAdmin() {
       await adminFetch('/admin/support/tickets/' + id + '/status?status=' + next, { method: 'POST' });
       await load();
     } catch (e: any) { setError(e.message || 'Promjena statusa nije uspjela.'); }
+    finally { setBusyId(null); }
+  }
+
+  async function assign(id:number) {
+    const value=Number(assigneeIds[id]);
+    if(!Number.isInteger(value)||value<=0){setError('Unesite ispravan ID administratora.');return;}
+    setBusyId(id);setError('');
+    try {
+      await adminFetch('/admin/support/tickets/'+id+'/assign?assignee_id='+value,{method:'POST'});
+      await load();
+    } catch(e:any) { setError(e.message||'Dodjela zahtjeva nije uspjela.'); }
     finally { setBusyId(null); }
   }
 
@@ -55,6 +66,8 @@ export default function SupportAdmin() {
         <div className="mt-4 flex flex-wrap gap-2">
           <button disabled={busyId === t.id || t.status === 'IN_PROGRESS' || t.status === 'CLOSED'} onClick={() => status(t.id, 'IN_PROGRESS')} className="rounded-lg border border-white/10 px-3 py-2 text-xs disabled:opacity-40">U obradi</button>
           <button disabled={busyId === t.id || t.status === 'CLOSED'} onClick={() => status(t.id, 'CLOSED')} className="rounded-lg bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200 disabled:opacity-40">Zatvori</button>
+          <input value={assigneeIds[t.id]||''} onChange={e=>setAssigneeIds(v=>({...v,[t.id]:e.target.value}))} placeholder="ID administratora" inputMode="numeric" className="w-36 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs"/>
+          <button disabled={busyId===t.id} onClick={()=>assign(t.id)} className="rounded-lg border border-amber-300/20 px-3 py-2 text-xs text-amber-200 disabled:opacity-40">Dodijeli</button>
         </div>
       </article>)}
       {!data.length && !error && <p className="rounded-xl border border-white/10 p-5 text-sm text-slate-400">Nema zahtjeva za podršku.</p>}

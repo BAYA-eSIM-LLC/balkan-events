@@ -41,7 +41,9 @@ jobs:
             set -eu
             RELEASE_DIR="$HOME/balkan-admin-release"
             APP_DIR="$RELEASE_DIR/app"
-            IMAGE="balkan-events-admin:release"
+            RELEASE_TAG="${{ github.sha }}"
+            IMAGE="balkan-events-admin:$RELEASE_TAG"
+            RELEASE_ALIAS="balkan-events-admin:release"
             PREVIOUS_IMAGE="balkan-events-admin:previous"
             CONTAINER="balkan-events-admin"
 
@@ -54,12 +56,17 @@ jobs:
             test -f "$APP_DIR/Dockerfile.prod"
             test -f "$APP_DIR/package.json"
 
+            OLD_IMAGE_ID=""
+            if docker inspect "$CONTAINER" >/dev/null 2>&1; then
+              OLD_IMAGE_ID=$(docker inspect "$CONTAINER" --format '{{.Image}}')
+              test -n "$OLD_IMAGE_ID"
+              docker image tag "$OLD_IMAGE_ID" "$PREVIOUS_IMAGE"
+              printf '%s\n' "$OLD_IMAGE_ID" > "$RELEASE_DIR/previous-image.txt"
+            fi
+
             docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://balkanevents.org/api -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
 
-            OLD_IMAGE=""
             if docker inspect "$CONTAINER" >/dev/null 2>&1; then
-              OLD_IMAGE=$(docker inspect "$CONTAINER" --format '{{.Config.Image}}')
-              docker image tag "$OLD_IMAGE" "$PREVIOUS_IMAGE"
               docker rm -f "$CONTAINER"
             fi
 
@@ -81,17 +88,18 @@ jobs:
             if [ "$HEALTH_OK" -ne 1 ]; then
               docker logs --tail 200 "$CONTAINER" || true
               docker rm -f "$CONTAINER" || true
-              if [ -n "$OLD_IMAGE" ]; then
+              if [ -n "$OLD_IMAGE_ID" ]; then
                 echo "Restoring previous admin image..."
                 docker run -d --name "$CONTAINER" --restart unless-stopped \
                   --label com.balkanevents.service=admin \
                   -p 127.0.0.1:3100:3000 \
                   -e NODE_ENV=production \
-                  "$OLD_IMAGE"
+                  "$OLD_IMAGE_ID"
               fi
               echo "Admin deployment failed; previous container image rollback attempted."
               exit 1
             fi
 
+            docker image tag "$IMAGE" "$RELEASE_ALIAS"
             echo "Admin app is healthy on 127.0.0.1:3100."
             echo "Only the dedicated admin container was changed. Public web, API, database, Redis and Stripe were not touched."

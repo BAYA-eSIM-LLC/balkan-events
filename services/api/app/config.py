@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     STRIPE_SECRET_KEY: str = ""
     STRIPE_WEBHOOK_SECRET: str = ""
-    STRIPE_SUCCESS_URL: str = "https://balkanevents.org/checkout/success?session_id={CHECKOUT_SESSION_ID}"
+    STRIPE_SUCCESS_URL: str = "https://balkanevents.org/checkout?order={ORDER_ID}&paid=1&session_id={CHECKOUT_SESSION_ID}"
     STRIPE_CANCEL_URL: str = "https://balkanevents.org/checkout/cancel"
 
     class Config:

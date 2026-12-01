@@ -230,6 +230,10 @@ async def test_order_reclaims_expired_ticket_hold(client: AsyncClient, db_sessio
         json={"email": user.email, "password": "pass123456"},
     )
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    availability = await client.get(f"/events/{event.id}/ticket-types")
+    assert availability.status_code == 200
+    assert availability.json()[0]["available"] == 1
+
     response = await client.post(
         "/orders",
         headers=headers,

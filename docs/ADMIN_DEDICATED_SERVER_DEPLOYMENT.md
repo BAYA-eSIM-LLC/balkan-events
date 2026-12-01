@@ -1,0 +1,67 @@
+# Dedicated Admin App Deployment
+
+## Target architecture
+
+- App: `apps/admin`
+- Public host: `admin.balkanevents.org` (reuse the existing admin hostname; do not create another)
+- Dedicated Hetzner target: `ADMIN_DEPLOY_HOST`
+- Container: `balkan-events-admin`
+- Local bind: `127.0.0.1:3100 -> container:3000`
+- API: `https://balkanevents.org/api`
+- Authentication and data remain in the existing API/database. The Admin app has no database of its own.
+
+## Required GitHub Actions secrets
+
+Configure these repository secrets before running the manual workflow:
+
+- `ADMIN_DEPLOY_HOST`: IP or hostname of the dedicated admin Hetzner server
+- `ADMIN_DEPLOY_USER`: SSH deployment user on that server
+- `ADMIN_DEPLOY_KEY`: private SSH key for that user
+
+Do not copy the public web/API `DEPLOY_*` secrets unless the infrastructure owner confirms that the same host is intentionally used. Do not place secrets in repository variables or source files.
+
+## Server prerequisites
+
+1. Confirm the target is the intended dedicated Hetzner server and SSH host key.
+2. Install Docker Engine and Docker Compose plugin; the workflow needs Docker access without interactive sudo.
+3. Confirm inbound SSH is restricted to trusted sources.
+4. Configure the existing `admin.balkanevents.org` DNS record to this server.
+5. Configure TLS and the existing Nginx/ reverse proxy to forward HTTPS requests for that hostname to `http://127.0.0.1:3100`.
+6. Ensure the browser can reach `https://balkanevents.org/api`; the API currently has permissive CORS middleware, but verify the browser preflight/login flow from the admin hostname.
+7. Ensure server firewall exposes only SSH and HTTPS publicly; port 3100 must remain loopback-only.
+
+Example Nginx location inside the existing TLS server block:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3100;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Validate with `nginx -t` and reload Nginx only after confirming the hostname/server block is the intended admin vhost. Do not replace the public website's Nginx configuration.
+
+## Deploy
+
+After the server prerequisites and three secrets are verified, run GitHub Actions → **Deploy BALKAN EVENTS Admin to dedicated Hetzner server** → Run workflow.
+
+The workflow is manual only. It builds and replaces only the `balkan-events-admin` container and checks `/login` returns HTTP 200. It does not deploy the API or modify the database, Redis, Stripe or public website.
+
+## Post-deploy acceptance checks
+
+- Open `https://admin.balkanevents.org/login`; confirm valid TLS and login page.
+- Sign in with an existing administrator account.
+- Confirm a normal customer account is rejected and redirected away from admin.
+- Confirm `/admin/me` returns the signed-in administrator and role.
+- Check dashboard, users, organizations, events, orders, tickets, support, notes, audit and finance according to that role's permissions.
+- Confirm logout clears the session and protected pages redirect to login.
+- Check browser console/network for CORS, 401/403 and missing API routes.
+- Confirm public website checkout and Stripe remain unaffected.
+
+## Rollback
+
+The workflow records the prior container image tag at `~/balkan-admin-release/previous-image.txt`. If the new container is unhealthy, inspect `docker logs balkan-events-admin`, then start the previous image with the same container name and port mapping after removing the failed container. Do not roll back or restart the API/database as part of an admin-only rollback.

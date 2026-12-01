@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock
+from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -18,13 +19,14 @@ from app.security import hash_password
 
 
 async def _create_checkout_fixture(db_session):
+    unique = uuid4().hex[:12]
     user = User(
-        email="stripe-buyer@test.com",
+        email=f"stripe-buyer-{unique}@test.com",
         password_hash=hash_password("pass123456"),
         full_name="Stripe Buyer",
     )
     db_session.add(user)
-    org = Organization(name="Stripe Test Org", slug="stripe-test-org")
+    org = Organization(name="Stripe Test Org", slug=f"stripe-test-org-{unique}")
     db_session.add(org)
     await db_session.flush()
 

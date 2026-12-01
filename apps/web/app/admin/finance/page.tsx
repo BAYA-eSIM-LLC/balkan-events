@@ -24,9 +24,9 @@ export default function FinancePage() {
         <p className="mt-2 text-xs text-slate-500">Broj evidencija, ne iznos novca.</p>
       </section>
       <section className="rounded-2xl border border-white/10 bg-[#111c2e] p-5">
-        <p className="text-xs uppercase tracking-wider text-slate-500">Status plaćanja</p>
-        <p className="mt-3 text-xl font-bold">Nisu aktivna</p>
-        <p className="mt-2 text-xs text-slate-500">Prema trenutnom odgovoru finansijskog API-ja.</p>
+        <p className="text-xs uppercase tracking-wider text-slate-500">Finansijske operacije u panelu</p>
+        <p className="mt-3 text-xl font-bold">Samo pregled</p>
+        <p className="mt-2 text-xs text-slate-500">Nema kontrola za povrat, isplatu ili promjenu naplate.</p>
       </section>
     </div>}
     <section className="rounded-2xl border border-amber-300/20 bg-amber-300/5 p-5">

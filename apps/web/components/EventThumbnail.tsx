@@ -16,17 +16,17 @@ function resolveImageUrl(value: string) {
   if (!src) return '';
   if (/^(https?:|data:|blob:)/i.test(src)) return src;
   if (src.startsWith('/')) return src;
-  return \`/\${src.replace(/^\\/+/, '')}\`;
+  return '/' + src.replace(/^\/+/, '');
 }
 
 function getDemoImage(title: string) {
-  const normalizedTitle = title.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+  const normalizedTitle = title.normalize('NFD').replace(/\p{M}/gu, '');
   return DEMO_EVENT_IMAGES.find((item) => item.match.test(normalizedTitle))?.url || '';
 }
 
 function ThumbnailFallback({ title }: { title: string }) {
   return (
-    <span className="be-c-search-result-placeholder" role="img" aria-label={\`Fotografija nije dostupna: \${title}\`}>
+    <span className="be-c-search-result-placeholder" role="img" aria-label={'Fotografija nije dostupna: ' + title}>
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <path d="M14 17h36v30H14z" fill="none" stroke="currentColor" strokeWidth="1.7" opacity=".5" />
         <path d="m18 41 10-11 7 7 5-5 7 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -39,7 +39,7 @@ function ThumbnailFallback({ title }: { title: string }) {
 }
 
 export default function EventThumbnail({ src, title }: { src?: string | null; title: string }) {
-  const isDemoEvent = /^demo\\b/i.test(title.trim());
+  const isDemoEvent = title.trim().toLowerCase().startsWith('demo ');
   const categoryImage = isDemoEvent ? getDemoImage(title) : '';
   const apiImage = src ? resolveImageUrl(src) : '';
   // Demo events must prefer category-specific photography over the API's

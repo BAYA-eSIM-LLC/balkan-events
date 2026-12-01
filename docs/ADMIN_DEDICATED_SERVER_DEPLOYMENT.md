@@ -4,7 +4,7 @@
 
 - App: `apps/admin`
 - Public host: `admin.balkanevents.org` (reuse the existing admin hostname; do not create another)
-- Dedicated Hetzner target: `ADMIN_DEPLOY_HOST`
+- Dedicated Hetzner target: `2.29.199.6` (BALKAN-EVENTS-DEV; configure `ADMIN_DEPLOY_HOST` with this value after confirming the SSH host key)
 - Container: `balkan-events-admin`
 - Local bind: `127.0.0.1:3100 -> container:3000`
 - API: `https://balkanevents.org/api`
@@ -14,7 +14,7 @@
 
 Configure these repository secrets before running the manual workflow:
 
-- `ADMIN_DEPLOY_HOST`: IP or hostname of the dedicated admin Hetzner server
+- `ADMIN_DEPLOY_HOST`: `2.29.199.6` (dedicated BALKAN-EVENTS-DEV server)
 - `ADMIN_DEPLOY_USER`: SSH deployment user on that server
 - `ADMIN_DEPLOY_KEY`: private SSH key for that user
 
@@ -22,7 +22,7 @@ Do not copy the public web/API `DEPLOY_*` secrets unless the infrastructure owne
 
 ## Server prerequisites
 
-1. Confirm the target is the intended dedicated Hetzner server and SSH host key.
+1. Use the dedicated BALKAN-EVENTS-DEV server at `2.29.199.6`, not the production web/API server at `2.29.195.181`; verify its SSH host key before adding the deployment secret.
 2. Install Docker Engine and Docker Compose plugin; the workflow needs Docker access without interactive sudo.
 3. Confirm inbound SSH is restricted to trusted sources.
 4. Configure the existing `admin.balkanevents.org` DNS record to this server.

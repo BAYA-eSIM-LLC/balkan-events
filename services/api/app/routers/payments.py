@@ -1,5 +1,5 @@
 from base64 import b64encode
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from io import BytesIO
 import secrets
@@ -108,7 +108,7 @@ async def create_checkout(
     if order.status != OrderStatus.PENDING.value:
         raise HTTPException(status_code=409, detail="Narudžba više nije dostupna za plaćanje.")
     now = datetime.utcnow()
-    if not order.reserved_until or order.reserved_until <= now + __import__("datetime").timedelta(minutes=30, seconds=30):
+    if not order.reserved_until or order.reserved_until <= now + timedelta(minutes=30, seconds=30):
         raise HTTPException(
             status_code=409,
             detail="Rezervacija nema dovoljno vremena za sigurnu naplatu. Molimo odaberite ulaznice ponovo.",

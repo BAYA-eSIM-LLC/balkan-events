@@ -3,39 +3,20 @@
 import { useEffect, useState } from 'react';
 
 const DEMO_EVENT_IMAGES: Array<{ match: RegExp; url: string }> = [
-  {
-    match: /nocna gradska utrka|night run|5k/i,
-    url: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=640&h=640&q=82',
-  },
-  {
-    match: /zimski akusticni koncert|akusticni koncert/i,
-    url: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=640&h=640&q=82',
-  },
-  {
-    match: /balkan winter fest|winter fest/i,
-    url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=640&h=640&q=82',
-  },
-  {
-    match: /izlozba lica balkana|lica balkana|izlozba/i,
-    url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=640&h=640&q=82',
-  },
-  {
-    match: /komedija komsije|komedija|stand.?up/i,
-    url: 'https://images.unsplash.com/photo-1527224857830-43a7acc85260?auto=format&fit=crop&w=640&h=640&q=82',
-  },
-  {
-    match: /docek nove godine|orange night|new year/i,
-    url: 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=640&h=640&q=82',
-  },
+  { match: /nocna gradska utrka|night run|5k/i, url: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=640&h=640&q=82' },
+  { match: /zimski akusticni koncert|akusticni koncert/i, url: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=640&h=640&q=82' },
+  { match: /balkan winter fest|winter fest/i, url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=640&h=640&q=82' },
+  { match: /izlozba lica balkana|lica balkana|izlozba/i, url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=640&h=640&q=82' },
+  { match: /komedija komsije|komedija|stand.?up/i, url: 'https://images.unsplash.com/photo-1527224857830-43a7acc85260?auto=format&fit=crop&w=640&h=640&q=82' },
+  { match: /docek nove godine|orange night|new year/i, url: 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=640&h=640&q=82' },
 ];
 
 function resolveImageUrl(value: string) {
   const src = value.trim();
   if (!src) return '';
   if (/^(https?:|data:|blob:)/i.test(src)) return src;
-  // Media paths returned by the API are public site paths, not API routes.
   if (src.startsWith('/')) return src;
-  return `/${src.replace(/^\\/+/, '')}`;
+  return \`/\${src.replace(/^\\/+/, '')}\`;
 }
 
 function getDemoImage(title: string) {
@@ -45,7 +26,7 @@ function getDemoImage(title: string) {
 
 function ThumbnailFallback({ title }: { title: string }) {
   return (
-    <span className="be-c-search-result-placeholder" role="img" aria-label={`Fotografija nije dostupna: ${title}`}>
+    <span className="be-c-search-result-placeholder" role="img" aria-label={\`Fotografija nije dostupna: \${title}\`}>
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <path d="M14 17h36v30H14z" fill="none" stroke="currentColor" strokeWidth="1.7" opacity=".5" />
         <path d="m18 41 10-11 7 7 5-5 7 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -61,8 +42,8 @@ export default function EventThumbnail({ src, title }: { src?: string | null; ti
   const isDemoEvent = /^demo\\b/i.test(title.trim());
   const categoryImage = isDemoEvent ? getDemoImage(title) : '';
   const apiImage = src ? resolveImageUrl(src) : '';
-  // Demo cards use their category-specific photo first. The API's demo image_url
-  // can point to the same generic branded placeholder for every event.
+  // Demo events must prefer category-specific photography over the API's
+  // generic branded placeholder, which was identical on every demo card.
   const primaryImage = categoryImage || apiImage;
   const secondaryImage = categoryImage && apiImage && apiImage !== categoryImage ? apiImage : '';
   const [failedPrimary, setFailedPrimary] = useState(false);

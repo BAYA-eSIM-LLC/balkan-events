@@ -5,6 +5,7 @@ import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs, { LanguageSelector } from "@/components/VersionCHomeTabs";
 import HomeAuthButton from "@/components/HomeAuthButton";
 import BrandLogo from "@/components/BrandLogo";
+import { T } from "@/lib/i18n";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;
@@ -45,20 +46,20 @@ export default async function HomePage() {
 
       <Link href="/search" className="be-c-search-link">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <span>Gdje idemo večeras?</span>
+        <span><T k="searchPrompt"/></span>
         <svg className="be-c-search-filter" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
       </Link>
 
       {featured&&<Link href={`/events/${featured.slug}`} className="be-c-featured" style={{"--be-featured-image":`url("${featuredImage}")`} as React.CSSProperties}>
         <span className="be-c-featured-overlay" aria-hidden="true"/>
         <span className="be-c-featured-copy">
-          <span className="be-c-eyebrow"><span aria-hidden="true">★</span> IZDVOJENO</span>
+          <span className="be-c-eyebrow"><span aria-hidden="true">★</span> <T k="featured"/></span>
           <strong>{featured.title}</strong>
           <span className="be-c-featured-meta">
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>{formatDate(featured.start_at,featured.timezone||"Europe/Sarajevo")}</span>
             {featured.city&&<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{featured.city}</span>}
           </span>
-          <span className="be-c-featured-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 10v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-10Z"/><path d="M13 7v2m0 3v2m0 3v0"/></svg>Kupi ulaznice <span aria-hidden="true">→</span></span>
+          <span className="be-c-featured-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 10v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-10Z"/><path d="M13 7v2m0 3v2m0 3v0"/></svg><T k="buyTickets"/> <span aria-hidden="true">→</span></span>
         </span>
         <span className="be-c-price-badge">{prices[featured.id]!==undefined?<><small>OD</small><strong>{`${prices[featured.id].toFixed(2)} €`}</strong></>:<strong>ULAZNICE</strong>}</span>
       </Link>}
@@ -67,14 +68,14 @@ export default async function HomePage() {
 
       <VersionCHomeTabs events={list}/>
       <a href="https://bayaesim.com" target="_blank" rel="noopener noreferrer" className="be-c-esim-card">
-        <span><strong>Putuješ na događaj?</strong><small>Uzmi BAYA eSIM prije puta.</small></span><span aria-hidden="true">↗</span>
+        <span><strong><T k="travel"/></strong><small><T k="esim"/></small></span><span aria-hidden="true">↗</span>
       </a>
       <nav className="be-c-footer-links" aria-label="Informacije">
-        <Link href="/organizer">Postani organizator</Link>
-        <Link href="/support">Podrška</Link>
-        <Link href="/refund">Povrat novca</Link>
-        <Link href="/terms">Uslovi korištenja</Link>
-        <Link href="/privacy">Privatnost</Link>
+        <Link href="/organizer"><T k="organizer"/></Link>
+        <Link href="/support"><T k="support"/></Link>
+        <Link href="/refund"><T k="refund"/></Link>
+        <Link href="/terms"><T k="terms"/></Link>
+        <Link href="/privacy"><T k="privacy"/></Link>
       </nav>
       <div className="be-c-copyright">© 2026 BALKAN EVENTS · BAYA eSIM LLC</div>
 

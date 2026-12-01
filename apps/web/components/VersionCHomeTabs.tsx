@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import SafeEventImage from "@/components/SafeEventImage";
+import { T, LanguageSwitcher } from "@/lib/i18n";
 
 type EventRow = { id:number; title:string; slug:string; city?:string; start_at:string; timezone?:string; image_url?:string };
 const colors = ["#2D3031","#4A302A","#8F3D08","#6B4B3E","#3A3431","#A85A32","#5A4034","#8A6A55"];
@@ -48,7 +49,7 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
         <span>{x.id==="pop"?"♨":x.id==="cat"?"▱":"⌖"}</span>{x.label}
       </button>)}
     </div>
-    <p className="be-c-tab-description">{tab==="pop"?"Odaberi svoj sljedeći nezaboravan izlazak.":tab==="cat"?"Šta te pokreće?":"Izaberi grad i otkrij događaje."}</p>
+    <p className="be-c-tab-description">{tab==="pop"?<T k="chooseNext"/>:tab==="cat"?<T k="whatMoves"/>:<T k="chooseCity"/>}</p>
     <div className="be-c-list" role="tabpanel">
       {rows.slice(0,tab==="pop"?6:tab==="cat"?6:5).map((row,i)=><Link href={row.href} className="be-c-list-card" key={row.href}>
         {row.image ? <span className="be-c-list-thumb"><SafeEventImage src={row.image} title={row.title}/></span> : <span className={`be-c-date ${row.category?"be-c-date-category":""}`} style={{background:colors[i%colors.length]}}>
@@ -61,14 +62,4 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
   </>;
 }
 
-export function LanguageSelector({className}:{className:string}) {
-  const [language,setLanguage]=useState("BS");
-  useEffect(()=>{
-    try { const saved=localStorage.getItem("balkan-language"); if(saved==="BS"||saved==="HR"||saved==="EN") setLanguage(saved); } catch {}
-  },[]);
-  return <label className={className} aria-label="Odaberi jezik">
-    <select value={language} aria-label="Jezik" onChange={(event)=>{setLanguage(event.target.value);try{localStorage.setItem("balkan-language",event.target.value);}catch{}}}>
-      <option value="BS">BS</option><option value="HR">HR</option><option value="EN">EN</option>
-    </select>
-  </label>;
-}
+export function LanguageSelector({className}:{className:string}) { return <LanguageSwitcher className={className}/>; }

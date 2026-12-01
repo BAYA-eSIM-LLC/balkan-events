@@ -18,7 +18,6 @@ export default function BuyTickets({ eventId, eventSlug }: { eventId: number; ev
   const [types, setTypes] = useState<TicketType[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [quantity, setQuantity] = useState(1);
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);

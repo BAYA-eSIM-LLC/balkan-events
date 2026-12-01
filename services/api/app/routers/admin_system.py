@@ -10,6 +10,8 @@ from app.models.event import Event, EventStatus
 from app.models.audit import AuditLog
 from app.models.support import SupportTicket, AdminNote
 from app.models.ledger import LedgerEntry
+from app.models.order import Order
+from app.models.ticket import Ticket, TicketType
 
 router = APIRouter(prefix="/admin", tags=["admin-system"])
 public_support = APIRouter(prefix="/support", tags=["support"])
@@ -299,6 +301,99 @@ async def audit_log(
         "page_size": page_size,
         "items": [{"id": l.id, "user_id": l.user_id, "action": l.action, "entity_type": l.entity_type, "entity_id": l.entity_id, "details": l.details, "created_at": l.created_at.isoformat() if l.created_at else None} for l in logs]
     }
+
+# --- Read-only commerce operations ---
+@router.get("/orders")
+async def admin_orders(
+    status: str = None,
+    q: str = Query(None, max_length=100),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(25, ge=1, le=100),
+    user: User = Depends(require_admin_role(*ADMIN_ONLY)),
+    db: AsyncSession = Depends(get_db)
+):
+    page, page_size = paginate(page, page_size)
+    base = select(Order.id, User.email).join(User, User.id == Order.user_id)
+    if status:
+        base = base.where(Order.status == status)
+    if q:
+        term = q.strip()
+        if term:
+            filters = [User.email.ilike(f"%{term}%")]
+            if term.isdigit():
+                filters.append(Order.id == int(term))
+            base = base.where(or_(*filters))
+    total = await db.scalar(select(func.count()).select_from(base.subquery()))
+    rows = await db.execute(
+        select(Order, User.email)
+        .join(User, User.id == Order.user_id)
+        .where(Order.id.in_(select(base.subquery().c.id)))
+        .order_by(Order.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    return {
+        "total": total or 0,
+        "page": page,
+        "page_size": page_size,
+        "items": [{
+            "id": order.id,
+            "user_email": email,
+            "status": order.status,
+            "total_amount": str(order.total_amount),
+            "currency": order.currency,
+            "created_at": order.created_at.isoformat() if order.created_at else None,
+            "reserved_until": order.reserved_until.isoformat() if order.reserved_until else None
+        } for order, email in rows.all()]
+    }
+
+
+@router.get("/tickets")
+async def admin_tickets(
+    used: bool = None,
+    q: str = Query(None, max_length=100),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(25, ge=1, le=100),
+    user: User = Depends(require_admin_role(*ADMIN_ONLY)),
+    db: AsyncSession = Depends(get_db)
+):
+    page, page_size = paginate(page, page_size)
+    base = select(Ticket.id).join(TicketType, TicketType.id == Ticket.ticket_type_id).join(Event, Event.id == TicketType.event_id)
+    if used is not None:
+        base = base.where(Ticket.is_used == used)
+    if q:
+        term = q.strip()
+        if term:
+            filters = [Event.title.ilike(f"%{term}%"), TicketType.name.ilike(f"%{term}%")]
+            if term.isdigit():
+                filters.append(Ticket.id == int(term))
+            base = base.where(or_(*filters))
+    total = await db.scalar(select(func.count()).select_from(base.subquery()))
+    rows = await db.execute(
+        select(Ticket, TicketType.name, Event.title)
+        .join(TicketType, TicketType.id == Ticket.ticket_type_id)
+        .join(Event, Event.id == TicketType.event_id)
+        .where(Ticket.id.in_(select(base.subquery().c.id)))
+        .order_by(Ticket.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    return {
+        "total": total or 0,
+        "page": page,
+        "page_size": page_size,
+        "items": [{
+            "id": ticket.id,
+            "code_suffix": ticket.code[-4:] if ticket.code else None,
+            "ticket_type": type_name,
+            "event_title": event_title,
+            "is_used": ticket.is_used,
+            "used_at": ticket.used_at.isoformat() if ticket.used_at else None,
+            "used_by": ticket.used_by,
+            "created_at": ticket.created_at.isoformat() if ticket.created_at else None
+        } for ticket, type_name, event_title in rows.all()]
+    }
+
 
 @router.get("/finance/overview")
 async def finance_overview(user: User = Depends(require_admin_role(*FINANCE_ROLES)), db: AsyncSession = Depends(get_db)):

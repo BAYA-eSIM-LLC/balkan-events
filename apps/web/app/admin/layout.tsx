@@ -28,7 +28,11 @@ const groups: {label:string;items:[string,string,string,string[]][]}[] = [
 export default function AdminLayout({children}:{children:React.ReactNode}) {
  const path=usePathname(), router=useRouter();
  const [user,setUser]=useState<{email:string;role:string}|null>(null);
- const [loading,setLoading]=useState(true),[mobileOpen,setMobileOpen]=useState(false);\n const role=String(user?.role||'').toLowerCase();\n const visibleGroups=groups.map(g=>({...g,items:g.items.filter(item=>item[3].includes(role))})).filter(g=>g.items.length>0);\n const visiblePaths=visibleGroups.flatMap(g=>g.items.map(item=>item[0]));\n useEffect(()=>{if(!loading&&user&&!visiblePaths.some(p=>p==='/admin'?path==='/admin':path===p||path.startsWith(p+'/'))){router.replace(visiblePaths[0]||'/login')}},[loading,user,path,router]);
+ const [loading,setLoading]=useState(true),[mobileOpen,setMobileOpen]=useState(false);
+ const role=String(user?.role||'').toLowerCase();
+ const visibleGroups=groups.map(g=>({...g,items:g.items.filter(item=>item[3].includes(role))})).filter(g=>g.items.length>0);
+ const visiblePaths=visibleGroups.flatMap(g=>g.items.map(item=>item[0]));
+ useEffect(()=>{if(!loading&&user&&!visiblePaths.some(p=>p==='/admin'?path==='/admin':path===p||path.startsWith(p+'/'))){router.replace(visiblePaths[0]||'/login')}},[loading,user,path,router]);
  useEffect(()=>{let live=true; adminFetch('/admin/me').then(d=>{const role=String(d?.role||'').toUpperCase();if(!['ADMIN','SUPERADMIN','EVENT_MODERATOR','ORGANIZER_REVIEWER','FINANCE_ADMIN','SUPPORT_ADMIN','SECURITY_ADMIN'].includes(role)){clearTokens();router.replace('/login');return}if(live)setUser(d)}).catch(()=>{if(live)router.replace('/login?next='+encodeURIComponent(path))}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[router,path]);
  function logout(){clearTokens();router.replace('/login')}
  if(loading)return <div className="min-h-screen grid place-items-center bg-[#0b1220] text-white"><div className="text-center"><div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-2 border-white/20 border-t-amber-400"/><p className="text-sm text-slate-400">Provjera administratorskog pristupa…</p></div></div>;

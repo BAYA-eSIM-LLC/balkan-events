@@ -7,7 +7,8 @@ import ShareButtons from "@/components/ShareButtons";
 import Sponsors from "@/components/Sponsors";
 import EventHeroImage from "@/components/EventHeroImage";
 import type { Metadata } from "next";
-import { LanguageSwitcher, T } from "@/lib/i18n";
+import { T } from "@/lib/i18n";
+import EventPageHeader from "@/components/EventPageHeader";
 
 const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};
 
@@ -29,12 +30,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
   const jsonLd={"@context":"https://schema.org","@type":"Event",name:event.title,description:event.short_description||event.title,startDate:event.start_at,endDate:event.end_at||event.start_at,eventStatus:"https://schema.org/EventScheduled",eventAttendanceMode:"https://schema.org/OfflineEventAttendanceMode",location:{"@type":"Place",name:event.venue_name||event.city||"Lokacija",address:{"@type":"PostalAddress",addressLocality:event.city||"",addressCountry:event.country||"BA"}},image:img,organizer:{"@type":"Organization",name:"BALKAN EVENTS",url:"https://balkanevents.org"},offers:{"@type":"Offer",url:shareUrl,availability:"https://schema.org/InStock",priceCurrency:"EUR"}};
   return <div className="be-c be-c-event">
     <div className="be-c-container">
-      <header className="be-c-event-header">
-        <Link href="/" aria-label="Nazad na događaje" className="be-c-back">←</Link>
-        <strong>Balkan Events</strong>
-        <LanguageSwitcher className="be-c-language" />
-        <Link href="/login" className="be-c-login"><T k="login"/></Link>
-      </header>
+      <EventPageHeader />
       <EventHeroImage src={img} title={event.title} />
       <section className="be-c-event-panel be-c-event-summary">
         <span className="be-c-eyebrow"><T k="event"/></span>

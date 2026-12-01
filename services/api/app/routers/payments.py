@@ -2,8 +2,9 @@ from base64 import b64encode
 from io import BytesIO
 
 import qrcode
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
+from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -59,3 +60,47 @@ async def my_tickets(
             "is_used": bool(ticket.is_used),
         })
     return rows
+
+
+
+@router.get("/status/{order_id}")
+async def order_status(
+    order_id: int,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(Order).where(Order.id == order_id, Order.user_id == user.id)
+    )
+    order = result.scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    status_value = order.status.value if hasattr(order.status, "value") else str(order.status)
+    if status_value == OrderStatus.PENDING.value:
+        status_value = "reserved" if order.reserved_until and order.reserved_until > datetime.utcnow() else "expired"
+    return {
+        "id": order.id,
+        "reference": f"BE-{order.id}",
+        "status": status_value,
+        "total_amount": str(order.total_amount),
+        "currency": order.currency,
+        "reserved_until": order.reserved_until.isoformat() if order.reserved_until else None,
+    }
+
+
+@router.post("/checkout/{order_id}")
+async def unavailable_checkout(
+    order_id: int,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(Order).where(Order.id == order_id, Order.user_id == user.id)
+    )
+    order = result.scalar_one_or_none()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    raise HTTPException(
+        status_code=503,
+        detail="Online plaćanje trenutno nije aktivirano. Vaša rezervacija nije naplaćena.",
+    )

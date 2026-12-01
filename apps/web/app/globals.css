@@ -1044,3 +1044,55 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 .be-c-home{
   padding-bottom:calc(132px + env(safe-area-inset-bottom, 0px))!important;
 }
+
+
+/* Final iOS fix: override the older, more-specific in-flow nav rule.
+   Keep the nav viewport-fixed and opaque; reserve enough scroll-end space
+   so the final event cards and footer can be brought fully above it. */
+.be-c-home .be-c-home-bottom-nav{
+  position:fixed!important;
+  top:auto!important;
+  right:auto!important;
+  bottom:calc(10px + env(safe-area-inset-bottom, 0px))!important;
+  left:50%!important;
+  inset-inline-start:50%!important;
+  inset-inline-end:auto!important;
+  transform:translate3d(-50%,0,0)!important;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  width:calc(100vw - 20px)!important;
+  max-width:760px!important;
+  margin:0!important;
+  padding:8px!important;
+  gap:2px!important;
+  background:#FFFCF9!important;
+  opacity:1!important;
+  z-index:2147483647!important;
+  box-shadow:0 10px 30px rgba(60,40,20,.22)!important;
+  overflow:visible!important;
+  transition:none!important;
+  animation:none!important;
+}
+.be-c-home .be-c-home-bottom-nav>a{
+  display:flex!important;
+  flex:initial!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:68px!important;
+  justify-self:stretch!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.be-c-home .be-c-home-bottom-nav svg{
+  flex:none!important;
+}
+.be-c-home{
+  padding-bottom:calc(190px + env(safe-area-inset-bottom, 0px))!important;
+}
+@media(min-width:768px){
+  .be-c-home .be-c-home-bottom-nav{
+    width:min(760px,calc(100vw - 48px))!important;
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { T } from '@/lib/i18n';
 
 export default function Tickets() {
   const [tickets, setTickets] = useState<any[]>([]);
@@ -22,21 +23,21 @@ export default function Tickets() {
     <div className="min-h-screen bg-[#F2EBE4]">
       <div className="bg-[#191923] text-white py-12">
         <div className="max-w-4xl mx-auto px-5">
-          <h1 className="text-3xl font-display font-semibold">Moje ulaznice</h1>
+          <h1 className="text-3xl font-display font-semibold"><T k="myTickets"/></h1>
         </div>
       </div>
       <div className="max-w-4xl mx-auto px-5 py-8">
-        {loading && <p>Učitavanje...</p>}
+        {loading && <p><T k="loading"/></p>}
         {missing && (
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-amber-900">
-            <p className="font-medium">Funkcija još nije dostupna na serveru</p>
-            <p className="text-sm mt-1">Endpoint /me/tickets nije deployan. QR kodovi će se prikazati kada backend bude aktivan.</p>
+            <p className="font-medium"><T k="ticketsUnavailable"/></p>
+            <p className="text-sm mt-1"><T k="ticketsEndpoint"/></p>
           </div>
         )}
         {!loading && !missing && tickets.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-gray-600">Nemaš kupljenih ulaznica.</p>
-            <Link href="/search" className="mt-4 inline-block text-[#8F3D08]">Pronađi događaje</Link>
+            <p className="text-gray-600"><T k="noTickets"/></p>
+            <Link href="/search" className="mt-4 inline-block text-[#8F3D08]"><T k="findEvents"/></Link>
           </div>
         )}
         <div className="space-y-4">

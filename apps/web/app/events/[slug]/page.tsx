@@ -7,6 +7,7 @@ import ShareButtons from "@/components/ShareButtons";
 import Sponsors from "@/components/Sponsors";
 import EventHeroImage from "@/components/EventHeroImage";
 import type { Metadata } from "next";
+import { LanguageSwitcher, T } from "@/lib/i18n";
 
 const EVENT_VIDEOS:Record<string,string>={"zeljko-joksimovic-ljubuski":"TVmIAwSrT78"};
 
@@ -31,45 +32,46 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       <header className="be-c-event-header">
         <Link href="/" aria-label="Nazad na događaje" className="be-c-back">←</Link>
         <strong>Balkan Events</strong>
-        <Link href="/login" className="be-c-login">Prijava</Link>
+        <LanguageSwitcher className="be-c-language" />
+        <Link href="/login" className="be-c-login"><T k="login"/></Link>
       </header>
       <EventHeroImage src={img} title={event.title} />
       <section className="be-c-event-panel be-c-event-summary">
-        <span className="be-c-eyebrow">DOGAĐAJ</span>
+        <span className="be-c-eyebrow"><T k="event"/></span>
         <h1>{event.title}</h1>
         <div>{event.city&&<span>{event.city}{event.country?`, ${event.country}`:""}<br/></span>}{formatDate(event.start_at,event.timezone)}{event.venue_name?<><br/>{event.venue_name}</>:null}</div>
         {event.start_at&&<div className="be-c-countdown"><Countdown date={event.start_at}/></div>}
         {event.short_description&&<p>{event.short_description}</p>}
       </section>
       {mapQuery&&<section className="be-c-event-panel be-c-map-panel">
-        <h2>Lokacija događaja</h2>
+        <h2><T k="eventLocation"/></h2>
         <p>{mapQuery}</p>
         <div className="be-c-map-frame"><iframe title={`Mapa lokacije: ${event.title}`} src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/></div>
         <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="be-c-map-link">Otvori u Google Maps →</a>
       </section>}
       {(event.performers?.length??0)>0&&<section className="be-c-event-panel be-c-description">
-        <h2>Izvođači</h2>
+        <h2><T k="performers"/></h2>
         {(event.performers??[]).map((person:any)=><div className="be-c-performer" key={person.id}>
           {person.image_url&&<img src={person.image_url} alt={person.name}/>}
           <div><strong>{person.name}</strong><small>{person.role||"Izvođač"}</small>{person.bio&&<p>{person.bio}</p>}</div>
         </div>)}
       </section>}
       {videoId&&<section className="be-c-event-panel">
-        <h2>Video</h2>
+        <h2><T k="video"/></h2>
         <div className="be-c-video"><iframe src={`https://www.youtube.com/embed/${videoId}`} title={`${event.title} video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/></div>
       </section>}
       <Sponsors position="EVENT_PAGE" eventId={event.id} title="Sponzori"/>
       <section className="be-c-event-panel be-c-share-panel">
-        <span className="be-c-eyebrow">PODIJELI</span>
+        <span className="be-c-eyebrow"><T k="share"/></span>
         <ShareButtons title={event.title} url={shareUrl}/>
       </section>
       <section className="be-c-event-panel be-c-ticket-panel" id="buy">
-        <h2>Ulaznice</h2>
-        <Link href={`/events/${slug}/seats`} className="be-c-seats-link">Odaberi sjedište na mapi →</Link>
+        <h2><T k="tickets"/></h2>
+        <Link href={`/events/${slug}/seats`} className="be-c-seats-link"><T k="chooseSeat"/> →</Link>
         <BuyTickets eventId={event.id}/>
       </section>
-      <Link href="/search" className="be-c-back-to-events">← Nazad na događaje</Link>
-      <div className="be-c-sticky-buy"><a href="#buy">Kupi</a></div>
+      <Link href="/search" className="be-c-back-to-events">← <T k="backToEvents"/></Link>
+      <div className="be-c-sticky-buy"><a href="#buy"><T k="buy"/></a></div>
     </div>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
   </div>;

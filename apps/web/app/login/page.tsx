@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { getAccessToken } from '@/lib/auth';
+import { LanguageSwitcher, T } from '@/lib/i18n';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -41,12 +42,12 @@ export default function Login() {
     } catch { setErr('Greška pri potvrdi koda.'); }
   }
   return <div className="be-c be-c-auth-page"><div className="be-c-container">
-    <header className="be-c-auth-header"><Link href="/" className="be-c-brand">Balkan Events</Link><Link href="/register" className="be-c-login">Registracija</Link></header>
-    <section className="be-c-auth-card"><span className="be-c-eyebrow">BALKAN EVENTS</span><h1>{mfaToken?'Potvrda prijave':'Prijava'}</h1><p>{mfaToken?'Unesi sigurnosni kod za nastavak.':'Dobro došao nazad. Prijavi se i nastavi prema svojim događajima.'}</p>
-      {!mfaToken?<form onSubmit={submit}><label>Email<input type="email" required autoComplete="email" placeholder="Email adresa" value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Lozinka<input type="password" required autoComplete="current-password" placeholder="Lozinka" value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="submit" disabled={loading}>{loading?'Prijava...':'Prijavi se'}</button></form>
-      :<form onSubmit={confirm}><label>Sigurnosni kod<input required inputMode="numeric" placeholder="Unesi kod" value={code} onChange={e=>setCode(e.target.value)}/></label><button type="submit">Potvrdi</button></form>}
-      {err&&<p className="be-c-auth-error">{err}</p>}<p className="be-c-auth-switch">Nemaš račun? <Link href="/register">Registruj se</Link></p>
+    <header className="be-c-auth-header"><Link href="/" className="be-c-brand">Balkan Events</Link><LanguageSwitcher className="be-c-language" /><Link href="/register" className="be-c-login"><T k="register"/></Link></header>
+    <section className="be-c-auth-card"><span className="be-c-eyebrow">BALKAN EVENTS</span><h1>{mfaToken?<T k="confirm"/>:<T k="login"/>}</h1><p>{mfaToken?<T k="mfaPrompt"/>:<T k="welcomeBack"/>}</p>
+      {!mfaToken?<form onSubmit={submit}><label><T k="email"/><input type="email" required autoComplete="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label><T k="password"/><input type="password" required autoComplete="current-password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="submit" disabled={loading}>{loading?<T k="signInProgress"/>:<T k="signIn"/>}</button></form>
+      :<form onSubmit={confirm}><label><T k="securityCode"/><input required inputMode="numeric" placeholder="Code" value={code} onChange={e=>setCode(e.target.value)}/></label><button type="submit"><T k="confirm"/></button></form>}
+      {err&&<p className="be-c-auth-error">{err}</p>}<p className="be-c-auth-switch"><T k="noAccount"/> <Link href="/register"><T k="signUp"/></Link></p>
     </section>
-    <nav className="be-c-bottom-nav" aria-label="Brza navigacija"><Link href="/">⌂<small>Početna</small></Link><Link href="/search">⌕<small>Pretraga</small></Link><Link href="/cities">◎<small>Gradovi</small></Link></nav>
+    <nav className="be-c-bottom-nav" aria-label="Brza navigacija"><Link href="/">⌂<small><T k="home"/></small></Link><Link href="/search">⌕<small><T k="search"/></small></Link><Link href="/cities">◎<small>Gradovi</small></Link></nav>
   </div></div>;
 }

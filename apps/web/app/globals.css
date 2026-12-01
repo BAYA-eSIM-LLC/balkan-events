@@ -1455,3 +1455,17 @@ body .be-c-home-bottom-nav.is-hidden {
   opacity: 1 !important;
   pointer-events: auto !important;
 }
+
+
+/* Final mobile footer-to-navigation spacing: remove the leftover full-screen
+   minimum height and excessive bottom padding from the customer shell. */
+@media (max-width: 767px) {
+  .be-c-app-main {
+    min-height: auto !important;
+    padding-bottom: 0 !important;
+  }
+  .be-c-home-bottom-nav {
+    margin-top: 12px !important;
+    margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

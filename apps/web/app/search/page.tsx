@@ -5,12 +5,13 @@ import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import EventThumbnail from '@/components/EventThumbnail';
 import BrandLogo from '@/components/BrandLogo';
-import { T, LanguageSwitcher } from '@/lib/i18n';
+import { T, LanguageSwitcher, useI18n } from '@/lib/i18n';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type Category = { id: number; slug: string; name: string };
 
 function SearchContent() {
+  const { t, language } = useI18n();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -131,11 +132,11 @@ function SearchContent() {
         <form className="be-c-search-form" onSubmit={submitSearch}>
           <label className="be-c-search-field">
             <span><T k="whatSearch"/></span>
-            <input value={q} onChange={event => { setQ(event.target.value); updateUrl(event.target.value, city); }} placeholder="Event, artist..." />
+            <input value={q} onChange={event => { setQ(event.target.value); updateUrl(event.target.value, city); }} placeholder={t("eventArtist")} />
           </label>
           <label className="be-c-search-field">
             <span><T k="whichCity"/></span>
-            <input value={city} onChange={event => { setCity(event.target.value); updateUrl(q, event.target.value); }} placeholder="Enter city..." />
+            <input value={city} onChange={event => { setCity(event.target.value); updateUrl(q, event.target.value); }} placeholder={t("enterCity")} />
           </label>
           <button type="submit" className="be-c-search-submit">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -155,7 +156,7 @@ function SearchContent() {
               <EventThumbnail src={event.image_url} title={event.title} />
               <span className="be-c-search-result-copy">
                 <strong>{event.title}</strong>
-                <small>{[event.city, event.start_at ? new Date(event.start_at).toLocaleDateString('hr') : ''].filter(Boolean).join(' · ')}</small>
+                <small>{[event.city, event.start_at ? new Date(event.start_at).toLocaleDateString(language === 'ENG' ? 'en-GB' : language === 'MKD' ? 'mk-MK' : language === 'SLO' ? 'sl-SI' : language === 'HR' ? 'hr-HR' : language === 'SRB' ? 'sr-Latn-RS' : 'bs-BA') : ''].filter(Boolean).join(' · ')}</small>
               </span>
               <span className="be-c-chevron" aria-hidden="true">›</span>
             </Link>

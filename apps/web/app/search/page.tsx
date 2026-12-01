@@ -4,9 +4,7 @@ import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import EventThumbnail from '@/components/EventThumbnail';
-import BrandLogo from '@/components/BrandLogo';
-import UserAccountLink from '@/components/UserAccountLink';
-import { T, LanguageSwitcher, useI18n } from '@/lib/i18n';
+import { T, useI18n } from '@/lib/i18n';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type Category = { id: number; slug: string; name: string };
@@ -122,11 +120,6 @@ function SearchContent() {
   return (
     <div className="be-c be-c-search-page">
       <div className="be-c-search-container">
-        <header className="be-c-search-header">
-          <BrandLogo variant="home" />
-          <strong><T k="search"/></strong>
-          <div className="flex items-center gap-2"><LanguageSwitcher className="be-c-language" /><UserAccountLink /></div>
-        </header>
         <section className="be-c-search-intro">
           <h1>{categoryTitle === "Pronađi svoj događaj" ? <T k="findEvent"/> : categoryTitle}</h1>
           <p><T k="searchDescription"/></p>

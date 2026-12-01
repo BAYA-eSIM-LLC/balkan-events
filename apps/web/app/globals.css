@@ -1328,3 +1328,28 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   .be-unified-account-name{display:inline-block!important;max-width:48px;}
   .be-unified-account{width:auto!important;min-width:82px!important;}
 }
+
+
+/* iPhone final pass: keep the fixed navigation from obscuring the home section heading. */
+@media(max-width:767px){
+  .be-c-home .be-c-tab-description{
+    margin-top:-14px!important;
+  }
+  .be-c-home .be-c-home-bottom-nav{
+    min-height:64px!important;
+    padding:5px!important;
+    background:rgba(255,252,249,.99)!important;
+    box-shadow:0 8px 24px rgba(60,40,20,.16)!important;
+  }
+  .be-c-home .be-c-home-bottom-nav>a{
+    min-height:52px!important;
+    padding:5px 1px!important;
+  }
+  .be-c-home .be-c-home-bottom-nav svg{
+    width:22px!important;
+    height:22px!important;
+  }
+  .be-c-home{
+    padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))!important;
+  }
+}

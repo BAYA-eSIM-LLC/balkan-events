@@ -35,7 +35,7 @@ export default async function HomePage() {
   const featured=zeljko||events.find(e=>e.is_featured)||events[0]||null;
   const list=events.filter(e=>e.id!==featured?.id).slice(0,6);
   const prices=await getMinimumPrices([...(featured?[featured]:[]),...list]);
-  const zeljkoHeroImage="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/%D0%97%D0%B5%D0%BD%D0%B8%D1%86%D0%B0_20190809_222244.jpg/960px-%D0%97%D0%B5%D0%BD%D0%B8%D1%86%D0%B0_20190809_222244.jpg";
+  const zeljkoHeroImage="https://upload.wikimedia.org/wikipedia/commons/a/ad/%D0%97%D0%B5%D0%BD%D0%B8%D1%86%D0%B0_20190809_222244.jpg";
   const featuredImage=zeljko?zeljkoHeroImage:(featured?.image_url||undefined);
   return <div className="be-c be-c-home">
     <div className="be-c-container be-c-home-container">

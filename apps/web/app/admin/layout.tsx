@@ -17,6 +17,7 @@ const groups: {label:string;items:[string,string,string,string[]][]}[] = [
  { label:'POSLOVANJE', items:[
   ['/admin/finance','Finansije','◈',['admin','superadmin','finance_admin']],
   ['/admin/support','Podrška','♡',['admin','superadmin','support_admin']],
+  ['/admin/notes','Bilješke','▤',['admin','superadmin','support_admin','event_moderator','organizer_reviewer']],
   ['/admin/venues','Lokacije i dvorane','⌖',['admin','superadmin']],
   ['/admin/performers','Izvođači','♫',['admin','superadmin']]
  ]},

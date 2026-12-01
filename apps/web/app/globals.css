@@ -1505,3 +1505,60 @@ body .be-c-home-bottom-nav.is-hidden {
   font-weight: 900;
   letter-spacing: .09em;
 }
+
+
+/* Final mobile navigation: keep the main public navigation anchored to the viewport bottom. */
+@media(max-width:767px){
+  .be-c-home-bottom-nav{
+    position:fixed!important;
+    right:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    left:50%!important;
+    inset-inline:auto!important;
+    width:min(calc(100% - 28px),760px)!important;
+    max-width:760px!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+    z-index:90!important;
+    background:rgba(255,252,249,.98)!important;
+    box-shadow:0 8px 24px rgba(60,40,20,.18)!important;
+  }
+  .be-c-app-main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;}
+  .be-c-home{padding-bottom:24px!important;}
+}
+@media(min-width:768px){
+  .be-c-home-bottom-nav{position:static!important;transform:none!important;margin:28px auto!important;}
+}
+
+
+/* Specificity override for the homepage navigation rule above. */
+@media(max-width:767px){
+  .be-c-home .be-c-home-bottom-nav{
+    position:fixed!important;
+    right:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    left:50%!important;
+    inset-inline:auto!important;
+    width:min(calc(100% - 28px),760px)!important;
+    max-width:760px!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+    z-index:90!important;
+  }
+}
+
+
+@media(max-width:767px){
+  .be-c-home .be-c-bottom-nav.be-c-home-bottom-nav{
+    position:fixed!important;
+    right:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    left:50%!important;
+    inset:auto auto calc(10px + env(safe-area-inset-bottom,0px)) 50%!important;
+    width:min(calc(100% - 28px),760px)!important;
+    max-width:760px!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+    z-index:90!important;
+  }
+}

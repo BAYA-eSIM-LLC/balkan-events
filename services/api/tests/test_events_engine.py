@@ -79,3 +79,66 @@ async def test_public_search_pagination(client: AsyncClient, db_session: AsyncSe
     s = await client.get("/events/search?q=Event")
     assert s.status_code == 200
     assert len(s.json()) >= 1
+
+
+@pytest.mark.asyncio
+async def test_public_ticket_types_only_returns_sellable_types(client: AsyncClient, db_session: AsyncSession):
+    from app.models.ticket import TicketType
+    from app.models.inventory import TicketInventory
+
+    org = Organization(name="Ticket Org", slug="ticket-org")
+    db_session.add(org)
+    await db_session.flush()
+    event = Event(
+        organization_id=org.id,
+        title="Ticketed Event",
+        slug="ticketed-event",
+        start_at=datetime.utcnow() + timedelta(days=5),
+        status=EventStatus.PUBLISHED.value,
+        is_published=True,
+    )
+    draft = Event(
+        organization_id=org.id,
+        title="Draft Event",
+        slug="draft-ticketed-event",
+        start_at=datetime.utcnow() + timedelta(days=5),
+        status=EventStatus.DRAFT.value,
+        is_published=False,
+    )
+    db_session.add_all([event, draft])
+    await db_session.flush()
+
+    available_type = TicketType(
+        event_id=event.id, name="Regular", price=25, currency="EUR",
+        quantity_total=100, quantity_sold=10, quantity_reserved=5, is_active=True,
+    )
+    sold_out_type = TicketType(
+        event_id=event.id, name="Sold out", price=30, currency="EUR",
+        quantity_total=10, quantity_sold=10, quantity_reserved=0, is_active=True,
+    )
+    inactive_type = TicketType(
+        event_id=event.id, name="Hidden", price=15, currency="EUR",
+        quantity_total=10, quantity_sold=0, quantity_reserved=0, is_active=False,
+    )
+    draft_type = TicketType(
+        event_id=draft.id, name="Draft ticket", price=10, currency="EUR",
+        quantity_total=10, quantity_sold=0, quantity_reserved=0, is_active=True,
+    )
+    db_session.add_all([available_type, sold_out_type, inactive_type, draft_type])
+    await db_session.flush()
+    db_session.add(TicketInventory(
+        ticket_type_id=available_type.id, available=7, reserved=3, sold=90
+    ))
+    await db_session.commit()
+
+    response = await client.get(f"/events/{event.id}/ticket-types")
+    assert response.status_code == 200
+    payload = response.json()
+    assert len(payload) == 1
+    assert payload[0]["id"] == available_type.id
+    assert payload[0]["available"] == 7
+    assert payload[0]["price"] == "25.00"
+    assert payload[0]["currency"] == "EUR"
+
+    hidden = await client.get(f"/events/{draft.id}/ticket-types")
+    assert hidden.status_code == 404

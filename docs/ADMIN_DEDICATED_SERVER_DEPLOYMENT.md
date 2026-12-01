@@ -27,7 +27,7 @@ Do not copy the public web/API `DEPLOY_*` secrets unless the infrastructure owne
 2. Install Docker Engine and Docker Compose plugin; the workflow needs Docker access without interactive sudo.
 3. Confirm inbound SSH is restricted to trusted sources.
 4. Configure the existing `admin.balkanevents.org` DNS record to this server.
-5. Configure TLS and the existing Nginx/ reverse proxy to forward HTTPS requests for that hostname to `http://127.0.0.1:3100`.
+5. Configure TLS and the existing Nginx/reverse proxy to forward HTTPS requests for that hostname to `http://127.0.0.1:3100`.
 6. Ensure the browser can reach `https://balkanevents.org/api`; the API currently has permissive CORS middleware, but verify the browser preflight/login flow from the admin hostname.
 7. Ensure server firewall exposes only SSH and HTTPS publicly; port 3100 must remain loopback-only.
 
@@ -48,7 +48,7 @@ Validate with `nginx -t` and reload Nginx only after confirming the hostname/ser
 
 ## Deploy
 
-After the server prerequisites and three secrets are verified, run GitHub Actions → **Deploy BALKAN EVENTS Admin to dedicated Hetzner server** → Run workflow.
+After the server prerequisites and all four secrets are verified, run GitHub Actions → **Deploy BALKAN EVENTS Admin to dedicated Hetzner server** → Run workflow.
 
 The workflow is manual only. It builds and replaces only the `balkan-events-admin` container and checks `/login` returns HTTP 200. It does not deploy the API or modify the database, Redis, Stripe or public website.
 

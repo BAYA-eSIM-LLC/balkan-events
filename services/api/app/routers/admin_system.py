@@ -97,12 +97,16 @@ async def list_users(
 async def change_user_role(user_id: int, new_role: str, user: User = Depends(require_admin_role(UserRole.SUPERADMIN)), db: AsyncSession = Depends(get_db)):
     if new_role not in [r.value for r in UserRole]:
         raise HTTPException(400, "Invalid role")
-    if user_id == user.id and new_role not in ADMIN_ROLES:
-        raise HTTPException(403, "Cannot demote self from admin roles")
+    if user_id == user.id:
+        raise HTTPException(403, "Cannot change your own role")
     target = await db.get(User, user_id)
     if not target:
         raise HTTPException(404, "User not found")
     old_role = target.role
+    if old_role == UserRole.SUPERADMIN.value and new_role != UserRole.SUPERADMIN.value:
+        superadmin_count = await db.scalar(select(func.count(User.id)).where(User.role == UserRole.SUPERADMIN.value))
+        if (superadmin_count or 0) <= 1:
+            raise HTTPException(409, "Cannot demote the last Super Admin")
     target.role = new_role
     await db.commit()
     await log_audit(db, user.id, "user.role_changed", "user", user_id, {"from": old_role, "to": new_role})
@@ -115,6 +119,12 @@ async def set_user_active(user_id: int, active: bool, user: User = Depends(requi
     target = await db.get(User, user_id)
     if not target:
         raise HTTPException(404, "User not found")
+    if target.role == UserRole.SUPERADMIN.value and not active:
+        if user.role != UserRole.SUPERADMIN.value:
+            raise HTTPException(403, "Only a Super Admin can deactivate another Super Admin")
+        active_superadmins = await db.scalar(select(func.count(User.id)).where(User.role == UserRole.SUPERADMIN.value, User.is_active == True))
+        if (active_superadmins or 0) <= 1:
+            raise HTTPException(409, "Cannot deactivate the last active Super Admin")
     target.is_active = active
     await db.commit()
     await log_audit(db, user.id, "user.active_changed", "user", user_id, {"active": active})

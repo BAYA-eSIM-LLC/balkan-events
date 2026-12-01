@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Numeric, Enum, Text
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Numeric, Text
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import enum
@@ -18,7 +18,7 @@ class Payment(Base):
     provider_id = Column(String(255))
     amount = Column(Numeric(10, 2), nullable=False)
     currency = Column(String(3), default="EUR")
-    status = Column(Enum(PaymentStatus), default=PaymentStatus.PENDING)
+    status = Column(String(50), default=PaymentStatus.PENDING.value)
     created_at = Column(DateTime, default=datetime.utcnow)
     order = relationship("Order", back_populates="payments")
     refunds = relationship("Refund", back_populates="payment")

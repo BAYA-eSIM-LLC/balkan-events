@@ -1353,3 +1353,18 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
     padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+
+
+/* Scroll-aware mobile navigation: slides away while reading down, returns on upward scroll. */
+.be-c-home-bottom-nav{
+  transition:transform .24s ease,opacity .2s ease,box-shadow .2s ease!important;
+  will-change:transform,opacity;
+}
+.be-c-home-bottom-nav.is-hidden{
+  transform:translate3d(-50%,calc(100% + 28px),0)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .be-c-home-bottom-nav{transition:none!important;will-change:auto}
+}

@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
-import UserAccountLink from '@/components/UserAccountLink';
 import { useState } from 'react';
 import { LanguageSwitcher, T } from '@/lib/i18n';
 import { useAuthSession } from '@/lib/useAuthSession';

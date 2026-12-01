@@ -102,6 +102,9 @@ async def create_order(
                 inventory.available += expired_quantity
                 inventory.reserved = max(0, inventory.reserved - expired_quantity)
                 inventory.version += 1
+                ticket_type.quantity_reserved = max(
+                    0, (ticket_type.quantity_reserved or 0) - expired_quantity
+                )
                 for reservation in expired_reservations:
                     reservation.status = "released"
 
@@ -129,6 +132,7 @@ async def create_order(
             inventory.available -= quantity
             inventory.reserved += quantity
             inventory.version += 1
+            ticket_type.quantity_reserved = (ticket_type.quantity_reserved or 0) + quantity
             order_item = OrderItem(
                 order_id=order.id,
                 ticket_type_id=ticket_type.id,

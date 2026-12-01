@@ -27,6 +27,7 @@ jobs:
           host: ${{ secrets.ADMIN_DEPLOY_HOST }}
           username: ${{ secrets.ADMIN_DEPLOY_USER }}
           key: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          fingerprint: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
           source: admin.tar.gz
           target: ./balkan-admin-release/
 
@@ -36,6 +37,7 @@ jobs:
           host: ${{ secrets.ADMIN_DEPLOY_HOST }}
           username: ${{ secrets.ADMIN_DEPLOY_USER }}
           key: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          fingerprint: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
           command_timeout: 30m
           script: |
             set -eu

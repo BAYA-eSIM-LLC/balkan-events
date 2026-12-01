@@ -36,11 +36,11 @@ function resolveImageUrl(value: string) {
   // Media paths returned by the API are public site paths (for example /uploads/...),
   // not API routes. Keep root-relative paths rooted at the website.
   if (src.startsWith('/')) return src;
-  return `/${src.replace(/^\\/+/, '')}`;
+  return `/${src.replace(/^\/+/, '')}`;
 }
 
 function getDemoImage(title: string) {
-  const match = DEMO_EVENT_IMAGES.find((item) => item.match.test(title.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')));
+  const match = DEMO_EVENT_IMAGES.find((item) => item.match.test(title.normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
   return match?.url || '';
 }
 

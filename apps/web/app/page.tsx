@@ -4,7 +4,6 @@ import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs, { LanguageSelector } from "@/components/VersionCHomeTabs";
 import HomeAuthButton from "@/components/HomeAuthButton";
-import HomeBottomNav from "@/components/HomeBottomNav";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;
@@ -87,6 +86,5 @@ export default async function HomePage() {
 
 
     </div>
-          <HomeBottomNav />
   </div>;
 }

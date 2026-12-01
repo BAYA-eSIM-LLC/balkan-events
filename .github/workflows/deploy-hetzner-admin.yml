@@ -41,7 +41,8 @@ jobs:
             set -eu
             RELEASE_DIR="$HOME/balkan-admin-release"
             APP_DIR="$RELEASE_DIR/app"
-            IMAGE="balkan-events-admin:${GITHUB_SHA:-manual}"
+            IMAGE="balkan-events-admin:release"
+            PREVIOUS_IMAGE="balkan-events-admin:previous"
             CONTAINER="balkan-events-admin"
 
             command -v docker >/dev/null
@@ -55,10 +56,10 @@ jobs:
 
             docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://balkanevents.org/api -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
 
-            # Preserve the current image tag for a quick manual rollback.
+            OLD_IMAGE=""
             if docker inspect "$CONTAINER" >/dev/null 2>&1; then
               OLD_IMAGE=$(docker inspect "$CONTAINER" --format '{{.Config.Image}}')
-              printf '%s\n' "$OLD_IMAGE" > "$RELEASE_DIR/previous-image.txt"
+              docker image tag "$OLD_IMAGE" "$PREVIOUS_IMAGE"
               docker rm -f "$CONTAINER"
             fi
 
@@ -76,12 +77,21 @@ jobs:
               fi
               sleep 3
             done
+
             if [ "$HEALTH_OK" -ne 1 ]; then
               docker logs --tail 200 "$CONTAINER" || true
               docker rm -f "$CONTAINER" || true
-              echo "Admin health check failed. Previous image tag is saved for rollback."
+              if [ -n "$OLD_IMAGE" ]; then
+                echo "Restoring previous admin image..."
+                docker run -d --name "$CONTAINER" --restart unless-stopped \
+                  --label com.balkanevents.service=admin \
+                  -p 127.0.0.1:3100:3000 \
+                  -e NODE_ENV=production \
+                  "$OLD_IMAGE"
+              fi
+              echo "Admin deployment failed; previous container image rollback attempted."
               exit 1
             fi
 
             echo "Admin app is healthy on 127.0.0.1:3100."
-            echo "This workflow changes only the dedicated admin container. It does not touch the public web, API, database, Redis or Stripe."
+            echo "Only the dedicated admin container was changed. Public web, API, database, Redis and Stripe were not touched."

@@ -69,3 +69,20 @@ export async function authFetch(path: string, options: RequestInit = {}): Promis
   }
   return res;
 }
+
+/** Revoke the server-side refresh token before clearing the local admin session. */
+export async function logoutAdmin(): Promise<void> {
+  const refresh = getRefreshToken();
+  try {
+    if (refresh) {
+      await fetch(`${API}/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refresh }),
+        keepalive: true,
+      });
+    }
+  } finally {
+    clearTokens();
+  }
+}

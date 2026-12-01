@@ -59,7 +59,7 @@ async def list_users(
     page_size: int = Query(20, ge=1, le=100),
     role: str = None,
     active: bool = None,
-    q: str = Query(None, max_length=255),
+    search: str = Query(None, alias="q", max_length=255),
     user: User = Depends(require_admin_role(*ADMIN_ONLY)),
     db: AsyncSession = Depends(get_db)
 ):
@@ -69,8 +69,8 @@ async def list_users(
         q = q.where(User.role == role)
     if active is not None:
         q = q.where(User.is_active == active)
-    if q:
-        search_term = q.strip()
+    if search:
+        search_term = search.strip()
         if search_term:
             filters = [User.email.ilike(f"%{search_term}%"), User.full_name.ilike(f"%{search_term}%")]
             if search_term.isdigit():

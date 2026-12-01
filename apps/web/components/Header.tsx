@@ -46,7 +46,7 @@ export default function Header() {
     <header className="be-site-header">
       <div className="be-site-header-inner">
         <Link href="/" aria-label="BALKAN EVENTS početna" className="be-site-brand be-site-brand-wordmark">
-          <svg className="be-site-brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v5a4 4 0 0 0 0 8v5H5v-5a4 4 0 0 0 0-8V7Z" fill="currentColor"/><path d="M16 9v14" stroke="#fff" strokeWidth="1.6" strokeDasharray="2.5 2.5"/></svg>
+          <span className="be-site-brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v5a4 4 0 0 0 0 8v5H5v-5a4 4 0 0 0 0-8V7Z" fill="#fff"/><path d="M16 9v14" stroke="#8F3D08" strokeWidth="1.6" strokeDasharray="2.5 2.5"/></svg></span>
           <span><strong>BALKAN</strong><strong>EVENTS</strong></span>
         </Link>
         <nav className="be-site-desktop-nav" aria-label="Glavna navigacija">
@@ -74,7 +74,7 @@ export default function Header() {
         <Link href="/search" onClick={() => setOpen(false)}>Događaji</Link>
         <Link href="/categories" onClick={() => setOpen(false)}>Kategorije</Link>
         <Link href="/cities" onClick={() => setOpen(false)}>Gradovi</Link>
-        {user ? <><Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link><Link href="/my-tickets" onClick={() => setOpen(false)}>Moje ulaznice</Link><button type="button" onClick={() => { setOpen(false); logout(); }} className="be-site-mobile-logout">Odjava</button></> : <Link href="/login" onClick={() => setOpen(false)}>Prijava</Link>}
+        {user ? <><Link href="/profile" onClick={() => setOpen(false)}>Moj profil</Link><Link href="/my-tickets" onClick={() => setOpen(false)}>Moje ulaznice</Link><Link href="/wallet" onClick={() => setOpen(false)}>Wallet</Link><button type="button" onClick={() => { setOpen(false); logout(); }} className="be-site-mobile-logout">Odjava</button></> : <Link href="/login" onClick={() => setOpen(false)}>Prijava</Link>}
       </nav>}
     </header>
   );

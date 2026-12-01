@@ -5,6 +5,7 @@ import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import EventThumbnail from '@/components/EventThumbnail';
 import BrandLogo from '@/components/BrandLogo';
+import { T } from '@/lib/i18n';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type Category = { id: number; slug: string; name: string };
@@ -121,29 +122,29 @@ function SearchContent() {
       <div className="be-c-search-container">
         <header className="be-c-search-header">
           <BrandLogo variant="home" />
-          <strong>Pretraga</strong>
+          <strong><T k="search"/></strong>
         </header>
         <section className="be-c-search-intro">
-          <h1>{categoryTitle}</h1>
-          <p>Pretraži događaje po nazivu i gradu.</p>
+          <h1>{categoryTitle === "Pronađi svoj događaj" ? <T k="findEvent"/> : categoryTitle}</h1>
+          <p><T k="searchDescription"/></p>
         </section>
         <form className="be-c-search-form" onSubmit={submitSearch}>
           <label className="be-c-search-field">
-            <span>Šta tražiš?</span>
+            <span><T k="whatSearch"/></span>
             <input value={q} onChange={event => { setQ(event.target.value); updateUrl(event.target.value, city); }} placeholder="Događaj, izvođač..." />
           </label>
           <label className="be-c-search-field">
-            <span>U kojem gradu?</span>
+            <span><T k="whichCity"/></span>
             <input value={city} onChange={event => { setCity(event.target.value); updateUrl(q, event.target.value); }} placeholder="Unesi grad..." />
           </label>
           <button type="submit" className="be-c-search-submit">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            Pretraži
+            <T k="searchButton"/>
           </button>
         </form>
         <div className="be-c-search-results-heading">
-          <h2>Rezultati</h2>
-          {(loading || (categorySlug && !categoriesLoaded)) && <span>Učitavanje...</span>}
+          <h2><T k="results"/></h2>
+          {(loading || (categorySlug && !categoriesLoaded)) && <span><T k="loading"/></span>}
         </div>
         {categoriesError && <p className="be-c-search-error">Nije moguće učitati kategorije. Pokušaj ponovo kasnije.</p>}
         {categoryUnknown && <p className="be-c-search-empty">Nepoznata kategorija: {categorySlug}</p>}
@@ -162,8 +163,8 @@ function SearchContent() {
           {!loading && !error && !categoryUnknown && !categoriesError && results.length === 0 && (
             <div className="be-c-search-empty">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-              <strong>Nema događaja</strong>
-              <span>Pokušaj drugu pretragu ili grad.</span>
+              <strong><T k="noEvents"/></strong>
+              <span><T k="tryAnother"/></span>
             </div>
           )}
         </div>

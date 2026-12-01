@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import BrandLogo from '@/components/BrandLogo';
 import { useState, useEffect } from 'react';
 import { getAccessToken, getRefreshToken, refreshAccessToken, clearTokens } from '@/lib/auth';
 
@@ -45,10 +46,7 @@ export default function Header() {
   return (
     <header className="be-site-header">
       <div className="be-site-header-inner">
-        <Link href="/" aria-label="BALKAN EVENTS početna" className="be-site-brand be-site-brand-wordmark">
-          <span className="be-site-brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v5a4 4 0 0 0 0 8v5H5v-5a4 4 0 0 0 0-8V7Z" fill="currentColor"/><path d="M16 9v14" stroke="#fff" strokeWidth="1.6" strokeDasharray="2.5 2.5"/></svg></span>
-          <span><strong>BALKAN</strong><strong>EVENTS</strong></span>
-        </Link>
+        <BrandLogo variant="header" />
         <nav className="be-site-desktop-nav" aria-label="Glavna navigacija">
           <Link href="/search">Događaji</Link><Link href="/categories">Kategorije</Link><Link href="/cities">Gradovi</Link>
         </nav>

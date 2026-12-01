@@ -1368,3 +1368,61 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 @media(prefers-reduced-motion:reduce){
   .be-c-home-bottom-nav{transition:none!important;will-change:auto}
 }
+
+
+/* Final mobile navigation layout: keep the five-item bar in document flow,
+   after page content, never fixed over event cards or footer text. */
+.be-c-app-main { padding-bottom: 24px !important; }
+.be-c-home { padding-bottom: 0 !important; }
+.be-c-home-bottom-nav {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  width: min(760px, calc(100% - 32px)) !important;
+  max-width: 760px !important;
+  min-height: 74px !important;
+  margin: 24px auto calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 6px !important;
+  gap: 3px !important;
+  border: 1px solid #eadfd6 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 251, 246, .98) !important;
+  box-shadow: 0 8px 24px rgba(53, 35, 22, .12) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+.be-c-home-bottom-nav > a {
+  display: flex !important;
+  min-width: 0 !important;
+  min-height: 60px !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 5px 2px !important;
+  border-radius: 999px !important;
+  color: #211b17 !important;
+  text-decoration: none !important;
+}
+.be-c-home-bottom-nav > a[aria-current="page"] { background: #efe2d5 !important; color: #8f3d08 !important; }
+.be-c-home-bottom-nav svg {
+  display: block !important; width: 22px !important; height: 22px !important;
+  fill: none !important; stroke: currentColor !important; stroke-width: 1.8 !important;
+  stroke-linecap: round !important; stroke-linejoin: round !important;
+}
+.be-c-home-bottom-nav small { display: block !important; font-size: 10px !important; line-height: 1.1 !important; font-weight: 800 !important; white-space: nowrap !important; }
+.be-site-footer { padding-bottom: 32px !important; }
+.be-bottom-nav { display: none !important; }
+@media (max-width: 390px) {
+  .be-c-home-bottom-nav { width: calc(100% - 20px) !important; min-height: 68px !important; }
+  .be-c-home-bottom-nav > a { min-height: 56px !important; gap: 3px !important; }
+  .be-c-home-bottom-nav svg { width: 21px !important; height: 21px !important; }
+  .be-c-home-bottom-nav small { font-size: 9px !important; }
+}

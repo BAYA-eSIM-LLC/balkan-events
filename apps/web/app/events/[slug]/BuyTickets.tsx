@@ -18,6 +18,7 @@ export default function BuyTickets({ eventId, eventSlug }: { eventId: number; ev
   const [types, setTypes] = useState<TicketType[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(1);
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -90,6 +91,22 @@ export default function BuyTickets({ eventId, eventSlug }: { eventId: number; ev
           </div>
         </label>
       ))}
+      {selected !== null && (() => {
+        const chosen = types.find(ticket => ticket.id === selected);
+        if (!chosen) return null;
+        const max = Math.max(1, Math.min(10, chosen.available));
+        return (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+            <div><p className="font-semibold text-sm text-zinc-900">Količina</p><p className="text-xs text-zinc-500">Najviše {max} ulaznica</p></div>
+            <div className="flex items-center gap-3">
+              <button type="button" aria-label="Smanji količinu" disabled={quantity <= 1} onClick={() => setQuantity(q => Math.max(1, q - 1))} className="h-9 w-9 rounded-full border bg-white disabled:opacity-40">−</button>
+              <strong className="min-w-4 text-center tabular-nums">{quantity}</strong>
+              <button type="button" aria-label="Povećaj količinu" disabled={quantity >= max} onClick={() => setQuantity(q => Math.min(max, q + 1))} className="h-9 w-9 rounded-full border bg-white disabled:opacity-40">+</button>
+            </div>
+            <div className="text-right"><p className="text-xs text-zinc-500">Ukupno</p><strong className="text-[#8F3D08]">{(Number(chosen.price) * quantity).toFixed(2)} {chosen.currency}</strong></div>
+          </div>
+        );
+      })()}
       <button
         type="button"
         onClick={buy}

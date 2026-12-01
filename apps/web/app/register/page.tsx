@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { LanguageSwitcher, T } from '@/lib/i18n';
 
 export default function RegisterPage() {
   const [fullName,setFullName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState('');
@@ -14,10 +15,10 @@ export default function RegisterPage() {
     } catch {setError('Greška pri registraciji. Pokušaj ponovo.');setLoading(false);}
   }
   return <div className="be-c be-c-auth-page"><div className="be-c-container">
-    <header className="be-c-auth-header"><Link href="/" className="be-c-brand">Balkan Events</Link><Link href="/login" className="be-c-login">Prijava</Link></header>
-    <section className="be-c-auth-card"><span className="be-c-eyebrow">BALKAN EVENTS</span><h1>Kreiraj račun</h1><p>Pridruži se i otkrij događaje širom regije.</p>
-      <form onSubmit={submit}><label>Ime i prezime<input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Ime i prezime" required autoComplete="name"/></label><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email adresa" required autoComplete="email"/></label><label>Lozinka<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Lozinka" required autoComplete="new-password"/></label><button disabled={loading}>{loading?'Kreiranje...':'Registruj se'}</button></form>
-      {error&&<p className="be-c-auth-error">{error}</p>}<p className="be-c-auth-switch">Već imaš račun? <Link href="/login">Prijavi se</Link></p>
+    <header className="be-c-auth-header"><Link href="/" className="be-c-brand">Balkan Events</Link><LanguageSwitcher className="be-c-language" /><Link href="/login" className="be-c-login"><T k="login"/></Link></header>
+    <section className="be-c-auth-card"><span className="be-c-eyebrow">BALKAN EVENTS</span><h1><T k="createAccount"/></h1><p><T k="joinDiscover"/></p>
+      <form onSubmit={submit}><label><T k="fullName"/><input value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Full name" required autoComplete="name"/></label><label><T k="email"/><input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" required autoComplete="email"/></label><label><T k="password"/><input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" required autoComplete="new-password"/></label><button disabled={loading}>{loading?<T k="createProgress"/>:<T k="signUp"/>}</button></form>
+      {error&&<p className="be-c-auth-error">{error}</p>}<p className="be-c-auth-switch"><T k="haveAccount"/> <Link href="/login"><T k="signIn"/></Link></p>
     </section><nav className="be-c-bottom-nav" aria-label="Brza navigacija"><Link href="/">⌂<small>Početna</small></Link><Link href="/search">⌕<small>Pretraga</small></Link><Link href="/cities">◎<small>Gradovi</small></Link></nav>
   </div></div>;
 }

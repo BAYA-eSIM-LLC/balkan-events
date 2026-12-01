@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const DEMO_EVENT_IMAGES: Array<{ match: RegExp; url: string }> = [
   {
@@ -9,11 +9,11 @@ const DEMO_EVENT_IMAGES: Array<{ match: RegExp; url: string }> = [
   },
   {
     match: /zimski akusticni koncert|akusticni koncert/i,
-    url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=640&h=640&q=82',
+    url: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=640&h=640&q=82',
   },
   {
     match: /balkan winter fest|winter fest/i,
-    url: 'https://images.unsplash.com/photo-1482517967863-00e15c9b44be?auto=format&fit=crop&w=640&h=640&q=82',
+    url: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=640&h=640&q=82',
   },
   {
     match: /izlozba lica balkana|lica balkana|izlozba/i,
@@ -33,15 +33,14 @@ function resolveImageUrl(value: string) {
   const src = value.trim();
   if (!src) return '';
   if (/^(https?:|data:|blob:)/i.test(src)) return src;
-  // Media paths returned by the API are public site paths (for example /uploads/...),
-  // not API routes. Keep root-relative paths rooted at the website.
+  // Media paths returned by the API are public site paths, not API routes.
   if (src.startsWith('/')) return src;
-  return `/${src.replace(/^\/+/, '')}`;
+  return `/${src.replace(/^\\/+/, '')}`;
 }
 
 function getDemoImage(title: string) {
-  const match = DEMO_EVENT_IMAGES.find((item) => item.match.test(title.normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
-  return match?.url || '';
+  const normalizedTitle = title.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+  return DEMO_EVENT_IMAGES.find((item) => item.match.test(normalizedTitle))?.url || '';
 }
 
 function ThumbnailFallback({ title }: { title: string }) {
@@ -59,8 +58,39 @@ function ThumbnailFallback({ title }: { title: string }) {
 }
 
 export default function EventThumbnail({ src, title }: { src?: string | null; title: string }) {
-  const [failed, setFailed] = useState(false);
-  const eventImage = src ? resolveImageUrl(src) : getDemoImage(title);
-  if (!eventImage || failed) return <ThumbnailFallback title={title} />;
-  return <img src={eventImage} alt={title} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  const isDemoEvent = /^demo\\b/i.test(title.trim());
+  const categoryImage = isDemoEvent ? getDemoImage(title) : '';
+  const apiImage = src ? resolveImageUrl(src) : '';
+  // Demo cards use their category-specific photo first. The API's demo image_url
+  // can point to the same generic branded placeholder for every event.
+  const primaryImage = categoryImage || apiImage;
+  const secondaryImage = categoryImage && apiImage && apiImage !== categoryImage ? apiImage : '';
+  const [failedPrimary, setFailedPrimary] = useState(false);
+  const [failedSecondary, setFailedSecondary] = useState(false);
+
+  useEffect(() => {
+    setFailedPrimary(false);
+    setFailedSecondary(false);
+  }, [src, title]);
+
+  const image = !failedPrimary
+    ? primaryImage
+    : secondaryImage && !failedSecondary
+      ? secondaryImage
+      : '';
+
+  if (!image) return <ThumbnailFallback title={title} />;
+
+  return (
+    <img
+      src={image}
+      alt={title}
+      loading="lazy"
+      decoding="async"
+      onError={() => {
+        if (!failedPrimary) setFailedPrimary(true);
+        else setFailedSecondary(true);
+      }}
+    />
+  );
 }

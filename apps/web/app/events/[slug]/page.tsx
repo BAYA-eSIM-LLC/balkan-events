@@ -62,7 +62,7 @@ export default async function EventPage({params}:{params:Promise<{slug:string}>}
       <section className="be-c-event-panel be-c-ticket-panel" id="buy">
         <h2><T k="tickets"/></h2>
         <Link href={`/events/${slug}/seats`} className="be-c-seats-link"><T k="chooseSeat"/> →</Link>
-        <BuyTickets eventId={event.id}/>
+        <BuyTickets eventId={event.id} eventSlug={slug}/>
       </section>
       <Link href="/search" className="be-c-back-to-events">← <T k="backToEvents"/></Link>
       <div className="be-c-sticky-buy"><a href="#buy"><T k="buy"/></a></div>

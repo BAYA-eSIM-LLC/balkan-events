@@ -1,0 +1,87 @@
+name: Deploy BALKAN EVENTS Admin to dedicated Hetzner server
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: balkanevents-admin-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved admin release
+        uses: actions/checkout@v4
+        with:
+          ref: feat/admin-app-separation
+          sparse-checkout: apps/admin
+          sparse-checkout-cone-mode: true
+
+      - name: Package admin app
+        run: tar -czf admin.tar.gz -C apps/admin .
+
+      - name: Upload admin app to dedicated server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.ADMIN_DEPLOY_HOST }}
+          username: ${{ secrets.ADMIN_DEPLOY_USER }}
+          key: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          source: admin.tar.gz
+          target: ./balkan-admin-release/
+
+      - name: Build and start admin container only
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.ADMIN_DEPLOY_HOST }}
+          username: ${{ secrets.ADMIN_DEPLOY_USER }}
+          key: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          command_timeout: 30m
+          script: |
+            set -eu
+            RELEASE_DIR="$HOME/balkan-admin-release"
+            APP_DIR="$RELEASE_DIR/app"
+            IMAGE="balkan-events-admin:${GITHUB_SHA:-manual}"
+            CONTAINER="balkan-events-admin"
+
+            command -v docker >/dev/null
+            docker info >/dev/null
+            test -f "$RELEASE_DIR/admin.tar.gz"
+            mkdir -p "$APP_DIR"
+            tar -xzf "$RELEASE_DIR/admin.tar.gz" -C "$APP_DIR"
+            rm -f "$RELEASE_DIR/admin.tar.gz"
+            test -f "$APP_DIR/Dockerfile.prod"
+            test -f "$APP_DIR/package.json"
+
+            docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://balkanevents.org/api -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
+
+            # Preserve the current image tag for a quick manual rollback.
+            if docker inspect "$CONTAINER" >/dev/null 2>&1; then
+              OLD_IMAGE=$(docker inspect "$CONTAINER" --format '{{.Config.Image}}')
+              printf '%s\n' "$OLD_IMAGE" > "$RELEASE_DIR/previous-image.txt"
+              docker rm -f "$CONTAINER"
+            fi
+
+            docker run -d --name "$CONTAINER" --restart unless-stopped \
+              --label com.balkanevents.service=admin \
+              -p 127.0.0.1:3100:3000 \
+              -e NODE_ENV=production \
+              "$IMAGE"
+
+            HEALTH_OK=0
+            for attempt in $(seq 1 30); do
+              if docker exec "$CONTAINER" node -e 'fetch("http://127.0.0.1:3000/login").then(r=>{console.log("Admin login HTTP:",r.status);process.exit(r.status===200?0:1)}).catch(e=>{console.error(e);process.exit(1)})'; then
+                HEALTH_OK=1
+                break
+              fi
+              sleep 3
+            done
+            if [ "$HEALTH_OK" -ne 1 ]; then
+              docker logs --tail 200 "$CONTAINER" || true
+              docker rm -f "$CONTAINER" || true
+              echo "Admin health check failed. Previous image tag is saved for rollback."
+              exit 1
+            fi
+
+            echo "Admin app is healthy on 127.0.0.1:3100."
+            echo "This workflow changes only the dedicated admin container. It does not touch the public web, API, database, Redis or Stripe."

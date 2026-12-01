@@ -25,7 +25,7 @@ type WalletPayload = {
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 
-function money(value: unknown, currency?: string) {
+function money(value: unknown, currency?: string, language: string = 'BS') {
   if (value === null || value === undefined || value === '') return null;
   const amount = Number(value);
   if (!Number.isFinite(amount)) return null;
@@ -64,7 +64,7 @@ export default function WalletPage() {
 
   const balance = useMemo(() => {
     if (!data) return null;
-    return money(data.available_balance ?? data.balance, data.currency);
+    return money(data.available_balance ?? data.balance, data.currency, language);
   }, [data]);
 
   const active = data?.active === true || data?.enabled === true ||
@@ -122,7 +122,7 @@ export default function WalletPage() {
                     <p className="font-semibold">{tx.description || tx.type || 'Transakcija'}</p>
                     <p className="text-xs text-[#81756D]">{tx.created_at ? new Date(tx.created_at).toLocaleString('bs-BA') : tx.status || '—'}</p>
                   </div>
-                  <strong className="whitespace-nowrap">{money(tx.amount, tx.currency || data.currency) || '—'}</strong>
+                  <strong className="whitespace-nowrap">{money(tx.amount, tx.currency || data.currency, language) || '—'}</strong>
                 </li>
               ))}
             </ul>

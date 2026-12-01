@@ -173,3 +173,72 @@ async def test_order_rejects_insufficient_inventory_without_partial_reservation(
         select(Order).where(Order.user_id == user.id)
     )).scalars().all()
     assert orders == []
+
+
+
+@pytest.mark.asyncio
+async def test_order_reclaims_expired_ticket_hold(client: AsyncClient, db_session: AsyncSession):
+    user = User(
+        email="buyer-expired@test.com",
+        password_hash=hash_password("pass123456"),
+        full_name="Ticket Buyer",
+    )
+    db_session.add(user)
+    org = Organization(name="Expired Hold Org", slug="expired-hold-org")
+    db_session.add(org)
+    await db_session.flush()
+    event = Event(
+        organization_id=org.id,
+        title="Expired Hold Event",
+        slug="expired-hold-event",
+        start_at=datetime.utcnow() + timedelta(days=10),
+        status=EventStatus.PUBLISHED.value,
+        is_published=True,
+    )
+    db_session.add(event)
+    await db_session.flush()
+    ticket_type = TicketType(
+        event_id=event.id,
+        name="Last Ticket",
+        price=15,
+        currency="EUR",
+        quantity_total=1,
+        quantity_sold=0,
+        quantity_reserved=1,
+        is_active=True,
+    )
+    db_session.add(ticket_type)
+    await db_session.flush()
+    inventory = TicketInventory(
+        ticket_type_id=ticket_type.id,
+        available=0,
+        reserved=1,
+        sold=0,
+    )
+    expired = Reservation(
+        ticket_type_id=ticket_type.id,
+        user_id=user.id,
+        quantity=1,
+        status="active",
+        expires_at=datetime.utcnow() - timedelta(minutes=5),
+    )
+    db_session.add_all([inventory, expired])
+    await db_session.commit()
+
+    login = await client.post(
+        "/auth/login",
+        json={"email": user.email, "password": "pass123456"},
+    )
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    response = await client.post(
+        "/orders",
+        headers=headers,
+        json={"items": [{"ticket_type_id": ticket_type.id, "quantity": 1}]},
+    )
+    assert response.status_code == 200
+
+    await db_session.refresh(inventory)
+    await db_session.refresh(expired)
+    assert inventory.available == 0
+    assert inventory.reserved == 1
+    assert expired.status == "released"

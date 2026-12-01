@@ -19,6 +19,7 @@ function CheckoutInner() {
   const [orderInfo, setOrderInfo] = useState<OrderInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -35,6 +36,21 @@ function CheckoutInner() {
   }, [orderId]);
 
   const isReserved = orderInfo?.status === 'reserved';
+  const paid = orderInfo?.status === 'paid';
+
+  const startPayment = async () => {
+    if (!orderId || paying) return;
+    setPaying(true);
+    setError(null);
+    try {
+      const result = await adminFetch(`/payments/checkout/${encodeURIComponent(orderId)}`, { method: 'POST' });
+      if (!result?.checkout_url) throw new Error('Stripe nije vratio sigurnu adresu za plaćanje.');
+      window.location.assign(result.checkout_url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Plaćanje trenutno nije moguće pokrenuti.');
+      setPaying(false);
+    }
+  };
 
   return (
     <main className="max-w-lg mx-auto px-5 py-12 sm:py-16">
@@ -42,7 +58,7 @@ function CheckoutInner() {
         <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#8F3D08]">BALKAN EVENTS</p>
         <h1 className="text-3xl font-bold text-zinc-950 mt-3 mb-2">Vaša rezervacija</h1>
         <p className="text-sm text-zinc-600 mb-6">
-          Ulaznice su privremeno rezervisane. Plaćanje karticom još nije aktivirano, zato vam ništa neće biti naplaćeno.
+          Pregledajte rezervaciju i nastavite na sigurnu Stripe stranicu za plaćanje. Ulaznice se izdaju tek nakon potvrde uplate.
         </p>
 
         {loading && <p className="text-sm text-zinc-500 py-4">Učitavanje rezervacije…</p>}
@@ -56,7 +72,7 @@ function CheckoutInner() {
             </div>
             <div>
               <p className="text-xs text-zinc-500">Status</p>
-              <p className="font-semibold text-zinc-950">{isReserved ? 'Rezervisano – čeka plaćanje' : orderInfo.status}</p>
+              <p className="font-semibold text-zinc-950">{paid ? 'Plaćeno – ulaznice su spremne' : isReserved ? 'Rezervisano – čeka plaćanje' : orderInfo.status}</p>
             </div>
             <div>
               <p className="text-xs text-zinc-500">Ukupan iznos</p>
@@ -70,16 +86,12 @@ function CheckoutInner() {
           </div>
         )}
 
-        {isReserved && (
-          <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            Online plaćanje je privremeno isključeno dok ne završimo provjeru Stripe integracije. Rezervacija nije potvrđena kao kupljena ulaznica.
-          </div>
-        )}
+        {paid && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">Uplata je potvrđena. QR ulaznice možete pronaći u rubrici Moje ulaznice.</div>}
 
         <div className="mt-6 flex flex-col gap-3">
-          <button type="button" disabled className="w-full rounded-xl bg-zinc-300 text-zinc-600 py-3 font-semibold cursor-not-allowed">
-            Online plaćanje nije aktivno
-          </button>
+          {isReserved && <button type="button" onClick={startPayment} disabled={paying} className="w-full rounded-xl bg-[#8F3D08] text-white py-3 font-semibold disabled:opacity-50">
+            {paying ? 'Preusmjeravanje na sigurno plaćanje…' : 'Nastavi na plaćanje karticom'}
+          </button>}
           <Link href="/search" className="w-full text-center rounded-xl border border-zinc-200 py-3 font-semibold text-zinc-800 hover:bg-zinc-50">
             Povratak na događaje
           </Link>

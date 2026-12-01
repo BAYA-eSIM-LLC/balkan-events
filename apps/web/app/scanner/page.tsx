@@ -125,7 +125,6 @@ export default function ScannerPage() {
   }, []);
 
   const accepted = result?.valid === true;
-  const rejected = result !== null && !accepted;
 
   return (
     <main className="min-h-screen bg-[#f7f5f2] px-4 py-8 sm:py-12">

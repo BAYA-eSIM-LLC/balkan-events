@@ -13,10 +13,11 @@ type TicketType = {
   available: number;
 };
 
-export default function BuyTickets({ eventId }: { eventId: number }) {
+export default function BuyTickets({ eventId, eventSlug }: { eventId: number; eventSlug: string }) {
   const router = useRouter();
   const [types, setTypes] = useState<TicketType[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
+  const [quantity, setQuantity] = useState(1);
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -42,7 +43,7 @@ export default function BuyTickets({ eventId }: { eventId: number }) {
   const buy = async () => {
     const token = localStorage.getItem('token');
     if (!token) {
-      router.push(`/login?next=${encodeURIComponent(`/events/${eventId}#buy`)}`);
+      router.push(`/login?next=${encodeURIComponent(`/events/${eventSlug}#buy`)}`);
       return;
     }
     if (!selected || submitting) return;
@@ -52,7 +53,7 @@ export default function BuyTickets({ eventId }: { eventId: number }) {
       const response = await fetch(`${API}/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ items: [{ ticket_type_id: selected, quantity: 1 }] }),
+        body: JSON.stringify({ items: [{ ticket_type_id: selected, quantity }] }),
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok) {
@@ -60,7 +61,7 @@ export default function BuyTickets({ eventId }: { eventId: number }) {
       } else if (response.status === 401) {
         localStorage.removeItem('token');
         localStorage.removeItem('refresh_token');
-        router.push(`/login?next=${encodeURIComponent(`/events/${eventId}#buy`)}`);
+        router.push(`/login?next=${encodeURIComponent(`/events/${eventSlug}#buy`)}`);
       } else {
         setMsg(data.detail || 'Rezervacija nije uspjela. Pokušajte ponovo.');
       }
@@ -85,7 +86,7 @@ export default function BuyTickets({ eventId }: { eventId: number }) {
           </div>
           <div className="shrink-0 text-right flex items-center gap-3">
             <p className="font-bold text-lg text-[#141210]">{ticket.price} {ticket.currency}</p>
-            <input type="radio" name="ticket" checked={selected === ticket.id} onChange={() => setSelected(ticket.id)} className="accent-[#8F3D08]" aria-label={`Odaberi ${ticket.name}`} />
+            <input type="radio" name="ticket" checked={selected === ticket.id} onChange={() => { setSelected(ticket.id); setQuantity(1); }} className="accent-[#8F3D08]" aria-label={`Odaberi ${ticket.name}`} />
           </div>
         </label>
       ))}

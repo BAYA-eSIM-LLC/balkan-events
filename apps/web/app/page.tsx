@@ -4,6 +4,7 @@ import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
 import VersionCHomeTabs, { LanguageSelector } from "@/components/VersionCHomeTabs";
 import HomeAuthButton from "@/components/HomeAuthButton";
+import BrandLogo from "@/components/BrandLogo";
 
 type EventItem = {
   id:number; title:string; slug:string; city?:string; country?:string; venue_name?:string;
@@ -24,10 +25,6 @@ async function getMinimumPrices(events:EventItem[]) {
   return prices;
 }
 
-function TicketMark() {
-  return <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v5a4 4 0 0 0 0 8v5H5v-5a4 4 0 0 0 0-8V7Z" fill="currentColor"/><path d="M16 9v14" stroke="#fff" strokeWidth="1.6" strokeDasharray="2.5 2.5"/></svg>;
-}
-
 export default async function HomePage() {
   const events:EventItem[]=await fetchEvents("/events/upcoming");
   const zeljko=events.find(e=>e.title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes("zeljko joksimovic"));
@@ -39,10 +36,7 @@ export default async function HomePage() {
   return <div className="be-c be-c-home">
     <div className="be-c-container be-c-home-container">
       <header className="be-c-home-header">
-        <Link href="/" className="be-c-brand" aria-label="BALKAN EVENTS početna">
-          <span className="be-c-brand-mark"><TicketMark/></span>
-          <span className="be-c-brand-words"><strong>BALKAN</strong><strong>EVENTS</strong></span>
-        </Link>
+        <BrandLogo variant="home" />
         <div className="be-c-home-header-actions">
           <LanguageSelector className="be-c-language" />
           <HomeAuthButton />

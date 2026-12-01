@@ -124,7 +124,6 @@ function SearchContent() {
           <strong>Pretraga</strong>
         </header>
         <section className="be-c-search-intro">
-          <span className="be-c-eyebrow">BALKAN EVENTS</span>
           <h1>{categoryTitle}</h1>
           <p>Pretraži događaje po nazivu i gradu.</p>
         </section>

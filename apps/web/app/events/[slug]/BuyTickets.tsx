@@ -114,7 +114,7 @@ export default function BuyTickets({ eventId, eventSlug }: { eventId: number; ev
       >
         {submitting ? 'Kreiram rezervaciju…' : 'Rezerviši ulaznicu'}
       </button>
-      <p className="text-xs text-zinc-500">Rezervacija ne znači da je ulaznica kupljena. Plaćanje će biti omogućeno nakon završne provjere.</p>
+      <p className="text-xs text-zinc-500">Rezervacija ne znači da je ulaznica kupljena. Nakon kreiranja rezervacije nastavljate na sigurno kartično plaćanje. Ulaznica važi tek nakon potvrde uplate.</p>
       {msg && <p role="alert" className="text-red-600 text-sm">{msg}</p>}
     </div>
   );

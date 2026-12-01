@@ -6,3 +6,7 @@ __pycache__/
 .next/
 *.log
 .DS_Store
+
+# Staging-only secrets and HTTP Basic Auth credentials
+deploy/staging/.env.staging
+deploy/staging/.htpasswd

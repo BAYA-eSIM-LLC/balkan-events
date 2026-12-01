@@ -11,7 +11,8 @@ type Ticket = {
 export default function SupportAdmin() {
   const [data, setData] = useState<Ticket[]>([]);
   const [error, setError] = useState('');
-  const [busyId, setBusyId] = useState<number | null>(null);\n  const [assigneeIds, setAssigneeIds] = useState<Record<number,string>>({});
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [assigneeIds, setAssigneeIds] = useState<Record<number,string>>({});
 
   async function load() {
     try {

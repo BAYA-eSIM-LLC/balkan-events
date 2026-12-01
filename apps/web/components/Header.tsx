@@ -11,6 +11,7 @@ export default function Header() {
   const { user, status, hasToken, logout } = useAuthSession();
   const signedIn = status === 'authenticated' || (status === 'unavailable' && hasToken);
   const label = user?.full_name || user?.name || user?.email?.split('@')[0] || 'Moj profil';
+  const displayName = label.trim().split(/\s+/)[0] || label;
   const initials = label.trim().split(/[\s._-]+/).filter(Boolean).slice(0, 2)
     .map(part => part[0]).join('').toUpperCase() || 'BE';
 
@@ -23,7 +24,7 @@ export default function Header() {
           {signedIn ? (
             <Link href="/profile" className="be-unified-account" aria-label={`Otvori profil: ${label}`}>
               <span className="be-unified-account-initials" aria-hidden="true">{initials}</span>
-              <span className="be-unified-account-name">{label}</span>
+              <span className="be-unified-account-name">{displayName}</span>
             </Link>
           ) : status === 'checking' ? (
             <span className="be-unified-account be-unified-account-loading" aria-label="Provjera korisničke sesije">…</span>

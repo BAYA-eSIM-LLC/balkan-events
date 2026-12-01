@@ -3,7 +3,6 @@
 import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import BottomNav from '@/components/BottomNav';
 import HomeBottomNav from '@/components/HomeBottomNav';
 import { I18nProvider } from '@/lib/i18n';
 
@@ -25,5 +24,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <I18nProvider><Header /><main id="main" className="pt-[70px] pb-36 md:pb-8">{children}</main><Footer /><BottomNav /></I18nProvider>;
+  return (
+    <I18nProvider>
+      <Header />
+      <main id="main" className="pt-[70px] pb-8">{children}</main>
+      <Footer />
+      <HomeBottomNav />
+    </I18nProvider>
+  );
 }

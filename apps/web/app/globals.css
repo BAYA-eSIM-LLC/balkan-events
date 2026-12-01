@@ -1167,3 +1167,23 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 
 .be-c-account-main{padding-top:80px!important}
 .be-c-app-main .min-h-screen{min-height:auto!important}
+
+
+/* Shared signed-in identity across home, search, event and account headers. */
+.be-c-account-link{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;max-width:150px;min-height:38px;padding:0 11px!important;border:1px solid #eadfd6;border-radius:999px;background:#fff;color:#211b17!important;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.be-c-account-initials{display:inline-grid;width:25px;height:25px;flex:none;place-items:center;border-radius:50%;background:#8F3D08;color:#fff;font-size:10px;font-weight:900}
+.be-c-account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.be-c-profile-loading{min-width:42px;min-height:38px;display:inline-flex;align-items:center;justify-content:center}
+.be-site-account-link{max-width:116px;min-height:36px;overflow:hidden;padding:0 12px!important;text-overflow:ellipsis;font-size:11px!important}
+.be-c-event-header .be-site-brand-wordmark .be-site-brand-mark{width:34px!important;height:34px!important;min-width:34px!important}
+.be-c-event-header .be-site-brand-wordmark .be-site-brand-words{font-size:16px!important}
+.be-c-event-header .be-c-account-link{max-width:104px;min-height:36px;padding:0 7px!important;font-size:10px}
+.be-c-event-header .be-c-account-initials{width:23px;height:23px;font-size:9px}
+@media(max-width:390px){
+ .be-c-account-link{max-width:105px;gap:5px;padding:0 7px!important;font-size:10px}
+ .be-c-event-header{gap:5px}
+ .be-c-event-header .be-site-brand-wordmark .be-site-brand-words{font-size:14px!important}
+ .be-c-event-header .be-site-brand-wordmark .be-site-brand-mark{width:29px!important;height:29px!important;min-width:29px!important}
+ .be-c-event-header .be-c-account-link{max-width:83px}
+ .be-site-account-link{max-width:82px}
+}

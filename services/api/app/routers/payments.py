@@ -145,7 +145,7 @@ async def create_checkout(
         session = stripe.checkout.Session.create(
             mode="payment",
             line_items=line_items,
-            success_url=settings.STRIPE_SUCCESS_URL,
+            success_url=settings.STRIPE_SUCCESS_URL.replace("{ORDER_ID}", str(order.id)),
             cancel_url=settings.STRIPE_CANCEL_URL + "?order=" + str(order.id),
             client_reference_id=str(order.id),
             metadata={"order_id": str(order.id), "user_id": str(user.id)},

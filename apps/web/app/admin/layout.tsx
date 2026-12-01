@@ -14,7 +14,7 @@ export default function AdminLayout({children}:{children:React.ReactNode}) {
  const path=usePathname(), router=useRouter();
  const [user,setUser]=useState<{email:string;role:string}|null>(null);
  const [loading,setLoading]=useState(true),[mobileOpen,setMobileOpen]=useState(false);
- useEffect(()=>{let live=true; adminFetch('/admin/me').then(d=>{if(live)setUser(d)}).catch(()=>{if(live)router.replace('/login?next='+encodeURIComponent(path))}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[router,path]);
+ useEffect(()=>{let live=true; adminFetch('/admin/me').then(d=>{const role=String(d?.role||'').toUpperCase();if(role!=='ADMIN'&&role!=='SUPERADMIN'){clearTokens();router.replace('/login');return}if(live)setUser(d)}).catch(()=>{if(live)router.replace('/login?next='+encodeURIComponent(path))}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[router,path]);
  function logout(){clearTokens();router.replace('/login')}
  if(loading)return <div className="min-h-screen grid place-items-center bg-[#0b1220] text-white"><div className="text-center"><div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-2 border-white/20 border-t-amber-400"/><p className="text-sm text-slate-400">Provjera administratorskog pristupa…</p></div></div>;
  if(!user)return <div className="min-h-screen bg-[#0b1220]"/>;

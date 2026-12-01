@@ -2,8 +2,8 @@
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {adminFetch} from '@/lib/admin-api';
-type Stats={users?:number;organizations?:number;events?:number;published_events?:number;pending_verifications?:number;open_support_tickets?:number;orders?:number;note?:string};
-const tiles:[string,keyof Stats,string,string][]=[['Korisnici','users','♙','/admin/users'],['Organizacije','organizations','▣','/admin/organizations'],['Svi događaji','events','✦','/admin/events'],['Objavljeni događaji','published_events','◉','/admin/events'],['Narudžbe','orders','▤','/admin/orders'],['Otvoreni zahtjevi','open_support_tickets','♡','/admin/support']];
+type Stats={users?:number;organizations?:number;events?:number;published_events?:number;pending_verifications?:number;open_support_tickets?:number;orders?:number;issued_tickets?:number;note?:string};
+const tiles:[string,keyof Stats,string,string][]=[['Korisnici','users','♙','/admin/users'],['Organizacije','organizations','▣','/admin/organizations'],['Svi događaji','events','✦','/admin/events'],['Objavljeni događaji','published_events','◉','/admin/events'],['Narudžbe','orders','▤','/admin/orders'],['Izdate ulaznice','issued_tickets','▧','/admin/tickets'],['Otvoreni zahtjevi','open_support_tickets','♡','/admin/support']];
 export default function AdminDashboard(){
  const [stats,setStats]=useState<Stats|null>(null),[finance,setFinance]=useState<any>(null),[audit,setAudit]=useState<any[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(true);
  useEffect(()=>{let live=true;Promise.allSettled([adminFetch('/admin/dashboard'),adminFetch('/admin/finance/overview'),adminFetch('/admin/audit?page=1&page_size=6')]).then(r=>{if(!live)return;if(r[0].status==='fulfilled')setStats(r[0].value);else setError('Statistika nije dostupna: '+String(r[0].reason));if(r[1].status==='fulfilled')setFinance(r[1].value);if(r[2].status==='fulfilled')setAudit(r[2].value?.items||r[2].value||[])}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[]);

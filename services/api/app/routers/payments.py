@@ -108,7 +108,7 @@ async def create_checkout(
     if order.status != OrderStatus.PENDING.value:
         raise HTTPException(status_code=409, detail="Narudžba više nije dostupna za plaćanje.")
     now = datetime.utcnow()
-    if not order.reserved_until or order.reserved_until <= now + timedelta(minutes=30, seconds=30):
+    if not order.reserved_until or order.reserved_until <= now + timedelta(minutes=31, seconds=30):
         raise HTTPException(
             status_code=409,
             detail="Rezervacija nema dovoljno vremena za sigurnu naplatu. Molimo odaberite ulaznice ponovo.",
@@ -171,9 +171,10 @@ async def create_checkout(
             client_reference_id=str(order.id),
             metadata={"order_id": str(order.id), "user_id": str(user.id)},
             payment_intent_data={"metadata": {"order_id": str(order.id)}},
-            # Stripe Checkout sessions have a 30-minute minimum lifetime.
-            # The reservation is checked above to outlive this session.
-            expires_at=int(now.timestamp()) + 30 * 60,
+            # Stripe Checkout requires at least 30 minutes of remaining lifetime.
+            # Use 31 minutes to avoid integer-second rounding at the minimum boundary.
+            # The reservation is checked above to outlive this session with a safety margin.
+            expires_at=int(now.timestamp()) + 31 * 60,
             idempotency_key=f"balkan-events-order-{order.id}-{idempotency_suffix}",
         )
     except stripe.error.StripeError:

@@ -68,7 +68,7 @@ export default function Header() {
         <Link href="/search" onClick={() => setOpen(false)}><T k="events"/></Link>
         <Link href="/categories" onClick={() => setOpen(false)}><T k="categories"/></Link>
         <Link href="/cities" onClick={() => setOpen(false)}><T k="cities"/></Link>
-        {user ? <><Link href="/profile" onClick={() => setOpen(false)}><T k="myProfile"/></Link><Link href="/my-tickets" onClick={() => setOpen(false)}><T k="myTickets"/></Link><Link href="/wallet" onClick={() => setOpen(false)}><T k="wallet"/></Link><button type="button" onClick={() => { setOpen(false); logout(); }} className="be-site-mobile-logout"><T k="logout"/></button></> : <Link href="/login" onClick={() => setOpen(false)}>Prijava</Link>}
+        {user ? <><Link href="/profile" onClick={() => setOpen(false)}><T k="myProfile"/></Link><Link href="/my-tickets" onClick={() => setOpen(false)}><T k="myTickets"/></Link><Link href="/wallet" onClick={() => setOpen(false)}><T k="wallet"/></Link><button type="button" onClick={() => { setOpen(false); logout(); }} className="be-site-mobile-logout"><T k="logout"/></button></> : <Link href="/login" onClick={() => setOpen(false)}><T k="login"/></Link>}
       </nav>}
     </header>
   );

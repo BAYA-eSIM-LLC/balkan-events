@@ -1148,7 +1148,7 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
 /* One shared brand lockup across home, search and every account route. */
 .be-site-brand-wordmark{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;font-size:0!important;letter-spacing:0!important;white-space:nowrap}
 .be-site-brand-wordmark .be-site-brand-mark{display:grid!important;width:43px!important;height:43px!important;min-width:43px;flex:none;place-items:center;border:0;border-radius:0;background:transparent;box-shadow:none;color:#914719;transform:rotate(-12deg)}
-.be-site-brand-wordmark .be-site-brand-mark svg{display:block!important;width:100%!important;height:100%!important;overflow:visible}
+.be-site-brand-wordmark .be-site-brand-mark svg{display:block!important;width:100%!important;height:100%!important;overflow:visible;color:#914719!important}
 .be-site-brand-wordmark .be-site-brand-words{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;margin:0!important;padding:0!important;color:#914719!important;font-size:21px!important;line-height:.91!important;font-weight:950!important;letter-spacing:-.045em!important}
 .be-site-brand-wordmark .be-site-brand-words strong{display:block!important;margin:0!important;padding:0!important;color:#914719!important;font:inherit!important}
 .be-c-search-header>.be-c-brand{display:flex;flex:none;align-items:center;gap:9px;color:#914719!important}

@@ -53,10 +53,10 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-[#F2EBE4]">
-      <div className="bg-[#191923] text-white py-12">
+      <div className="bg-white border-b border-[#E8DED5] text-[#211B17] py-8">
         <div className="max-w-3xl mx-auto px-5">
           <h1 className="text-3xl font-display font-semibold">Moj profil</h1>
-          <p className="text-white/70 mt-1">{user.email}</p>
+          <p className="text-[#70645C] mt-1">{user.email}</p>
         </div>
       </div>
       <div className="max-w-3xl mx-auto px-5 py-8 space-y-4">
@@ -71,6 +71,10 @@ export default function Profile() {
         <Link href="/my-tickets" className="block bg-white rounded-2xl p-6 shadow-sm border border-black/5 hover:border-[#B95A3D]/30">
           <p className="font-medium">Moje ulaznice</p>
           <p className="text-sm text-gray-500 mt-1">Pregledaj kupljene ulaznice</p>
+        </Link>
+        <Link href="/wallet" className="block bg-white rounded-2xl p-6 shadow-sm border border-black/5 hover:border-[#B95A3D]/30">
+          <p className="font-medium">Wallet</p>
+          <p className="text-sm text-gray-500 mt-1">Pregled novčanika i transakcija</p>
         </Link>
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-black/5">
           <p className="font-medium mb-3">Promjena lozinke</p>

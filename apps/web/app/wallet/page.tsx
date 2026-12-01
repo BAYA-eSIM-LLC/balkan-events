@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import HomeBottomNav from '@/components/HomeBottomNav';
 import { useEffect, useMemo, useState } from 'react';
 
 type WalletPayload = {

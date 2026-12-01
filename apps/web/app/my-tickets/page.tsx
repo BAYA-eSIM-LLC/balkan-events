@@ -14,7 +14,7 @@ function TicketCard({ t, token }: { t: any; token: string }) {
   
   return (
     <>
-      <article className="bg-gradient-to-b from-[#2D3031] to-[#141210] border border-white/10 rounded-3xl overflow-hidden shadow-xl">
+      <article className="text-white bg-gradient-to-b from-[#2D3031] to-[#141210] border border-white/10 rounded-3xl overflow-hidden shadow-xl">
         {t.event_image && <img src={t.event_image} alt="" className="w-full h-40 object-cover" />}
         <div className="p-5">
           <div className="flex items-start justify-between gap-3">
@@ -101,7 +101,7 @@ export default function MyTickets() {
 
   if (needLogin) {
     return (
-      <div className="min-h-screen bg-[#141210] text-white p-6 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F2EBE4] text-[#211B17] p-6 flex items-center justify-center">
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold mb-3">Moje ulaznice</h1>
           <p className="text-zinc-400 mb-6">Prijavite se da vidite svoje ulaznice.</p>
@@ -112,7 +112,7 @@ export default function MyTickets() {
   }
 
   return (
-    <div className="min-h-screen bg-[#2D3031] text-white px-4 py-8">
+    <div className="min-h-screen bg-[#F2EBE4] text-[#211B17] px-4 py-8">
       <div className="max-w-lg mx-auto">
         <h1 className="text-2xl font-bold mb-6">Moje ulaznice</h1>
         {loading && <p className="text-zinc-400">Učitavanje ulaznica...</p>}

@@ -26,7 +26,7 @@ export default function HomeBottomNav() {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 10v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-10Z"/><path d="M13 7v2m0 3v2m0 3v0"/></svg>
         <small>Ulaznice</small>
       </Link>
-      <Link href="/my-tickets">
+      <Link href="/wallet" aria-current={pathname === "/wallet" ? "page" : undefined}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-4 5h1"/></svg>
         <small>Wallet</small>
       </Link>

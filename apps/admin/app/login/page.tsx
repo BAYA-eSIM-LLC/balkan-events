@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { setTokens, clearTokens } from '@/lib/auth';
+import { setTokens, logoutAdmin } from '@/lib/auth';
 
 export default function AdminLoginPage() {
   const [email,setEmail]=useState('');
@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
       setTokens(data.access_token,data.refresh_token);
       const me=await fetch(api+'/admin/me',{headers:{Authorization:'Bearer '+data.access_token}});
       if(!me.ok) {
-        clearTokens();
+        await logoutAdmin();
         throw new Error('Ovaj račun nema administratorske ovlasti.');
       }
       const next=new URLSearchParams(window.location.search).get('next');

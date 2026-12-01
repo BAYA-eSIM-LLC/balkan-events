@@ -124,6 +124,7 @@ function SearchContent() {
         <header className="be-c-search-header">
           <BrandLogo variant="home" />
           <strong><T k="search"/></strong>
+          <LanguageSwitcher className="be-c-language" />
         </header>
         <section className="be-c-search-intro">
           <h1>{categoryTitle === "Pronađi svoj događaj" ? <T k="findEvent"/> : categoryTitle}</h1>

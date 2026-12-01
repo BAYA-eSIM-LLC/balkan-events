@@ -33,7 +33,7 @@ async def _create_checkout_fixture(db_session):
     event = Event(
         organization_id=org.id,
         title="Stripe Test Event",
-        slug="stripe-test-event",
+        slug=f"stripe-test-event-{unique}",
         start_at=datetime.utcnow() + timedelta(days=10),
         status=EventStatus.PUBLISHED.value,
         is_published=True,

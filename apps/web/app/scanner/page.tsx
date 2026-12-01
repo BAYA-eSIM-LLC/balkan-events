@@ -88,6 +88,14 @@ export default function ScannerPage() {
 
   useEffect(() => {
     if (!cameraOn || !videoRef.current) return;
+    // The video element is mounted only after cameraOn becomes true.
+    // Attach the already-open stream here so the preview reliably starts.
+    if (streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      void videoRef.current.play().catch(() => {
+        setCameraError('Pregled kamere nije moguće pokrenuti. Provjerite dozvole preglednika.');
+      });
+    }
     let active = true;
     let timer: ReturnType<typeof setInterval> | undefined;
     const run = async () => {

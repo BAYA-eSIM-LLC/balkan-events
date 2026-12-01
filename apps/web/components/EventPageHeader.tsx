@@ -71,7 +71,9 @@ export default function EventPageHeader() {
         <strong>Balkan Events</strong>
       </Link>
       <LanguageSwitcher className="be-c-language" />
-      {user ? (
+      {!checked ? (
+        <span className="be-c-login" aria-hidden="true" />
+      ) : user ? (
         <div className="flex items-center gap-2">
           <Link href="/profile" className="be-c-login">
             {user.full_name || user.email?.split('@')[0] || 'Profil'}

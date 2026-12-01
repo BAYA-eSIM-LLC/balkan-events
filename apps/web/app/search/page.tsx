@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import EventThumbnail from '@/components/EventThumbnail';
+import BrandLogo from '@/components/BrandLogo';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 type Category = { id: number; slug: string; name: string };
@@ -119,12 +120,10 @@ function SearchContent() {
     <div className="be-c be-c-search-page">
       <div className="be-c-search-container">
         <header className="be-c-search-header">
-          <Link href="/" className="be-c-search-back" aria-label="Nazad na početnu">←</Link>
+          <BrandLogo variant="home" />
           <strong>Pretraga</strong>
-          <span />
         </header>
         <section className="be-c-search-intro">
-          <span className="be-c-eyebrow">BALKAN EVENTS</span>
           <h1>{categoryTitle}</h1>
           <p>Pretraži događaje po nazivu i gradu.</p>
         </section>

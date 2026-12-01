@@ -205,3 +205,76 @@ async def test_paid_webhook_issues_tickets_once(
     assert reservation.status == "confirmed"
     assert len(tickets) == 1
     assert tickets[0].code == tickets[0].qr_data
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("session_overrides", "expected_status"),
+    [
+        ({"amount_total": 2400}, 400),
+        ({"currency": "usd"}, 400),
+        ({"id": "cs_test_wrong_session"}, 409),
+    ],
+)
+async def test_paid_webhook_rejects_mismatched_payment(
+    client: AsyncClient, db_session, monkeypatch, session_overrides, expected_status
+):
+    from app.routers import payments as payments_router
+
+    user, order, item, inventory, reservation = await _create_checkout_fixture(db_session)
+    monkeypatch.setattr(payments_router.settings, "STRIPE_WEBHOOK_SECRET", "whsec_test_example")
+
+    payment = Payment(
+        order_id=order.id,
+        provider="stripe",
+        provider_id="cs_test_paid",
+        amount=25,
+        currency="EUR",
+        status=PaymentStatus.PENDING,
+    )
+    db_session.add(payment)
+    await db_session.commit()
+
+    session = {
+        "id": "cs_test_paid",
+        "mode": "payment",
+        "payment_status": "paid",
+        "client_reference_id": str(order.id),
+        "metadata": {"order_id": str(order.id), "user_id": str(user.id)},
+        "amount_total": 2500,
+        "currency": "eur",
+    }
+    session.update(session_overrides)
+    stripe_event = {
+        "type": "checkout.session.completed",
+        "data": {"object": session},
+    }
+    monkeypatch.setattr(
+        payments_router.stripe.Webhook,
+        "construct_event",
+        Mock(return_value=stripe_event),
+    )
+
+    response = await client.post(
+        "/payments/stripe/webhook",
+        content=b"{}",
+        headers={"stripe-signature": "test-signature"},
+    )
+    assert response.status_code == expected_status
+
+    await db_session.refresh(order)
+    await db_session.refresh(payment)
+    await db_session.refresh(inventory)
+    await db_session.refresh(reservation)
+    tickets = (
+        await db_session.execute(
+            select(Ticket).where(Ticket.order_item_id == item.id)
+        )
+    ).scalars().all()
+
+    assert order.status == OrderStatus.PENDING.value
+    assert payment.status == PaymentStatus.PENDING
+    assert inventory.reserved == 1
+    assert inventory.sold == 0
+    assert reservation.status == "active"
+    assert tickets == []

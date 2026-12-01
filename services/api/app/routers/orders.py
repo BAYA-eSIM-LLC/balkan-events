@@ -129,14 +129,17 @@ async def create_order(
             inventory.available -= quantity
             inventory.reserved += quantity
             inventory.version += 1
-            db.add(OrderItem(
+            order_item = OrderItem(
                 order_id=order.id,
                 ticket_type_id=ticket_type.id,
                 quantity=quantity,
                 unit_price=ticket_type.price,
-            ))
+            )
+            db.add(order_item)
+            await db.flush()
             db.add(Reservation(
                 ticket_type_id=ticket_type.id,
+                order_item_id=order_item.id,
                 user_id=user.id,
                 quantity=quantity,
                 status="active",

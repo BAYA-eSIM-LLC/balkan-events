@@ -194,6 +194,7 @@ async def test_paid_webhook_issues_tickets_once(
     await db_session.refresh(payment)
     await db_session.refresh(inventory)
     await db_session.refresh(reservation)
+    ticket_type = await db_session.get(TicketType, item.ticket_type_id)
     tickets = (await db_session.execute(
         select(Ticket).where(Ticket.order_item_id == item.id)
     )).scalars().all()
@@ -202,6 +203,8 @@ async def test_paid_webhook_issues_tickets_once(
     assert payment.status == PaymentStatus.COMPLETED
     assert inventory.reserved == 0
     assert inventory.sold == 1
+    assert ticket_type.quantity_reserved == 0
+    assert ticket_type.quantity_sold == 1
     assert reservation.status == "confirmed"
     assert len(tickets) == 1
     assert tickets[0].code == tickets[0].qr_data

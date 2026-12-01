@@ -1,68 +1,97 @@
 'use client';
 import { Suspense, useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { adminFetch } from '@/lib/admin-api';
+
+type OrderInfo = {
+  id: number;
+  reference: string;
+  status: string;
+  total_amount: string;
+  currency: string;
+  reserved_until?: string | null;
+};
 
 function CheckoutInner() {
   const params = useSearchParams();
   const orderId = params.get('order');
-  const [orderInfo, setOrderInfo] = useState<any>(null);
+  const [orderInfo, setOrderInfo] = useState<OrderInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!orderId) return;
-    adminFetch(`/payments/status/${orderId}`)
-      .then(setOrderInfo)
-      .catch((e: any) => setError(e.message || 'Ne mogu učitati narudžbu'));
+    let active = true;
+    if (!orderId) {
+      setError('Nedostaje broj narudžbe.');
+      setLoading(false);
+      return;
+    }
+    adminFetch(`/payments/status/${encodeURIComponent(orderId)}`)
+      .then((data: OrderInfo) => { if (active) setOrderInfo(data); })
+      .catch((e: Error) => { if (active) setError(e.message || 'Ne mogu učitati rezervaciju.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [orderId]);
 
-  async function startCheckout() {
-    if (!orderId) { setError('Nedostaje ID narudžbe'); return; }
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await adminFetch(`/payments/checkout/${orderId}`, { method: 'POST' });
-      // Redirect to Stripe Checkout. Frontend does NOT confirm payment.
-      if (data.url) window.location.href = data.url;
-      else setError('Stripe nije vratio URL');
-    } catch (e: any) {
-      setError(e.message || 'Greška pri kreiranju Checkout sesije');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const isReserved = orderInfo?.status === 'reserved';
 
   return (
-    <div className="max-w-lg mx-auto px-6 py-16">
-      <h1 className="text-3xl font-bold mb-2">Checkout</h1>
-      <p className="text-gray-500 mb-6">Stripe TEST MODE. Iznos se učitava isključivo iz baze. Plaćanje se potvrđuje webhookom.</p>
-      {error && <div className="bg-red-50 text-red-700 rounded-xl p-3 text-sm mb-4">{error}</div>}
-      {orderInfo && (
-        <div className="bg-gray-50 rounded-2xl p-6 mb-6 space-y-2">
-          <p className="text-sm text-gray-500">Referenca</p>
-          <p className="font-semibold">{orderInfo.reference}</p>
-          <p className="text-sm text-gray-500 mt-4">Status</p>
-          <p className="font-semibold">{orderInfo.status}</p>
-          <p className="text-sm text-gray-500 mt-4">Ukupno</p>
-          <p className="text-2xl font-bold text-violet-600">{orderInfo.total_amount} {orderInfo.currency}</p>
+    <main className="max-w-lg mx-auto px-5 py-12 sm:py-16">
+      <div className="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-sm">
+        <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#8F3D08]">BALKAN EVENTS</p>
+        <h1 className="text-3xl font-bold text-zinc-950 mt-3 mb-2">Vaša rezervacija</h1>
+        <p className="text-sm text-zinc-600 mb-6">
+          Ulaznice su privremeno rezervisane. Plaćanje karticom još nije aktivirano, zato vam ništa neće biti naplaćeno.
+        </p>
+
+        {loading && <p className="text-sm text-zinc-500 py-4">Učitavanje rezervacije…</p>}
+        {error && <div role="alert" className="rounded-xl bg-red-50 text-red-700 p-4 text-sm mb-5">{error}</div>}
+
+        {orderInfo && (
+          <div className="rounded-2xl bg-zinc-50 p-5 space-y-3 mb-5">
+            <div>
+              <p className="text-xs text-zinc-500">Broj rezervacije</p>
+              <p className="font-semibold text-zinc-950">{orderInfo.reference}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-500">Status</p>
+              <p className="font-semibold text-zinc-950">{isReserved ? 'Rezervisano – čeka plaćanje' : orderInfo.status}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-500">Ukupan iznos</p>
+              <p className="text-2xl font-bold text-[#8F3D08]">{orderInfo.total_amount} {orderInfo.currency}</p>
+            </div>
+            {orderInfo.reserved_until && isReserved && (
+              <p className="text-xs text-zinc-500">
+                Rezervacija važi do {new Date(orderInfo.reserved_until).toLocaleString('bs-BA')}
+              </p>
+            )}
+          </div>
+        )}
+
+        {isReserved && (
+          <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Online plaćanje je privremeno isključeno dok ne završimo provjeru Stripe integracije. Rezervacija nije potvrđena kao kupljena ulaznica.
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-col gap-3">
+          <button type="button" disabled className="w-full rounded-xl bg-zinc-300 text-zinc-600 py-3 font-semibold cursor-not-allowed">
+            Online plaćanje nije aktivno
+          </button>
+          <Link href="/search" className="w-full text-center rounded-xl border border-zinc-200 py-3 font-semibold text-zinc-800 hover:bg-zinc-50">
+            Povratak na događaje
+          </Link>
         </div>
-      )}
-      <button
-        onClick={startCheckout}
-        disabled={loading || !orderId || orderInfo?.status !== 'reserved'}
-        className="w-full bg-violet-600 text-white py-3 rounded-xl font-semibold disabled:opacity-50"
-      >
-        {loading ? 'Preusmjeravanje...' : 'Plati s karticom (TEST)'}
-      </button>
-      <p className="text-xs text-center text-gray-400 mt-4">Koristi test karticu 4242 4242 4242 4242</p>
-    </div>
+      </div>
+    </main>
   );
 }
 
 export default function CheckoutPage() {
   return (
-    <Suspense fallback={<div className="max-w-lg mx-auto px-6 py-16 text-center">Učitavanje...</div>}>
+    <Suspense fallback={<div className="max-w-lg mx-auto px-6 py-16 text-center">Učitavanje…</div>}>
       <CheckoutInner />
     </Suspense>
   );

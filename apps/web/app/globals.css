@@ -1157,3 +1157,6 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
  .be-c-home-bottom-nav small{font-size:10px!important}
  .be-site-brand-wordmark>span{font-size:15px}
 }
+
+.be-c-account-main{padding-top:80px!important}
+.be-c-app-main .min-h-screen{min-height:auto!important}

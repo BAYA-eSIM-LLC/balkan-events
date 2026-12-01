@@ -22,4 +22,4 @@ class Reservation(Base):
 
     @staticmethod
     def default_expiry():
-        return datetime.utcnow() + timedelta(minutes=35)
+        return datetime.utcnow() + timedelta(minutes=60)

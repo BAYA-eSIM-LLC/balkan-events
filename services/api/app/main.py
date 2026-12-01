@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import auth, events, admin, profile, payments
+from app.routers import auth, events, admin, profile, payments, orders
 from app.routers.locations import router as locations_router, categories_router, admin_router as locations_admin_router
 from app.routers.events_engine import public as events_public, organizer as events_organizer, admin as events_admin, venues_public
 from app.routers.search import router as search_router
@@ -20,6 +20,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(payments.router)
+app.include_router(orders.router)
 app.include_router(search_router)
 app.include_router(events_public)
 app.include_router(events_organizer)

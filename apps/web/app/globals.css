@@ -1529,3 +1529,20 @@ body .be-c-home-bottom-nav.is-hidden {
 @media(min-width:768px){
   .be-c-home-bottom-nav{position:static!important;transform:none!important;margin:28px auto!important;}
 }
+
+
+/* Specificity override for the homepage navigation rule above. */
+@media(max-width:767px){
+  .be-c-home .be-c-home-bottom-nav{
+    position:fixed!important;
+    right:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+    left:50%!important;
+    inset-inline:auto!important;
+    width:min(calc(100% - 28px),760px)!important;
+    max-width:760px!important;
+    margin:0!important;
+    transform:translateX(-50%)!important;
+    z-index:90!important;
+  }
+}

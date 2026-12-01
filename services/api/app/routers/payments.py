@@ -107,8 +107,12 @@ async def create_checkout(
         raise HTTPException(status_code=404, detail="Order not found")
     if order.status != OrderStatus.PENDING.value:
         raise HTTPException(status_code=409, detail="Narudžba više nije dostupna za plaćanje.")
-    if not order.reserved_until or order.reserved_until <= datetime.utcnow():
-        raise HTTPException(status_code=409, detail="Rezervacija je istekla. Molimo odaberite ulaznice ponovo.")
+    now = datetime.utcnow()
+    if not order.reserved_until or order.reserved_until <= now + __import__("datetime").timedelta(minutes=30, seconds=30):
+        raise HTTPException(
+            status_code=409,
+            detail="Rezervacija nema dovoljno vremena za sigurnu naplatu. Molimo odaberite ulaznice ponovo.",
+        )
 
     items_result = await db.execute(
         select(OrderItem, TicketType, Event)
@@ -140,7 +144,24 @@ async def create_checkout(
     if calculated_total != Decimal(str(order.total_amount)):
         raise HTTPException(status_code=409, detail="Iznos narudžbe se ne podudara sa stavkama.")
 
+    payment_result = await db.execute(
+        select(Payment).where(Payment.provider == "stripe", Payment.order_id == order.id).with_for_update()
+    )
+    payment = payment_result.scalar_one_or_none()
+
     stripe.api_key = settings.STRIPE_SECRET_KEY
+    previous_session_id = payment.provider_id if payment and payment.provider_id else None
+    if previous_session_id:
+        try:
+            previous_session = stripe.checkout.Session.retrieve(previous_session_id)
+        except stripe.error.StripeError:
+            raise HTTPException(status_code=502, detail="Nije moguće provjeriti postojeću Stripe sesiju.")
+        if previous_session.status == "open" and previous_session.url:
+            return {"checkout_url": previous_session.url, "session_id": previous_session.id}
+        if previous_session.status == "complete":
+            raise HTTPException(status_code=409, detail="Plaćanje je zaprimljeno i čeka potvrdu. Nemojte pokušavati novu naplatu.")
+
+    idempotency_suffix = previous_session_id or "initial"
     try:
         session = stripe.checkout.Session.create(
             mode="payment",
@@ -150,16 +171,14 @@ async def create_checkout(
             client_reference_id=str(order.id),
             metadata={"order_id": str(order.id), "user_id": str(user.id)},
             payment_intent_data={"metadata": {"order_id": str(order.id)}},
-            expires_at=int(datetime.utcnow().timestamp()) + 30 * 60,
-            idempotency_key=f"balkan-events-order-{order.id}",
+            # Stripe Checkout sessions have a 30-minute minimum lifetime.
+            # The reservation is checked above to outlive this session.
+            expires_at=int(now.timestamp()) + 30 * 60,
+            idempotency_key=f"balkan-events-order-{order.id}-{idempotency_suffix}",
         )
     except stripe.error.StripeError:
         raise HTTPException(status_code=502, detail="Stripe trenutno ne može pokrenuti plaćanje. Pokušajte ponovo.")
 
-    payment_result = await db.execute(
-        select(Payment).where(Payment.provider == "stripe", Payment.order_id == order.id)
-    )
-    payment = payment_result.scalar_one_or_none()
     if payment:
         payment.provider_id = session.id
         payment.amount = order.total_amount
@@ -189,11 +208,11 @@ async def stripe_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     except (ValueError, stripe.error.SignatureVerificationError):
         raise HTTPException(status_code=400, detail="Invalid Stripe webhook signature")
 
-    if event["type"] != "checkout.session.completed":
+    if event["type"] not in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
         return {"received": True, "ignored": True}
 
     session = event["data"]["object"]
-    if session.get("payment_status") != "paid":
+    if session.get("payment_status") != "paid" or session.get("mode") != "payment":
         return {"received": True, "ignored": True}
 
     metadata = session.get("metadata") or {}
@@ -206,6 +225,8 @@ async def stripe_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     order = result.scalar_one_or_none()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
+    if metadata.get("user_id") and str(order.user_id) != str(metadata["user_id"]):
+        raise HTTPException(status_code=400, detail="Stripe customer reference does not match order")
 
     if order.status == OrderStatus.PAID.value:
         return {"received": True, "already_processed": True}

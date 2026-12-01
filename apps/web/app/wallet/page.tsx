@@ -65,7 +65,7 @@ export default function WalletPage() {
   const balance = useMemo(() => {
     if (!data) return null;
     return money(data.available_balance ?? data.balance, data.currency, language);
-  }, [data]);
+  }, [data, language]);
 
   const active = data?.active === true || data?.enabled === true ||
     ['active', 'enabled', 'available'].includes(String(data?.status ?? data?.wallet_status ?? '').toLowerCase());

@@ -1426,3 +1426,32 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   .be-c-home-bottom-nav svg { width: 21px !important; height: 21px !important; }
   .be-c-home-bottom-nav small { font-size: 9px !important; }
 }
+
+
+/* Definitive mobile nav override: outrank legacy fixed/scroll-hide rules. */
+.be-c-home .be-c-home-bottom-nav,
+.be-c-app-main .be-c-home-bottom-nav,
+body .be-c-home-bottom-nav {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  inset: auto !important;
+  transform: none !important;
+  width: min(760px, calc(100% - 32px)) !important;
+  max-width: 760px !important;
+  margin: 24px auto calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 1 !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+.be-c-home .be-c-home-bottom-nav.is-hidden,
+.be-c-app-main .be-c-home-bottom-nav.is-hidden,
+body .be-c-home-bottom-nav.is-hidden {
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}

@@ -100,6 +100,7 @@ async def test_order_reserves_inventory_atomically(client: AsyncClient, db_sessi
     )).scalars().all()
     assert len(reservations) == 1
     assert reservations[0].quantity == 2
+    assert reservations[0].order_item_id == items[0].id
 
     status = await client.get(f"/payments/status/{order.id}", headers=headers)
     assert status.status_code == 200

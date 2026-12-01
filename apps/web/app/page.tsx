@@ -2,9 +2,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { fetchEvents, API, formatDate } from "@/lib/api";
-import VersionCHomeTabs, { LanguageSelector } from "@/components/VersionCHomeTabs";
-import HomeAuthButton from "@/components/HomeAuthButton";
-import BrandLogo from "@/components/BrandLogo";
+import VersionCHomeTabs from "@/components/VersionCHomeTabs";
 import { T } from "@/lib/i18n";
 
 type EventItem = {
@@ -36,14 +34,6 @@ export default async function HomePage() {
   const featuredImage=zeljko?zeljkoHeroImage:(featured?.image_url||undefined);
   return <div className="be-c be-c-home">
     <div className="be-c-container be-c-home-container">
-      <header className="be-c-home-header">
-        <BrandLogo variant="home" />
-        <div className="be-c-home-header-actions">
-          <LanguageSelector className="be-c-language" />
-          <HomeAuthButton />
-        </div>
-      </header>
-
       <Link href="/search" className="be-c-search-link">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <span><T k="searchPrompt"/></span>

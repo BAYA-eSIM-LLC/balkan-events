@@ -123,6 +123,8 @@ async def test_checkout_reuses_open_stripe_session(
     first = await client.post(f"/payments/checkout/{order.id}", headers=headers)
     assert first.status_code == 200
     assert first.json()["session_id"] == "cs_test_existing"
+    checkout_args = create_session.call_args.kwargs
+    assert checkout_args["expires_at"] >= int(datetime.utcnow().timestamp()) + 30 * 60 + 50
 
     second = await client.post(f"/payments/checkout/{order.id}", headers=headers)
     assert second.status_code == 200

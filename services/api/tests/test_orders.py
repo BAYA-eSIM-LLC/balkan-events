@@ -108,7 +108,7 @@ async def test_order_reserves_inventory_atomically(client: AsyncClient, db_sessi
 
     checkout = await client.post(f"/payments/checkout/{order.id}", headers=headers)
     assert checkout.status_code == 503
-    assert "nije naplaćena" in checkout.json()["detail"]
+    assert "nije konfigurirano" in checkout.json()["detail"]
 
 
 @pytest.mark.asyncio

@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { getAccessToken } from '@/lib/auth';
-import { LanguageSwitcher, T } from '@/lib/i18n';
+import { T } from '@/lib/i18n';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 

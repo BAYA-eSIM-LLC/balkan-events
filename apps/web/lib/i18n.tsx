@@ -7,6 +7,10 @@ type Dictionary = Record<string, string>;
 
 const dictionaries: Record<Language, Dictionary> = {
   BS: {
+    concerts:'Koncerti', festivals:'Festivali', sport:'Sport', theatre:'Kazalište', culture:'Kultura', nightlife:'Noćni život',
+    concerts:'Koncerti', festivals:'Festivali', sport:'Sport', theatre:'Kazalište', culture:'Kultura', nightlife:'Noćni život',
+    concerts:'Koncerti', festivals:'Festivali', sport:'Sport', theatre:'Pozorište', culture:'Kultura', nightlife:'Noćni život',
+    concerts:'Koncerti', festivals:'Festivali', sport:'Sport', theatre:'Pozorište', culture:'Kultura', nightlife:'Noćni život',
     home:'Početna', search:'Pretraga', tickets:'Ulaznice', wallet:'Wallet', profile:'Profil',
     events:'Događaji', categories:'Kategorije', cities:'Gradovi', login:'Prijava', logout:'Odjava',
     register:'Registracija', myProfile:'Moj profil', myTickets:'Moje ulaznice', support:'Podrška',
@@ -159,6 +163,7 @@ const dictionaries: Record<Language, Dictionary> = {
     homeNav:'Glavna navigacija', information:'Informacije', quickNav:'Brza navigacija',
   },
   MKD: {
+    concerts:'Концерти', festivals:'Фестивали', sport:'Спорт', theatre:'Театар', culture:'Култура', nightlife:'Ноќен живот',
     home:'Почетна', search:'Пребарување', tickets:'Билети', wallet:'Паричник', profile:'Профил',
     events:'Настани', categories:'Категории', cities:'Градови', login:'Најава', logout:'Одјава',
     register:'Регистрација', myProfile:'Мој профил', myTickets:'Мои билети', support:'Поддршка',
@@ -197,6 +202,7 @@ const dictionaries: Record<Language, Dictionary> = {
     homeNav:'Главна навигација', information:'Информации', quickNav:'Брза навигација',
   },
   SLO: {
+    concerts:'Koncerti', festivals:'Festivali', sport:'Šport', theatre:'Gledališče', culture:'Kultura', nightlife:'Nočno življenje',
     home:'Domov', search:'Iskanje', tickets:'Vstopnice', wallet:'Denarnica', profile:'Profil',
     events:'Dogodki', categories:'Kategorije', cities:'Mesta', login:'Prijava', logout:'Odjava',
     register:'Registracija', myProfile:'Moj profil', myTickets:'Moje vstopnice', support:'Podpora',
@@ -235,6 +241,7 @@ const dictionaries: Record<Language, Dictionary> = {
     homeNav:'Glavna navigacija', information:'Informacije', quickNav:'Hitra navigacija',
   },
   ENG: {
+    concerts:'Concerts', festivals:'Festivals', sport:'Sports', theatre:'Theatre', culture:'Culture', nightlife:'Nightlife',
     home:'Home', search:'Search', tickets:'Tickets', wallet:'Wallet', profile:'Profile',
     events:'Events', categories:'Categories', cities:'Cities', login:'Log in', logout:'Log out',
     register:'Sign up', myProfile:'My profile', myTickets:'My tickets', support:'Support',

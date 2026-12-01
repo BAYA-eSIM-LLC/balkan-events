@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from datetime import datetime
 from app.database import get_db
 from app.deps import get_current_user, require_role
@@ -59,6 +59,7 @@ async def list_users(
     page_size: int = Query(20, ge=1, le=100),
     role: str = None,
     active: bool = None,
+    q: str = Query(None, max_length=255),
     user: User = Depends(require_admin_role(*ADMIN_ONLY)),
     db: AsyncSession = Depends(get_db)
 ):
@@ -68,6 +69,13 @@ async def list_users(
         q = q.where(User.role == role)
     if active is not None:
         q = q.where(User.is_active == active)
+    if q:
+        search_term = q.strip()
+        if search_term:
+            filters = [User.email.ilike(f"%{search_term}%"), User.full_name.ilike(f"%{search_term}%")]
+            if search_term.isdigit():
+                filters.append(User.id == int(search_term))
+            q = q.where(or_(*filters))
     total = await db.scalar(select(func.count()).select_from(q.subquery()))
     q = q.offset((page - 1) * page_size).limit(page_size)
     result = await db.execute(q)
@@ -76,7 +84,7 @@ async def list_users(
         "total": total or 0,
         "page": page,
         "page_size": page_size,
-        "items": [{"id": u.id, "email": u.email, "role": u.role, "is_active": u.is_active, "created_at": u.created_at.isoformat() if u.created_at else None} for u in users]
+        "items": [{"id": u.id, "email": u.email, "full_name": u.full_name, "role": u.role, "is_active": u.is_active, "created_at": u.created_at.isoformat() if u.created_at else None} for u in users]
     }
 
 @router.patch("/users/{user_id}/role")

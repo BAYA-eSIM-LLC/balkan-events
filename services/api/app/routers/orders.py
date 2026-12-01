@@ -86,6 +86,25 @@ async def create_order(
                 db.add(inventory)
                 await db.flush()
 
+            # Return expired holds to stock before validating a new reservation.
+            expired_result = await db.execute(
+                select(Reservation)
+                .where(
+                    Reservation.ticket_type_id == ticket_type_id,
+                    Reservation.status == "active",
+                    Reservation.expires_at <= now,
+                )
+                .with_for_update()
+            )
+            expired_reservations = expired_result.scalars().all()
+            expired_quantity = sum(reservation.quantity for reservation in expired_reservations)
+            if expired_quantity:
+                inventory.available += expired_quantity
+                inventory.reserved = max(0, inventory.reserved - expired_quantity)
+                inventory.version += 1
+                for reservation in expired_reservations:
+                    reservation.status = "released"
+
             quantity = quantities[ticket_type_id]
             if inventory.available < quantity:
                 raise HTTPException(status_code=409, detail="Not enough tickets available")

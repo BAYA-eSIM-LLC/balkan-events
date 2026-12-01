@@ -30,7 +30,7 @@ export default function Header() {
           ) : status === 'checking' ? (
             <span className="be-site-login" aria-label="Provjera korisničke sesije">…</span>
           ) : (
-            <UserAccountLink className="be-site-login" />
+            <Link href="/login" className="be-site-login"><T k="login"/></Link>
           )}
           <button type="button" onClick={() => setOpen(!open)} className="be-site-menu" aria-label={open ? "Zatvori meni" : "Otvori meni"} aria-expanded={open}>
             <span/><span/><span/>

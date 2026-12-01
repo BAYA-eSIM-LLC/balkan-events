@@ -82,6 +82,8 @@ export async function logoutAdmin(): Promise<void> {
         keepalive: true,
       });
     }
+  } catch {
+    // Always clear the local session even if the API cannot be reached.
   } finally {
     clearTokens();
   }

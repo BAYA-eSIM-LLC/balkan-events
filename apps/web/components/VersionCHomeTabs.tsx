@@ -46,7 +46,7 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
   return <>
     <div className="be-c-tabs" role="tablist" aria-label="Istraži događaje">
       {([{id:"pop",label:"Popularno"},{id:"cat",label:"Kategorije"},{id:"city",label:"Gradovi"}] as const).map(x=><button key={x.id} type="button" role="tab" data-tab={x.id} aria-selected={tab===x.id} onClick={()=>setTab(x.id)}>
-        <span>{x.id==="pop"?"♨":x.id==="cat"?"▱":"⌖"}</span>{x.label}
+        <span>{x.id==="pop"?"♨":x.id==="cat"?"▱":"⌖"}</span><T k={x.label}/>
       </button>)}
     </div>
     <p className="be-c-tab-description">{tab==="pop"?<T k="chooseNext"/>:tab==="cat"?<T k="whatMoves"/>:<T k="chooseCity"/>}</p>
@@ -57,7 +57,7 @@ export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
         </span>}
         <span className="be-c-list-copy"><strong>{row.title}</strong><small>{row.sub}</small></span><span className="be-c-chevron" aria-hidden="true">›</span>
       </Link>)}
-      {!rows.length&&<p className="be-c-empty">Trenutno nema objavljenih događaja.</p>}
+      {!rows.length&&<p className="be-c-empty"><T k="noPublished"/></p>}
     </div>
   </>;
 }

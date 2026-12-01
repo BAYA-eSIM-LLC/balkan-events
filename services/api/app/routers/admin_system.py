@@ -45,6 +45,8 @@ async def dashboard(user: User = Depends(require_admin_role(*ADMIN_ONLY)), db: A
     published = await db.scalar(select(func.count(Event.id)).where(Event.status == EventStatus.PUBLISHED.value))
     pending_orgs = await db.scalar(select(func.count(Organization.id)).where(Organization.verification_status == "SUBMITTED"))
     open_tickets = await db.scalar(select(func.count(SupportTicket.id)).where(SupportTicket.status == "OPEN"))
+    orders_count = await db.scalar(select(func.count(Order.id)))
+    tickets_count = await db.scalar(select(func.count(Ticket.id)))
     return {
         "users": users_count or 0,
         "organizations": orgs_count or 0,
@@ -52,6 +54,8 @@ async def dashboard(user: User = Depends(require_admin_role(*ADMIN_ONLY)), db: A
         "published_events": published or 0,
         "pending_verifications": pending_orgs or 0,
         "open_support_tickets": open_tickets or 0,
+        "orders": orders_count or 0,
+        "issued_tickets": tickets_count or 0,
         "note": "Real counts from database only. No estimated or fake financial data."
     }
 
@@ -130,6 +134,8 @@ async def approve_organization(org_id: int, user: User = Depends(require_admin_r
     org.verification_status = "VERIFIED"
     org.verified_at = datetime.utcnow()
     org.verified_by = user.id
+    org.is_verified = True
+    org.rejection_reason = None
     await db.commit()
     await log_audit(db, user.id, "org.approved", "organization", org_id)
     return {"id": org.id, "verification_status": org.verification_status}
@@ -139,8 +145,11 @@ async def reject_organization(org_id: int, reason: str, user: User = Depends(req
     org = await db.get(Organization, org_id)
     if not org:
         raise HTTPException(404, "Organization not found")
+    if not reason or not reason.strip():
+        raise HTTPException(400, "Rejection reason is required")
     org.verification_status = "REJECTED"
-    org.rejection_reason = reason
+    org.is_verified = False
+    org.rejection_reason = reason.strip()
     await db.commit()
     await log_audit(db, user.id, "org.rejected", "organization", org_id, {"reason": reason})
     return {"id": org.id, "verification_status": org.verification_status}
@@ -160,6 +169,11 @@ async def change_event_status(event_id: int, new_status: str, user: User = Depen
         raise HTTPException(404, "Event not found")
     old = event.status
     event.status = new_status
+    if new_status == EventStatus.PUBLISHED.value:
+        event.is_published = True
+        event.published_at = event.published_at or datetime.utcnow()
+    elif new_status in {EventStatus.SUSPENDED.value, EventStatus.CANCELLED.value}:
+        event.is_published = False
     await db.commit()
     await log_audit(db, user.id, "event.status_changed", "event", event_id, {"from": old, "to": new_status})
     return {"id": event.id, "status": event.status}

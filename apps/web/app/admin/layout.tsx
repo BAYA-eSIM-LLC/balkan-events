@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { adminFetch } from '@/lib/admin-api';
 import { clearTokens } from '@/lib/auth';
 
-const groups = [
+const groups: {label:string;items:[string,string,string,string[]][]}[] = [
  { label:'UPRAVLJANJE', items:[
   ['/admin','Pregled','◫',['admin','superadmin']],
   ['/admin/users','Korisnici','♙',['admin','superadmin']],

@@ -1304,3 +1304,27 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   .be-unified-account-name{display:none!important}
   .be-unified-account{width:37px;padding:4px!important}
 }
+
+
+/* Mobile polish: readable account name, consistent section rhythm, and clear space above the browser/nav controls. */
+.be-unified-account{max-width:142px!important;}
+.be-unified-account-name{display:inline-block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.be-c-home .be-c-home-container{gap:21px!important;}
+.be-c-home .be-c-tabs{margin-top:3px!important;gap:11px!important;}
+.be-c-home .be-c-tab-description{margin-top:2px!important;}
+.be-c-home .be-c-list{gap:16px!important;margin-top:2px!important;}
+.be-c-home .be-c-list-card{min-height:116px!important;}
+.be-c-app-main{padding-bottom:calc(248px + env(safe-area-inset-bottom,0px))!important;}
+.be-c-home{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;}
+.be-c-home-bottom-nav{min-height:70px!important;padding:6px!important;}
+.be-c-home-bottom-nav>a{min-height:58px!important;}
+@media(max-width:390px){
+  .be-unified-account,.be-unified-login{max-width:112px!important;min-width:92px!important;height:38px;padding:4px 8px!important;}
+  .be-unified-account-name{max-width:58px;}
+  .be-c-home-bottom-nav{width:calc(100% - 20px)!important;min-height:68px!important;}
+  .be-c-home-bottom-nav>a{min-height:56px!important;}
+}
+@media(max-width:350px){
+  .be-unified-account-name{display:inline-block!important;max-width:48px;}
+  .be-unified-account{width:auto!important;min-width:82px!important;}
+}

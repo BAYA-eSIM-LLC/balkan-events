@@ -183,7 +183,7 @@ async def list_tickets(
         "total": total or 0,
         "page": page,
         "page_size": page_size,
-        "items": [{"id": t.id, "subject": t.subject, "status": t.status, "user_id": t.user_id, "assigned_to": t.assigned_to, "created_at": t.created_at.isoformat() if t.created_at else None} for t in tickets]
+        "items": [{"id": t.id, "subject": t.subject, "body": t.body, "status": t.status, "priority": t.priority, "user_id": t.user_id, "assigned_to": t.assigned_to, "created_at": t.created_at.isoformat() if t.created_at else None, "updated_at": t.updated_at.isoformat() if t.updated_at else None} for t in tickets]
     }
 
 @router.post("/support/tickets/{ticket_id}/status")
@@ -191,9 +191,10 @@ async def update_ticket_status(ticket_id: int, status: str, user: User = Depends
     ticket = await db.get(SupportTicket, ticket_id)
     if not ticket:
         raise HTTPException(404, "Ticket not found")
+    if status not in {"OPEN", "IN_PROGRESS", "CLOSED"}:
+        raise HTTPException(400, "Invalid ticket status")
     ticket.status = status
-    if status == "CLOSED":
-        ticket.closed_at = datetime.utcnow()
+    ticket.closed_at = datetime.utcnow() if status == "CLOSED" else None
     await db.commit()
     await log_audit(db, user.id, "ticket.status_changed", "support_ticket", ticket_id, {"status": status})
     return {"id": ticket.id, "status": ticket.status}

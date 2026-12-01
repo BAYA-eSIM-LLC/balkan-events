@@ -1007,3 +1007,40 @@ html { background:var(--be-cream); scroll-behavior:smooth; }
   text-decoration:underline;
   text-underline-offset:2px;
 }
+
+
+/* Final iPhone Safari pinning: keep the five-item bar fixed to the viewport,
+   independent of document scroll and page layout. */
+.be-c-home-bottom-nav{
+  position:fixed!important;
+  inset-block-start:auto!important;
+  inset-block-end:calc(14px + env(safe-area-inset-bottom, 0px))!important;
+  inset-inline-start:50%!important;
+  inset-inline-end:auto!important;
+  transform:translate3d(-50%,0,0)!important;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  width:calc(100% - 28px)!important;
+  max-width:760px!important;
+  margin:0!important;
+  z-index:2147483647!important;
+  will-change:transform;
+  transition:none!important;
+  animation:none!important;
+}
+.be-c-home-bottom-nav>a{
+  min-width:0!important;
+  width:100%!important;
+  flex:none!important;
+  justify-self:stretch!important;
+}
+@media(max-width:420px){
+  .be-c-home-bottom-nav{
+    width:calc(100% - 20px)!important;
+    inset-block-end:calc(10px + env(safe-area-inset-bottom, 0px))!important;
+  }
+}
+/* Keep page content clear of the fixed navigation bar. */
+.be-c-home{
+  padding-bottom:calc(132px + env(safe-area-inset-bottom, 0px))!important;
+}

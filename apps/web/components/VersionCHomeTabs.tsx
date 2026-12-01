@@ -12,7 +12,6 @@ const categories = [
   { name:"Sport", key:"sport" }, { name:"Kazalište", key:"theatre" },
   { name:"Kultura", key:"culture" }, { name:"Noćni život", key:"nightlife" },
 ];
-const cities = ["Mostar","Sarajevo","Beograd","Zagreb","Split"];
 
 function CategoryMotion({ type }: { type:string }) {
   if (type === "concerts") return <svg className="be-c-motion" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 25h5l4-11 6 22 6-27 5 16h6" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
@@ -38,21 +37,21 @@ function time(value:string, timezone?:string) {
 
 export default function VersionCHomeTabs({events}:{events:EventRow[]}) {
   const { t } = useI18n();
-  const [tab,setTab]=useState<"pop"|"cat"|"city">("pop");
+  const [tab,setTab]=useState<"pop"|"cat">("pop");
   const [mounted,setMounted]=useState(false);
   useEffect(()=>setMounted(true),[]);
-  const rows = tab==="pop" ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone).day:"",month:mounted?dateParts(e.start_at,e.timezone).month:"",category:"",image:e.image_url||""})) :
-    tab==="cat" ? categories.map((category)=>({title:t(category.key),sub:"Pogledaj događaje",href:`/search?category=${encodeURIComponent(category.name==="Noćni život"?"nightlife":category.name.toLowerCase())}`,day:"",month:"",category:category.key,image:""})) :
-    cities.map((name)=>({title:name,sub:"Otkrij događaje",href:`/search?city=${encodeURIComponent(name)}`,day:name==="Mostar"?"MO":name==="Sarajevo"?"SA":name==="Beograd"?"BE":name==="Zagreb"?"ZA":"SP",month:"",category:"",image:""}));
+  const rows = tab==="pop"
+    ? events.map((e)=>({title:e.title,sub:[e.city,mounted?time(e.start_at,e.timezone):""].filter(Boolean).join(" · "),href:`/events/${e.slug}`,day:mounted?dateParts(e.start_at,e.timezone).day:"",month:mounted?dateParts(e.start_at,e.timezone).month:"",category:"",image:e.image_url||""}))
+    : categories.map((category)=>({title:t(category.key),sub:"Pogledaj događaje",href:`/search?category=${encodeURIComponent(category.name==="Noćni život"?"nightlife":category.name.toLowerCase())}`,day:"",month:"",category:category.key,image:""}));
   return <>
     <div className="be-c-tabs" role="tablist" aria-label="Istraži događaje">
-      {([{id:"pop",label:"popular"},{id:"cat",label:"categories"},{id:"city",label:"cities"}] as const).map(x=><button key={x.id} type="button" role="tab" data-tab={x.id} aria-selected={tab===x.id} onClick={()=>setTab(x.id)}>
-        <span>{x.id==="pop"?"♨":x.id==="cat"?"▱":"⌖"}</span><T k={x.label}/>
+      {([{id:"pop",label:"popular"},{id:"cat",label:"categories"}] as const).map(x=><button key={x.id} type="button" role="tab" data-tab={x.id} aria-selected={tab===x.id} onClick={()=>setTab(x.id)}>
+        <span>{x.id==="pop"?"♨":"▱"}</span><T k={x.label}/>
       </button>)}
     </div>
-    <p className="be-c-tab-description">{tab==="pop"?<T k="chooseNext"/>:tab==="cat"?<T k="whatMoves"/>:<T k="chooseCity"/>}</p>
+    <p className="be-c-tab-description">{tab==="pop"?<T k="chooseNext"/>:<T k="whatMoves"/>}</p>
     <div className="be-c-list" role="tabpanel">
-      {rows.slice(0,tab==="pop"?6:tab==="cat"?6:5).map((row,i)=><Link href={row.href} className="be-c-list-card" key={row.href}>
+      {rows.slice(0,6).map((row,i)=><Link href={row.href} className="be-c-list-card" key={row.href}>
         {row.image ? <span className="be-c-list-thumb"><SafeEventImage src={row.image} title={row.title}/></span> : <span className={`be-c-date ${row.category?"be-c-date-category":""}`} style={{background:colors[i%colors.length]}}>
           {row.category?<CategoryMotion type={row.category}/>:<><strong>{row.day}</strong>{row.month&&<small>{row.month}</small>}</>}
         </span>}

@@ -139,7 +139,7 @@ function SearchContent() {
           </button>
         </form>
         <div className="be-c-search-results-heading">
-          <h2><T k="results"/></h2>
+          <h2>{(queryParam.trim() || cityParam.trim() || categorySlug) ? <T k="results"/> : <T k="events"/>}</h2>
           {(loading || (categorySlug && !categoriesLoaded)) && <span><T k="loading"/></span>}
         </div>
         {categoriesError && <p className="be-c-search-error">Nije moguće učitati kategorije. Pokušaj ponovo kasnije.</p>}

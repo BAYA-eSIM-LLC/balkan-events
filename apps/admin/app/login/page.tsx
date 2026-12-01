@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { setTokens } from '@/lib/auth';
 export default function AdminLoginPage() {
  const params=useSearchParams(); const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[code,setCode]=useState(''),[mfaToken,setMfaToken]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);

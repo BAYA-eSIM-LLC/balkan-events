@@ -16,24 +16,57 @@ type OrderInfo = {
 function CheckoutInner() {
   const params = useSearchParams();
   const orderId = params.get('order');
+  const returnedFromStripe = params.get('paid') === '1';
   const [orderInfo, setOrderInfo] = useState<OrderInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
+  const [checkingPayment, setCheckingPayment] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
     if (!orderId) {
       setError('Nedostaje broj narudžbe.');
       setLoading(false);
       return;
     }
-    adminFetch(`/payments/status/${encodeURIComponent(orderId)}`)
-      .then((data: OrderInfo) => { if (active) setOrderInfo(data); })
-      .catch((e: Error) => { if (active) setError(e.message || 'Ne mogu učitati rezervaciju.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [orderId]);
+
+    const loadStatus = async () => {
+      try {
+        const data: OrderInfo = await adminFetch(`/payments/status/${encodeURIComponent(orderId)}`);
+        if (!active) return;
+        setOrderInfo(data);
+        if (returnedFromStripe && data.status !== 'paid' && attempts < 15) {
+          setCheckingPayment(true);
+          attempts += 1;
+          timer = setTimeout(loadStatus, 2000);
+        } else {
+          setCheckingPayment(false);
+        }
+      } catch (e) {
+        if (!active) return;
+        if (returnedFromStripe && attempts < 15) {
+          setCheckingPayment(true);
+          attempts += 1;
+          timer = setTimeout(loadStatus, 2000);
+        } else {
+          setCheckingPayment(false);
+          setError(e instanceof Error ? e.message : 'Ne mogu učitati rezervaciju.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadStatus();
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
+  }, [orderId, returnedFromStripe]);
 
   const isReserved = orderInfo?.status === 'reserved';
   const paid = orderInfo?.status === 'paid';
@@ -63,6 +96,13 @@ function CheckoutInner() {
 
         {loading && <p className="text-sm text-zinc-500 py-4">Učitavanje rezervacije…</p>}
         {error && <div role="alert" className="rounded-xl bg-red-50 text-red-700 p-4 text-sm mb-5">{error}</div>}
+        {returnedFromStripe && !paid && (
+          <div role="status" aria-live="polite" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 mb-5">
+            {checkingPayment
+              ? 'Provjeravamo potvrdu uplate. Molimo nemojte zatvarati ovu stranicu.'
+              : 'Potvrda uplate još nije stigla. Nemojte ponavljati plaćanje; provjerite status ponovo za nekoliko trenutaka.'}
+          </div>
+        )}
 
         {orderInfo && (
           <div className="rounded-2xl bg-zinc-50 p-5 space-y-3 mb-5">
@@ -89,7 +129,7 @@ function CheckoutInner() {
         {paid && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">Uplata je potvrđena. QR ulaznice možete pronaći u rubrici Moje ulaznice.</div>}
 
         <div className="mt-6 flex flex-col gap-3">
-          {isReserved && <button type="button" onClick={startPayment} disabled={paying} className="w-full rounded-xl bg-[#8F3D08] text-white py-3 font-semibold disabled:opacity-50">
+          {isReserved && !returnedFromStripe && <button type="button" onClick={startPayment} disabled={paying} className="w-full rounded-xl bg-[#8F3D08] text-white py-3 font-semibold disabled:opacity-50">
             {paying ? 'Preusmjeravanje na sigurno plaćanje…' : 'Nastavi na plaćanje karticom'}
           </button>}
           <Link href="/search" className="w-full text-center rounded-xl border border-zinc-200 py-3 font-semibold text-zinc-800 hover:bg-zinc-50">

@@ -1469,3 +1469,39 @@ body .be-c-home-bottom-nav.is-hidden {
     margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+
+/* Search event cards: refined fallback when an organizer has not uploaded a poster */
+.be-c-search-result-placeholder {
+  position: relative;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid rgba(143,61,8,.16);
+  background:
+    radial-gradient(circle at 78% 18%, rgba(240,140,70,.42), transparent 36%),
+    linear-gradient(145deg, #8F3D08 0%, #5B3329 58%, #342522 100%);
+  color: #fff7ef;
+}
+.be-c-search-result-placeholder::after {
+  position: absolute;
+  right: -13px;
+  bottom: -19px;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 50%;
+  content: "";
+}
+.be-c-search-result-placeholder svg {
+  width: 29px;
+  height: 29px;
+  flex: none;
+  color: #fff7ef;
+}
+.be-c-search-result-placeholder-label {
+  color: rgba(255,247,239,.88);
+  font-size: 6px;
+  font-weight: 900;
+  letter-spacing: .09em;
+}

@@ -8,6 +8,8 @@ from app.database import get_db
 from app.deps import get_current_user, require_role, get_org_member
 from app.models.user import User, UserRole
 from app.models.event import Event, EventStatus
+from app.models.ticket import TicketType
+from app.models.inventory import TicketInventory
 from app.models.organization import OrganizationMember
 from app.models.venue import Venue
 from app.models.performer import Performer, EventPerformer, EventSchedule
@@ -118,6 +120,51 @@ async def get_by_slug(slug: str, db: AsyncSession = Depends(get_db)):
     if not e or e.status not in (EventStatus.PUBLISHED.value,):
         raise HTTPException(status_code=404, detail="Event not found")
     return event_to_public(e)
+
+@public.get("/{event_id}/ticket-types")
+async def event_ticket_types(event_id: int, db: AsyncSession = Depends(get_db)):
+    """Return currently sellable ticket types for a published event.
+
+    Inventory rows are authoritative when present; legacy ticket-type counters
+    remain a read-only fallback for older records that predate inventory setup.
+    """
+    event = await db.get(Event, event_id)
+    if not event or event.status != EventStatus.PUBLISHED.value:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    now = datetime.utcnow()
+    result = await db.execute(
+        select(TicketType, TicketInventory)
+        .outerjoin(TicketInventory, TicketInventory.ticket_type_id == TicketType.id)
+        .where(
+            TicketType.event_id == event_id,
+            TicketType.is_active.is_(True),
+            or_(TicketType.sale_start.is_(None), TicketType.sale_start <= now),
+            or_(TicketType.sale_end.is_(None), TicketType.sale_end >= now),
+        )
+        .order_by(TicketType.price, TicketType.id)
+    )
+
+    ticket_types = []
+    for ticket_type, inventory in result.all():
+        available = (
+            inventory.available
+            if inventory is not None
+            else ticket_type.quantity_total - ticket_type.quantity_sold - ticket_type.quantity_reserved
+        )
+        if available <= 0:
+            continue
+        ticket_types.append({
+            "id": ticket_type.id,
+            "event_id": ticket_type.event_id,
+            "name": ticket_type.name,
+            "description": ticket_type.description,
+            "price": str(ticket_type.price),
+            "currency": ticket_type.currency,
+            "available": available,
+        })
+    return ticket_types
+
 
 @public.get("/{event_id}")
 async def get_event(event_id: int, db: AsyncSession = Depends(get_db)):

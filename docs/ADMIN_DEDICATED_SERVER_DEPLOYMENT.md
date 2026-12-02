@@ -83,7 +83,7 @@ Validate with `nginx -t` and reload Nginx only after confirming the hostname/ser
 
 ## Deploy
 
-After the server prerequisites and all four secrets are verified, run GitHub Actions → **Deploy BALKAN EVENTS Admin to dedicated Hetzner server** → Run workflow.
+After the server prerequisites and all five secrets are verified (`ADMIN_DEPLOY_HOST`, `ADMIN_DEPLOY_USER`, `ADMIN_DEPLOY_KEY`, `ADMIN_DEPLOY_FINGERPRINT`, and `ADMIN_API_URL`), and after the approved release has been merged to protected `main`, run GitHub Actions → **Deploy BALKAN EVENTS Admin to dedicated Hetzner server** → Run workflow. The workflow rejects any ref other than `main` and rejects any deployment host other than `2.29.199.6`.
 
 The workflow is manual only. It first verifies the gateway Docker network exists, then builds and replaces only the `balkan-events-admin` container, attaches it to that network with alias `balkan-events-admin`, and checks `/login` returns HTTP 200. It does not deploy the API or modify the database, Redis, Stripe or public website.
 

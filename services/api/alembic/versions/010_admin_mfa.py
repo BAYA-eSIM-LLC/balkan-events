@@ -21,6 +21,8 @@ def upgrade():
         sa.Column("created_at", sa.DateTime(), nullable=False, server_default=sa.func.now()),
         sa.Column("updated_at", sa.DateTime(), nullable=False, server_default=sa.func.now()),
     )
+    op.add_column("refresh_tokens", sa.Column("admin_mfa_verified", sa.Boolean(), nullable=False, server_default=sa.false()))
 
 def downgrade():
+    op.drop_column("refresh_tokens", "admin_mfa_verified")
     op.drop_table("admin_mfa_credentials")

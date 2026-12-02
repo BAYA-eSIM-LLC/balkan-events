@@ -1,0 +1,41 @@
+# Isolated Admin UI smoke-test overlay.
+# Reuses ONLY the existing disposable admin-test API and gateway Docker networks.
+# Does not replace the existing test web container or modify any live service.
+services:
+  admin-test-ui:
+    container_name: balkan-admin-test-admin-ui
+    build:
+      context: ../../apps/admin
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      # This hostname is the existing disposable test API container, not live_api.
+      ADMIN_API_URL: http://balkan-admin-test-api-1:8000
+    ports:
+      - "127.0.0.1:13100:3000"
+    networks:
+      admin_test:
+        aliases:
+          - balkan-events-admin-test
+      admin_gateway:
+        aliases:
+          - balkan-events-admin-test
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+networks:
+  admin_test:
+    external: true
+    name: balkan-admin-test_default
+  admin_gateway:
+    external: true
+    name: balkan-admin-gateway_admin_net

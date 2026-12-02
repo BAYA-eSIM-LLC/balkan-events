@@ -209,6 +209,8 @@ async def reset_admin_mfa(
     current_user: User = Depends(require_role(UserRole.SUPERADMIN)),
     db: AsyncSession = Depends(get_db),
 ):
+    attempt_key = _attempt_key(current_user.email, request)
+    await _check_rate_limit(db, attempt_key)
     if data.target_user_id == current_user.id:
         raise HTTPException(status_code=400, detail="A Super Admin cannot reset their own MFA")
     target = await db.get(User, data.target_user_id)
@@ -223,6 +225,7 @@ async def reset_admin_mfa(
         raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
     matched_step = _matched_totp_step(own_secret, data.code)
     if matched_step is None:
+        await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Invalid step-up verification code")
     consumed_step = await db.execute(
         update(AdminMFACredential)
@@ -235,6 +238,7 @@ async def reset_admin_mfa(
     )
     if consumed_step.rowcount != 1:
         await db.rollback()
+        await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Verification code has already been used")
     await db.execute(delete(AdminMFARecoveryCode).where(AdminMFARecoveryCode.user_id == target.id))
     await db.execute(delete(AdminMFACredential).where(AdminMFACredential.user_id == target.id))
@@ -252,4 +256,5 @@ async def reset_admin_mfa(
         ip_address=request.client.host if request.client else None,
     ))
     await db.commit()
+    await _clear_attempts(db, attempt_key)
     return {"mfa_reset": True, "target_user_id": target.id, "message": "Admin MFA reset. The administrator must enroll again."}

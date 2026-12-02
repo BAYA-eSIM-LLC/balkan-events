@@ -1,5 +1,6 @@
 import time
 import hashlib
+import secrets
 from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
@@ -12,7 +13,7 @@ import pyotp
 from app.config import settings
 from app.database import get_db
 from app.models.user import User, ADMIN_ROLES
-from app.models.admin_mfa import AdminMFACredential, AdminAuthAttempt
+from app.models.admin_mfa import AdminMFACredential, AdminAuthAttempt, AdminMFARecoveryCode
 from app.security import verify_password
 from app.routers.auth import _issue_tokens, TokenResponse
 
@@ -122,9 +123,22 @@ async def enroll_verify(data: AdminEnrollVerify, request: Request, db: AsyncSess
         raise HTTPException(status_code=401, detail="Invalid verification code")
     credential.is_enabled = True
     credential.last_totp_step = matched_step
+    recovery_codes = [secrets.token_hex(6).upper() for _ in range(10)]
+    await db.execute(delete(AdminMFARecoveryCode).where(AdminMFARecoveryCode.user_id == user.id))
+    db.add_all([
+        AdminMFARecoveryCode(
+            user_id=user.id,
+            code_hash=hashlib.sha256(code.encode("ascii")).hexdigest(),
+        )
+        for code in recovery_codes
+    ])
     await db.commit()
     await _clear_attempts(db, attempt_key)
-    return {"mfa_enabled": True, "message": "MFA je uspješno aktiviran."}
+    return {
+        "mfa_enabled": True,
+        "recovery_codes": [f"{code[:4]}-{code[4:8]}-{code[8:]}" for code in recovery_codes],
+        "message": "MFA je aktiviran. Recovery kodove sačuvajte izvan ovog uređaja; prikazuju se samo jednom.",
+    }
 
 @router.post("/login", response_model=TokenResponse)
 async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Depends(get_db)):
@@ -136,27 +150,44 @@ async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Dep
         secret = _fernet().decrypt(credential.secret_encrypted.encode()).decode()
     except (InvalidToken, ValueError):
         raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
-    if not data.code:
+    if bool(data.code) == bool(data.recovery_code):
         await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
-    matched_step = _matched_totp_step(secret, data.code)
-    if matched_step is None:
-        await _record_failed_attempt(db, attempt_key)
-        raise HTTPException(status_code=401, detail="Invalid administrator credentials")
-    # Atomic compare-and-set prevents reuse of the same time-based code across concurrent requests.
-    result = await db.execute(
-        update(AdminMFACredential)
-        .where(
-            AdminMFACredential.user_id == user.id,
-            AdminMFACredential.is_enabled.is_(True),
-            AdminMFACredential.last_totp_step < matched_step,
+
+    if data.recovery_code:
+        normalized_code = data.recovery_code.replace("-", "").upper()
+        code_hash = hashlib.sha256(normalized_code.encode("ascii")).hexdigest()
+        consumed = await db.execute(
+            delete(AdminMFARecoveryCode)
+            .where(
+                AdminMFARecoveryCode.user_id == user.id,
+                AdminMFARecoveryCode.code_hash == code_hash,
+            )
+            .returning(AdminMFARecoveryCode.code_hash)
         )
-        .values(last_totp_step=matched_step, updated_at=datetime.utcnow())
-    )
-    if result.rowcount != 1:
-        await db.rollback()
-        await _record_failed_attempt(db, attempt_key)
-        raise HTTPException(status_code=401, detail="Invalid administrator credentials")
+        if consumed.scalar_one_or_none() is None:
+            await db.rollback()
+            await _record_failed_attempt(db, attempt_key)
+            raise HTTPException(status_code=401, detail="Invalid administrator credentials")
+    else:
+        matched_step = _matched_totp_step(secret, data.code)
+        if matched_step is None:
+            await _record_failed_attempt(db, attempt_key)
+            raise HTTPException(status_code=401, detail="Invalid administrator credentials")
+        # Atomic compare-and-set prevents reuse of the same time-based code across concurrent requests.
+        result = await db.execute(
+            update(AdminMFACredential)
+            .where(
+                AdminMFACredential.user_id == user.id,
+                AdminMFACredential.is_enabled.is_(True),
+                AdminMFACredential.last_totp_step < matched_step,
+            )
+            .values(last_totp_step=matched_step, updated_at=datetime.utcnow())
+        )
+        if result.rowcount != 1:
+            await db.rollback()
+            await _record_failed_attempt(db, attempt_key)
+            raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     await db.commit()
     await _clear_attempts(db, attempt_key)
     return await _issue_tokens(user, db, admin_mfa_verified=True)

@@ -1,5 +1,14 @@
 from pydantic_settings import BaseSettings
 
+
+def parse_cors_origins(value: str) -> list[str]:
+    """Parse the comma-separated CORS allowlist without silently accepting an empty value."""
+    origins = [origin.strip().rstrip("/") for origin in value.split(",") if origin.strip()]
+    if not origins:
+        raise ValueError("CORS_ORIGINS must contain at least one allowed origin")
+    return origins
+
+
 class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+asyncpg://balkan:balkan@postgres:5432/balkan_events"
     SECRET_KEY: str = "change-me-in-production"
@@ -11,5 +20,6 @@ class Settings(BaseSettings):
 
     class Config:
         env_file = ".env"
+
 
 settings = Settings()

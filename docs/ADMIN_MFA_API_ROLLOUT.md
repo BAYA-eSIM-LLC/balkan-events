@@ -13,7 +13,10 @@ Date: 2026-12-02
 - The existing `/auth/login` endpoint rejects Admin-role accounts; non-admin login behavior is unchanged.
 - Refresh-token rows record whether the session was issued after MFA. Legacy password-only Admin refresh tokens are rejected after the migration.
 - Failed Admin authentication attempts are tracked in PostgreSQL and limited to 8 per 15-minute window per normalized email and client IP pair.
-- Admin login UI supports MFA enrollment and code entry.
+- Enrollment creates ten one-time recovery codes; only SHA-256 hashes are stored and each code is atomically consumed once.
+- Admin login UI displays recovery codes once and supports recovery-code login.
+- Every Admin API request requires an MFA-proven access token and an active MFA credential; resetting MFA invalidates existing Admin access tokens.
+- Super Admin MFA reset requires a fresh one-time TOTP step-up code, a reason, writes an audit-log entry, removes the target credential and recovery codes, and revokes the target refresh sessions.
 
 ## Required configuration
 
@@ -32,19 +35,20 @@ The current production Compose configuration does not declare this variable. Do 
 - No recovery codes or self-service lost-device recovery flow yet.
 - No audited Super Admin MFA reset endpoint yet.
 - Rate limiting currently keys by normalized email plus the direct client IP. Behind a reverse proxy, confirm the API's observed client IP and trusted proxy configuration; do not blindly trust user-supplied forwarded headers.
-- MFA enrollment secret is displayed once to the Admin browser. Production UI should add a deliberate confirmation/backup warning before enabling MFA.
+- MFA enrollment secret is displayed once to the Admin browser. Recovery codes are displayed once after enrollment; the administrator must store them securely before proceeding.
 - Admin tokens still use the existing browser `localStorage` mechanism. This remains an XSS exposure; a Secure, HttpOnly, SameSite cookie/BFF migration with CSRF protection is a separate required security decision.
 - Shared API CORS still uses the existing broad configuration and must be replaced with an explicit environment-specific allowlist before production approval.
-- Existing Admin access tokens remain valid until expiry after deployment. Admin refresh tokens issued before MFA are marked unverified by the migration and cannot refresh; coordinate a controlled Admin re-login after MFA enrollment.
+- Legacy Admin access tokens without the MFA claim are rejected. Admin access tokens are also rejected immediately if the active MFA credential is removed. Admin refresh tokens issued before MFA are marked unverified by the migration and cannot refresh; coordinate a controlled Admin re-login after MFA enrollment.
 
 ## Validation required
 
-1. Run Alembic upgrade and downgrade against a disposable PostgreSQL database.
+1. Run Alembic upgrade through revision 011 and downgrade to 009, then re-upgrade, against a disposable PostgreSQL database.
 2. Run the full backend test suite, including `test_admin_auth_mfa.py`.
 3. Run Admin TypeScript and production build.
 4. Verify normal USER and ORGANIZER login, refresh, and logout remain unchanged.
 5. Verify Admin password-only login and legacy Admin refresh are rejected.
-6. Verify MFA enrollment, valid login, invalid code, replay, inactive account, and rate limiting.
+6. Verify MFA enrollment, recovery-code display and one-time consumption, valid login, invalid code, TOTP replay, inactive account, and rate limiting.
+7. Verify Super Admin step-up reset, audit-log record, refresh-token revocation, and immediate rejection of the target Admin access token.
 7. Test with multiple API workers to confirm PostgreSQL-backed rate limiting and TOTP replay prevention.
 8. Stage on a separate hostname and disposable database before any production migration.
 

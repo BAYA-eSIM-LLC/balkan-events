@@ -83,12 +83,32 @@ jobs:
               docker rm -f "$CONTAINER"
             fi
 
-            docker run -d --name "$CONTAINER" --restart unless-stopped \
+            rollback_admin() {
+              echo "Admin release failed; removing the failed container..."
+              docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+              if [ -n "$OLD_IMAGE_ID" ]; then
+                echo "Restoring previous admin image..."
+                docker run -d --name "$CONTAINER" --restart unless-stopped \
+                  --label com.balkanevents.service=admin \
+                  --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
+                  -p 127.0.0.1:3100:3000 \
+                  -e NODE_ENV=production \
+                  "$OLD_IMAGE_ID"
+                echo "Previous Admin image has been restored."
+              else
+                echo "No previous Admin image exists; this was the first deployment."
+              fi
+            }
+
+            if ! docker run -d --name "$CONTAINER" --restart unless-stopped \
               --label com.balkanevents.service=admin \
               --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
               -p 127.0.0.1:3100:3000 \
               -e NODE_ENV=production \
-              "$IMAGE"
+              "$IMAGE"; then
+              rollback_admin
+              exit 1
+            fi
 
             HEALTH_OK=0
             for attempt in $(seq 1 30); do
@@ -101,17 +121,7 @@ jobs:
 
             if [ "$HEALTH_OK" -ne 1 ]; then
               docker logs --tail 200 "$CONTAINER" || true
-              docker rm -f "$CONTAINER" || true
-              if [ -n "$OLD_IMAGE_ID" ]; then
-                echo "Restoring previous admin image..."
-                docker run -d --name "$CONTAINER" --restart unless-stopped \
-                  --label com.balkanevents.service=admin \
-                  --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
-                  -p 127.0.0.1:3100:3000 \
-                  -e NODE_ENV=production \
-                  "$OLD_IMAGE_ID"
-              fi
-              echo "Admin deployment failed; previous container image rollback attempted."
+              rollback_admin
               exit 1
             fi
 

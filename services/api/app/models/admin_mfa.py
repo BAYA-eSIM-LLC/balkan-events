@@ -10,3 +10,9 @@ class AdminMFACredential(Base):
     last_totp_step = Column(BigInteger, nullable=False, default=-1, server_default="-1")
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class AdminAuthAttempt(Base):
+    __tablename__ = "admin_auth_attempts"
+    key_hash = Column(String(64), primary_key=True)
+    window_started_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    attempts = Column(Integer, nullable=False, default=0)

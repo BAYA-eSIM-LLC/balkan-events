@@ -83,7 +83,7 @@ async def test_admin_notes_crud(client: AsyncClient, db_session, monkeypatch):
     r = await client.post("/admin/notes?entity_type=user&entity_id=1&note=Internal+note", headers=headers)
     assert r.status_code == 200
     nid = r.json()["id"]
-    r2 = await client.get("/admin/notes?entity_type=user&entity_id=1", headers=auth_header(admin))
+    r2 = await client.get("/admin/notes?entity_type=user&entity_id=1", headers=headers)
     assert r2.status_code == 200
     assert r2.json()["total"] >= 1
     r3 = await client.patch(f"/admin/notes/{nid}?note=Updated", headers=auth_header(admin))

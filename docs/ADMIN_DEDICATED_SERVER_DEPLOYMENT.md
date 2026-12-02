@@ -52,6 +52,7 @@ Configure these repository secrets before running the manual workflow:
 - `ADMIN_DEPLOY_USER`: SSH deployment user on that server
 - `ADMIN_DEPLOY_KEY`: private SSH key for that user
 - `ADMIN_DEPLOY_FINGERPRINT`: verified SHA256 fingerprint of the server's SSH host key (Ed25519)
+- `ADMIN_API_URL`: explicit server-side API base URL, e.g. `https://balkanevents.org/api` for production; use the separate staging API URL for staging, never point staging at production by accident
 
 Do not copy the public web/API `DEPLOY_*` secrets unless the infrastructure owner confirms that the same host is intentionally used. Do not place secrets in repository variables or source files.
 

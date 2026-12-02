@@ -12,7 +12,10 @@ import pyotp
 
 from app.config import settings
 from app.database import get_db
-from app.models.user import User, ADMIN_ROLES
+from app.models.user import User, UserRole, ADMIN_ROLES
+from app.models.refresh_token import RefreshToken
+from app.models.audit import AuditLog
+from app.deps import require_role
 from app.models.admin_mfa import AdminMFACredential, AdminAuthAttempt, AdminMFARecoveryCode
 from app.security import verify_password
 from app.routers.auth import _issue_tokens, TokenResponse
@@ -29,6 +32,11 @@ class AdminEnrollVerify(AdminCredentials):
 class AdminLogin(AdminCredentials):
     code: str | None = Field(default=None, pattern=r"^\d{6}$")
     recovery_code: str | None = Field(default=None, pattern=r"^[A-F0-9]{4}(-[A-F0-9]{4}){2}$")
+
+class AdminMFAReset(BaseModel):
+    target_user_id: int
+    code: str = Field(pattern=r"^\\d{6}$")
+    reason: str = Field(min_length=12, max_length=500)
 
 def _fernet() -> Fernet:
     key = settings.ADMIN_MFA_ENCRYPTION_KEY
@@ -192,3 +200,56 @@ async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Dep
     await db.commit()
     await _clear_attempts(db, attempt_key)
     return await _issue_tokens(user, db, admin_mfa_verified=True)
+
+
+@router.post("/reset")
+async def reset_admin_mfa(
+    data: AdminMFAReset,
+    request: Request,
+    current_user: User = Depends(require_role(UserRole.SUPERADMIN)),
+    db: AsyncSession = Depends(get_db),
+):
+    if data.target_user_id == current_user.id:
+        raise HTTPException(status_code=400, detail="A Super Admin cannot reset their own MFA")
+    target = await db.get(User, data.target_user_id)
+    if not target or not target.is_active or target.role not in ADMIN_ROLES:
+        raise HTTPException(status_code=404, detail="Target administrator not found")
+    own_credential = await db.get(AdminMFACredential, current_user.id)
+    if not own_credential or not own_credential.is_enabled:
+        raise HTTPException(status_code=403, detail="Super Admin MFA is required")
+    try:
+        own_secret = _fernet().decrypt(own_credential.secret_encrypted.encode()).decode()
+    except (InvalidToken, ValueError):
+        raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
+    matched_step = _matched_totp_step(own_secret, data.code)
+    if matched_step is None:
+        raise HTTPException(status_code=401, detail="Invalid step-up verification code")
+    consumed_step = await db.execute(
+        update(AdminMFACredential)
+        .where(
+            AdminMFACredential.user_id == current_user.id,
+            AdminMFACredential.is_enabled.is_(True),
+            AdminMFACredential.last_totp_step < matched_step,
+        )
+        .values(last_totp_step=matched_step, updated_at=datetime.utcnow())
+    )
+    if consumed_step.rowcount != 1:
+        await db.rollback()
+        raise HTTPException(status_code=401, detail="Verification code has already been used")
+    await db.execute(delete(AdminMFARecoveryCode).where(AdminMFARecoveryCode.user_id == target.id))
+    await db.execute(delete(AdminMFACredential).where(AdminMFACredential.user_id == target.id))
+    await db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == target.id, RefreshToken.is_revoked.is_(False))
+        .values(is_revoked=True)
+    )
+    db.add(AuditLog(
+        user_id=current_user.id,
+        action="admin_mfa_reset",
+        entity_type="user",
+        entity_id=target.id,
+        details={"target_email": target.email, "reason": data.reason.strip()},
+        ip_address=request.client.host if request.client else None,
+    ))
+    await db.commit()
+    return {"mfa_reset": True, "target_user_id": target.id, "message": "Admin MFA reset. The administrator must enroll again."}

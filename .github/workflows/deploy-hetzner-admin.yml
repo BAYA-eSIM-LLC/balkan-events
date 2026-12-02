@@ -62,6 +62,8 @@ jobs:
 
       - name: Build and start admin container only
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          ADMIN_API_URL: ${{ secrets.ADMIN_API_URL }}
         with:
           host: ${{ secrets.ADMIN_DEPLOY_HOST }}
           username: ${{ secrets.ADMIN_DEPLOY_USER }}

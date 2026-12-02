@@ -32,8 +32,7 @@ The current production Compose configuration does not declare this variable. Do 
 
 ## Important limitations before production approval
 
-- No recovery codes or self-service lost-device recovery flow yet.
-- No audited Super Admin MFA reset endpoint yet.
+- Recovery codes are one-time emergency login credentials; users must store them securely. There is no self-service MFA reset. A different Super Admin must perform the audited reset.
 - Rate limiting currently keys by normalized email plus the direct client IP. Behind a reverse proxy, confirm the API's observed client IP and trusted proxy configuration; do not blindly trust user-supplied forwarded headers.
 - MFA enrollment secret is displayed once to the Admin browser. Recovery codes are displayed once after enrollment; the administrator must store them securely before proceeding.
 - Admin tokens still use the existing browser `localStorage` mechanism. This remains an XSS exposure; a Secure, HttpOnly, SameSite cookie/BFF migration with CSRF protection is a separate required security decision.
@@ -49,8 +48,8 @@ The current production Compose configuration does not declare this variable. Do 
 5. Verify Admin password-only login and legacy Admin refresh are rejected.
 6. Verify MFA enrollment, recovery-code display and one-time consumption, valid login, invalid code, TOTP replay, inactive account, and rate limiting.
 7. Verify Super Admin step-up reset, audit-log record, refresh-token revocation, and immediate rejection of the target Admin access token.
-7. Test with multiple API workers to confirm PostgreSQL-backed rate limiting and TOTP replay prevention.
-8. Stage on a separate hostname and disposable database before any production migration.
+8. Test with multiple API workers to confirm PostgreSQL-backed rate limiting, TOTP replay prevention, and one-time recovery-code consumption.
+9. Stage on a separate hostname and disposable database before any production migration.
 
 ## Production guardrails
 

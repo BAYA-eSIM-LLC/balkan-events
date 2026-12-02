@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const API_BASE = (process.env.ADMIN_API_URL || process.env.NEXT_PUBLIC_API_URL || 'https://balkanevents.org/api').replace(/\\/$/, '');
+const API_BASE = (process.env.ADMIN_API_URL || process.env.NEXT_PUBLIC_API_URL || 'https://balkanevents.org/api').replace(/\\/+$/, '');
 const ACCESS_COOKIE = 'be_admin_access';
 const REFRESH_COOKIE = 'be_admin_refresh';
 const CSRF_COOKIE = 'be_admin_csrf';

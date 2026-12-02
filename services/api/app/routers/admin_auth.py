@@ -72,7 +72,6 @@ async def _record_failed_attempt(db: AsyncSession, key: str):
     )
     await db.execute(stmt)
     await db.commit()
-    await _check_rate_limit(db, key)
 
 async def _clear_attempts(db: AsyncSession, key: str):
     await db.execute(delete(AdminAuthAttempt).where(AdminAuthAttempt.key_hash == key))

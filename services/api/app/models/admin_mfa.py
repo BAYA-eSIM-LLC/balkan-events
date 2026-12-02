@@ -16,3 +16,9 @@ class AdminAuthAttempt(Base):
     key_hash = Column(String(64), primary_key=True)
     window_started_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     attempts = Column(Integer, nullable=False, default=0)
+
+class AdminMFARecoveryCode(Base):
+    __tablename__ = "admin_mfa_recovery_codes"
+    code_hash = Column(String(64), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

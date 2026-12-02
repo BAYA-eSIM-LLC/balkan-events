@@ -1,7 +1,6 @@
-import hashlib
 import time
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -89,7 +88,7 @@ async def enroll_verify(data: AdminEnrollVerify, db: AsyncSession = Depends(get_
     return {"mfa_enabled": True, "message": "MFA je uspješno aktiviran."}
 
 @router.post("/login", response_model=TokenResponse)
-async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Depends(get_db)):
+async def admin_login(data: AdminLogin, db: AsyncSession = Depends(get_db)):
     user = await _admin_for_credentials(data, db)
     credential = await db.get(AdminMFACredential, user.id)
     if not credential or not credential.is_enabled:
@@ -115,4 +114,4 @@ async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Dep
         await db.rollback()
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     await db.commit()
-    return await _issue_tokens(user, db)
+    return await _issue_tokens(user, db, admin_mfa_verified=True)

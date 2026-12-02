@@ -26,6 +26,24 @@ Read-only checks on the dedicated host confirmed:
 
 These observations are read-only and do not authorize changing the gateway, test stack, public web, API, database, Redis, or Stripe. **Deployment is not ready yet.** Before public Admin cutover, independently verify the SSH host fingerprint in Hetzner Console, confirm the deployment user and repository secrets, and plan a narrowly scoped change to the existing `admin.balkanevents.org` virtual host only. Preserve the public `balkanevents.org` virtual host and all existing test containers. After the Admin container is healthy, change only the Admin vhost root proxy to `http://balkan-events-admin:3000`, run `nginx -t`, then reload the gateway Nginx container and verify the Admin login page and public storefront separately. Do not point the Admin vhost at `127.0.0.1:3100` from inside Nginx; that loopback belongs to the host, not the Nginx container.
 
+## Admin authentication security review (2026-12-02)
+
+The Admin frontend currently authenticates through the shared production API:
+
+- `POST /auth/login` issues access and refresh tokens after password verification.
+- `GET /admin/me` verifies that the authenticated account has one of the configured Admin roles.
+- The shared API's current-user dependency rejects inactive accounts.
+- Refresh tokens are rotated and logout revokes the supplied refresh token.
+
+**Production security gaps identified in the reviewed code:**
+
+1. No MFA/2FA challenge or verification flow is implemented in the current login endpoint or Admin login page.
+2. No login rate limiting or account lockout is visible in the reviewed authentication router.
+3. Admin tokens are stored in browser `localStorage`, increasing exposure if an XSS vulnerability occurs.
+4. The shared API CORS middleware is configured broadly (`allow_origins=["*"]`, credentials enabled); this is existing shared-API configuration and was not changed as part of the Admin work.
+
+These findings do not prove an exploitable vulnerability by themselves, but they mean the Admin app must not be represented as having MFA or hardened login protection. **Do not treat production Admin cutover as security-approved until an explicit mitigation decision is made.** Preferred follow-up is to design MFA and login rate limiting with tests and a migration plan, while preserving compatibility for public users; do not make an unreviewed change to the shared production authentication flow. Consider an HttpOnly, Secure, SameSite cookie session design for the Admin origin as a separate security improvement.
+
 ## Required GitHub Actions secrets
 
 Configure these repository secrets before running the manual workflow:

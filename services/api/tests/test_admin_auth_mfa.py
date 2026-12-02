@@ -1,9 +1,11 @@
 import pytest
 from cryptography.fernet import Fernet
 from httpx import AsyncClient
+from datetime import datetime, timedelta
 from app.config import settings
 from app.models.user import User, UserRole
-from app.security import hash_password
+from app.models.refresh_token import RefreshToken
+from app.security import hash_password, create_refresh_token, hash_refresh_token
 
 @pytest.mark.asyncio
 async def test_admin_password_only_login_is_blocked(client: AsyncClient, db_session):
@@ -58,5 +60,37 @@ async def test_admin_mfa_enrollment_and_login_are_server_enforced(
     assert login.json()["access_token"]
     assert login.json()["refresh_token"]
 
+    refreshed = await client.post("/auth/refresh", json={"refresh_token": login.json()["refresh_token"]})
+    assert refreshed.status_code == 200
+    assert refreshed.json()["access_token"]
+    assert refreshed.json()["refresh_token"]
+
     replay = await client.post("/admin/auth/login", json={**credentials, "code": "654321"})
     assert replay.status_code == 401
+
+@pytest.mark.asyncio
+async def test_legacy_admin_refresh_token_is_rejected_and_revoked(client: AsyncClient, db_session):
+    admin = User(
+        email="admin-legacy-refresh@example.com",
+        password_hash=hash_password("strong-password-123"),
+        role=UserRole.ADMIN.value,
+        is_active=True,
+    )
+    db_session.add(admin)
+    await db_session.commit()
+    raw_refresh, token_hash = create_refresh_token()
+    db_session.add(RefreshToken(
+        user_id=admin.id,
+        token_hash=token_hash,
+        expires_at=datetime.utcnow() + timedelta(days=1),
+        admin_mfa_verified=False,
+    ))
+    await db_session.commit()
+
+    response = await client.post("/auth/refresh", json={"refresh_token": raw_refresh})
+    assert response.status_code == 401
+    assert "MFA" in response.json()["detail"]
+
+    stored = await db_session.get(RefreshToken, 1)
+    assert stored is not None
+    assert stored.is_revoked is True

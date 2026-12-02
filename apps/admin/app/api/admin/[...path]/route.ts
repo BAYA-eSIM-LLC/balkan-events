@@ -7,6 +7,9 @@ const CSRF_COOKIE = 'be_admin_csrf';
 const ACCESS_MAX_AGE = 30 * 60;
 const REFRESH_MAX_AGE = 7 * 24 * 60 * 60;
 
+function jsonNoStore(body: unknown, status = 200) {
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store, max-age=0' } });
+}
 function cookieOptions(maxAge: number, httpOnly = true) {
   return { httpOnly, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' as const, path: '/api', maxAge };
 }
@@ -53,10 +56,10 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
   const publicEnrollment = upstreamPath === '/admin/auth/enroll/start' || upstreamPath === '/admin/auth/enroll/verify';
 
   if (mutating && !originAllowed(request)) {
-    return NextResponse.json({ detail: 'Origin not allowed' }, { status: 403 });
+    return jsonNoStore({ detail: 'Origin not allowed' }, 403);
   }
   if (mutating && upstreamPath !== '/admin/auth/login' && !publicEnrollment && !csrfAllowed(request)) {
-    return NextResponse.json({ detail: 'CSRF validation failed' }, { status: 403 });
+    return jsonNoStore({ detail: 'CSRF validation failed' }, 403);
   }
 
   if (upstreamPath === '/admin/auth/login' && method === 'POST') {
@@ -67,12 +70,12 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
       body,
     });
     const data = await login.json().catch(() => ({}));
-    if (!login.ok) return NextResponse.json(data, { status: login.status });
+    if (!login.ok) return jsonNoStore(data, login.status);
     if (!data.access_token || !data.refresh_token) {
-      return NextResponse.json({ detail: 'Invalid authentication response' }, { status: 502 });
+      return jsonNoStore({ detail: 'Invalid authentication response' }, 502);
     }
     const csrf = csrfToken();
-    const response = NextResponse.json({ authenticated: true });
+    const response = jsonNoStore({ authenticated: true });
     setSessionCookies(response, data.access_token, data.refresh_token, csrf);
     return response;
   }
@@ -86,7 +89,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
         body: JSON.stringify({ refresh_token: refreshToken }),
       }).catch(() => null);
     }
-    const response = NextResponse.json({ status: 'logged out' });
+    const response = jsonNoStore({ status: 'logged out' });
     clearSessionCookies(response);
     return response;
   }
@@ -105,7 +108,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
   }
 
   if (!access) {
-    const response = NextResponse.json({ detail: 'Not authenticated' }, { status: 401 });
+    const response = jsonNoStore({ detail: 'Not authenticated' }, 401);
     clearSessionCookies(response);
     return response;
   }
@@ -136,6 +139,7 @@ async function proxyWithAccess(request: NextRequest, path: string, access: strin
   const responseHeaders = new Headers();
   const responseType = upstreamResponse.headers.get('content-type');
   if (responseType) responseHeaders.set('content-type', responseType);
+  responseHeaders.set('Cache-Control', 'no-store, max-age=0');
   return new NextResponse(await upstreamResponse.arrayBuffer(), {
     status: upstreamResponse.status,
     headers: responseHeaders,

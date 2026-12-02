@@ -6,7 +6,9 @@
 - Public host: `admin.balkanevents.org` (reuse the existing admin hostname; do not create another)
 - Dedicated Hetzner target: `2.29.199.6` (BALKAN-EVENTS-DEV; configure `ADMIN_DEPLOY_HOST` with this value after confirming the SSH host key)
 - Container: `balkan-events-admin`
-- Local bind: `127.0.0.1:3100 -> container:3000`
+- Docker network: `balkan-admin-gateway_admin_net` (shared with the existing gateway Nginx container)
+- Container DNS alias: `balkan-events-admin:3000`
+- Local bind for host-only health checks: `127.0.0.1:3100 -> container:3000`
 - API: `https://balkanevents.org/api`
 - Authentication and data remain in the existing API/database. The Admin app has no database of its own.
 
@@ -27,7 +29,7 @@ Do not copy the public web/API `DEPLOY_*` secrets unless the infrastructure owne
 2. Install Docker Engine and Docker Compose plugin; the workflow needs Docker access without interactive sudo.
 3. Confirm inbound SSH is restricted to trusted sources.
 4. Configure the existing `admin.balkanevents.org` DNS record to this server.
-5. Configure TLS and the existing Nginx/reverse proxy to forward HTTPS requests for that hostname to `http://127.0.0.1:3100`.
+5. Confirm the existing gateway Docker network `balkan-admin-gateway_admin_net` exists. The deployment attaches the Admin container to this network with DNS alias `balkan-events-admin`. Since Nginx itself runs in a Docker container, do not proxy it to host `127.0.0.1:3100` (that loopback is inside the Nginx container).
 6. Ensure the browser can reach `https://balkanevents.org/api`; the API currently has permissive CORS middleware, but verify the browser preflight/login flow from the admin hostname.
 7. Ensure server firewall exposes only SSH and HTTPS publicly; port 3100 must remain loopback-only.
 
@@ -35,7 +37,7 @@ Example Nginx location inside the existing TLS server block:
 
 ```nginx
 location / {
-    proxy_pass http://127.0.0.1:3100;
+    proxy_pass http://balkan-events-admin:3000;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -50,7 +52,7 @@ Validate with `nginx -t` and reload Nginx only after confirming the hostname/ser
 
 After the server prerequisites and all four secrets are verified, run GitHub Actions → **Deploy BALKAN EVENTS Admin to dedicated Hetzner server** → Run workflow.
 
-The workflow is manual only. It builds and replaces only the `balkan-events-admin` container and checks `/login` returns HTTP 200. It does not deploy the API or modify the database, Redis, Stripe or public website.
+The workflow is manual only. It first verifies the gateway Docker network exists, then builds and replaces only the `balkan-events-admin` container, attaches it to that network with alias `balkan-events-admin`, and checks `/login` returns HTTP 200. It does not deploy the API or modify the database, Redis, Stripe or public website.
 
 ## Post-deploy acceptance checks
 

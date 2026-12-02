@@ -9,6 +9,7 @@ export default function AdminLoginPage() {
   const [recoveryCode,setRecoveryCode]=useState('');
   const [useRecovery,setUseRecovery]=useState(false);
   const [recoveryCodes,setRecoveryCodes]=useState<string[]>([]);
+  const [enrollmentCompleted,setEnrollmentCompleted]=useState(false);
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [enrollment,setEnrollment]=useState<{secret:string;uri:string}|null>(null);
@@ -34,6 +35,7 @@ export default function AdminLoginPage() {
       if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'MFA potvrda nije uspjela.');
       setEnrollmentMode(false); setEnrollment(null); setCode('');
       setRecoveryCodes(Array.isArray(data.recovery_codes)?data.recovery_codes:[]);
+      setEnrollmentCompleted(true);
       setError('');
     } catch(err:any) { setError(err?.message || 'Greška pri potvrdi MFA.'); }
     finally { setBusy(false); }
@@ -72,6 +74,7 @@ export default function AdminLoginPage() {
       <label className="block text-sm text-slate-300">Email<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1220] p-3 text-white"/></label>
       <label className="block text-sm text-slate-300">Lozinka<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1220] p-3 text-white"/></label>
       {enrollmentMode && !enrollment && <div className="rounded-xl border border-amber-300/30 bg-amber-300/10 p-3 text-sm text-amber-100">Za prvi pristup potrebno je aktivirati MFA. Pripremite aplikaciju za autentifikaciju.</div>}
+      {enrollmentCompleted && <p role="status" className="rounded-xl border border-sky-300/30 bg-sky-300/10 p-3 text-sm text-sky-100">MFA je aktiviran. Kod koji ste upravo potvrdili već je iskorišten; pri prijavi pričekajte sljedeći novi šestocifreni kod iz aplikacije.</p>}
       {recoveryCodes.length>0 && <div className="space-y-2 rounded-xl border border-emerald-300/30 bg-emerald-300/10 p-3 text-sm text-emerald-100"><p className="font-semibold">Rezervni kodovi za oporavak — prikazani samo jednom</p><p>Sačuvajte ih na sigurnom mjestu izvan ovog uređaja. Svaki kod se može iskoristiti samo jednom.</p><div className="grid grid-cols-2 gap-2">{recoveryCodes.map(item=><code key={item} className="rounded bg-black/30 p-2 text-center">{item}</code>)}</div><button type="button" onClick={()=>setRecoveryCodes([])} className="text-xs underline">Sačuvao/la sam kodove</button></div>}
       {enrollment && <div className="space-y-2 rounded-xl border border-amber-300/30 bg-amber-300/10 p-3 text-sm text-amber-100"><p className="font-semibold">Dodajte ovaj ključ u aplikaciju za autentifikaciju:</p><code className="block break-all rounded bg-black/30 p-2">{enrollment.secret}</code><a className="underline" href={enrollment.uri}>Otvori MFA URI</a><p>Sačuvajte ključ na sigurnom mjestu. Zatim unesite šestocifreni kod.</p></div>}
       {(enrollment || (!enrollmentMode && !useRecovery)) && <label className="block text-sm text-slate-300">Jednokratni kod<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1220] p-3 text-white tracking-[.4em]"/></label>}

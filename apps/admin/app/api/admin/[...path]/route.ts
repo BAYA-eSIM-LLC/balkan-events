@@ -10,8 +10,8 @@ const REFRESH_MAX_AGE = 7 * 24 * 60 * 60;
 function jsonNoStore(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store, max-age=0' } });
 }
-function cookieOptions(maxAge: number, httpOnly = true) {
-  return { httpOnly, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' as const, path: '/api', maxAge };
+function cookieOptions(maxAge: number, httpOnly = true, path = '/api') {
+  return { httpOnly, secure: process.env.NODE_ENV === 'production', sameSite: 'strict' as const, path, maxAge };
 }
 function csrfToken() {
   return crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
@@ -27,11 +27,13 @@ function csrfAllowed(request: NextRequest) {
 function setSessionCookies(response: NextResponse, access: string, refresh: string, csrf: string) {
   response.cookies.set(ACCESS_COOKIE, access, cookieOptions(ACCESS_MAX_AGE));
   response.cookies.set(REFRESH_COOKIE, refresh, cookieOptions(REFRESH_MAX_AGE));
-  response.cookies.set(CSRF_COOKIE, csrf, cookieOptions(REFRESH_MAX_AGE, false));
+  // The Admin UI runs under /admin, so the readable CSRF cookie must use '/' path
+  // or document.cookie on Admin pages cannot read it to set the request header.
+  response.cookies.set(CSRF_COOKIE, csrf, cookieOptions(REFRESH_MAX_AGE, false, '/'));
 }
 function clearSessionCookies(response: NextResponse) {
   for (const name of [ACCESS_COOKIE, REFRESH_COOKIE, CSRF_COOKIE]) {
-    response.cookies.set(name, '', { ...cookieOptions(0, name !== CSRF_COOKIE), maxAge: 0 });
+    response.cookies.set(name, '', { ...cookieOptions(0, name !== CSRF_COOKIE, name === CSRF_COOKIE ? '/' : '/api'), maxAge: 0 });
   }
 }
 async function upstream(path: string, init: RequestInit) {

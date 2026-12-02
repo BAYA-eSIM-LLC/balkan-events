@@ -1,7 +1,7 @@
 # Admin MFA API rollout checklist
 
-Status: isolated implementation branch only. Not deployed.
-Branch: `feat/admin-mfa-api`
+Status: integrated review branch. Not deployed.
+Branch: `integration/admin-mfa-review`
 Date: 2026-12-02
 
 ## Implemented in this branch
@@ -60,7 +60,7 @@ Do not use the production-only Admin deployment workflow as a staging workflow. 
 - Verify the staging Nginx vhost and Docker network route without changing the existing Admin/storefront vhost.
 - Run login, first-time MFA enrollment, TOTP, recovery-code, refresh/rotation, logout, CSRF rejection, role-based module access, and browser-console/network checks.
 
-The feature branch now contains MFA and the Admin BFF cookie-session implementation. The earlier live-server security observations below describe the pre-feature deployment/current production state, not a claim that the new MFA/BFF code is already deployed or active.
+The integration branch now contains the standalone Admin app, MFA API, and Admin BFF cookie-session implementation. The earlier live-server security observations below describe the pre-feature deployment/current production state, not a claim that the new MFA/BFF code is already deployed or active.
 
 ## Coordinated API and Admin release order
 
@@ -87,11 +87,18 @@ The existing Admin-only manual workflow is not an API deployment workflow and mu
 - Shared API CORS is now configurable through `CORS_ORIGINS` (comma-separated exact origins). For backwards compatibility the code default remains `*`; production and staging must explicitly set the complete allowlist before approval. Include every legitimate public web, Admin, mobile-webview, and other client origin required by the deployment. Do not guess or narrow the list before inventorying clients; test preflight and authentication from each allowed origin. The wildcard default is not production security approval.
 - Legacy Admin access tokens without the MFA claim are rejected. Admin access tokens are also rejected immediately if the active MFA credential is removed. Admin refresh tokens issued before MFA are marked unverified by the migration and cannot refresh; coordinate a controlled Admin re-login after MFA enrollment.
 
+## Validation status on integration branch
+
+- GitHub Actions Backend Tests: passed on commit `b297dcea409e567f85cfe5555c1d28a8cff77616` (73 tests passed; 439 warnings).
+- Backend CI applied Alembic migrations through head, verified schema, downgraded to revision 009, re-upgraded, and verified schema again against disposable CI PostgreSQL.
+- GitHub Actions Admin App Tests: passed on the same commit; Next.js lint/type validation and production build completed, with all Admin routes generated.
+- A follow-up UI clarification was committed after those checks to explain that the TOTP code used during first enrollment cannot be reused for login. CI must be green again on the updated PR head before merge.
+
 ## Validation required
 
-1. Run Alembic upgrade through revision 011 and downgrade to 009, then re-upgrade, against a disposable PostgreSQL database.
-2. Run the full backend test suite, including `test_admin_auth_mfa.py`.
-3. Run Admin TypeScript and production build.
+1. Confirm the latest commit has green Backend Tests and Admin App Tests after the enrollment-message follow-up.
+2. Run the full backend test suite, including `test_admin_auth_mfa.py`, on the final release commit.
+3. Run Admin TypeScript and production build on the final release commit.
 4. Verify normal USER and ORGANIZER login, refresh, and logout remain unchanged.
 5. Verify Admin password-only login and legacy Admin refresh are rejected.
 6. Verify MFA enrollment, recovery-code display and one-time consumption, valid login, invalid code, TOTP replay, inactive account, and rate limiting.

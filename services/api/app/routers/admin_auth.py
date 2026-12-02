@@ -137,6 +137,7 @@ async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Dep
     except (InvalidToken, ValueError):
         raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
     if not data.code:
+        await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     matched_step = _matched_totp_step(secret, data.code)
     if matched_step is None:

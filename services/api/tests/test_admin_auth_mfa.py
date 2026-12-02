@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 from app.config import settings
 from app.models.user import User, UserRole
 from app.models.refresh_token import RefreshToken
-from app.security import hash_password, create_refresh_token, hash_refresh_token
+from sqlalchemy import select
+from app.security import hash_password, create_refresh_token
 
 @pytest.mark.asyncio
 async def test_admin_password_only_login_is_blocked(client: AsyncClient, db_session):
@@ -91,6 +92,6 @@ async def test_legacy_admin_refresh_token_is_rejected_and_revoked(client: AsyncC
     assert response.status_code == 401
     assert "MFA" in response.json()["detail"]
 
-    stored = await db_session.get(RefreshToken, 1)
-    assert stored is not None
+    stored_result = await db_session.execute(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
+    stored = stored_result.scalar_one()
     assert stored.is_revoked is True

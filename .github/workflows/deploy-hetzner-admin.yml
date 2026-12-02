@@ -56,9 +56,11 @@ jobs:
             RELEASE_ALIAS="balkan-events-admin:release"
             PREVIOUS_IMAGE="balkan-events-admin:previous"
             CONTAINER="balkan-events-admin"
+            ADMIN_DOCKER_NETWORK="balkan-admin-gateway_admin_net"
 
             command -v docker >/dev/null
             docker info >/dev/null
+            docker network inspect "$ADMIN_DOCKER_NETWORK" >/dev/null
             test -f "$RELEASE_DIR/admin.tar.gz"
             rm -rf "$APP_DIR"
             mkdir -p "$APP_DIR"
@@ -83,6 +85,7 @@ jobs:
 
             docker run -d --name "$CONTAINER" --restart unless-stopped \
               --label com.balkanevents.service=admin \
+              --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
               -p 127.0.0.1:3100:3000 \
               -e NODE_ENV=production \
               "$IMAGE"
@@ -103,6 +106,7 @@ jobs:
                 echo "Restoring previous admin image..."
                 docker run -d --name "$CONTAINER" --restart unless-stopped \
                   --label com.balkanevents.service=admin \
+                  --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
                   -p 127.0.0.1:3100:3000 \
                   -e NODE_ENV=production \
                   "$OLD_IMAGE_ID"
@@ -112,5 +116,6 @@ jobs:
             fi
 
             docker image tag "$IMAGE" "$RELEASE_ALIAS"
-            echo "Admin app is healthy on 127.0.0.1:3100."
+            echo "Admin app is healthy on the dedicated Docker network and 127.0.0.1:3100."
+            echo "Nginx admin vhost must proxy to http://balkan-events-admin:3000."
             echo "Only the dedicated admin container was changed. Public web, API, database, Redis and Stripe were not touched."

@@ -96,6 +96,25 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     return response;
   }
 
+  // Enrollment endpoints authenticate the administrator with email + password in the request body.
+  // They must be reachable before the first MFA-backed session exists.
+  if (publicEnrollment && method === 'POST') {
+    const enrollmentBody = await request.arrayBuffer();
+    const enrollmentResponse = await upstream(upstreamPath, {
+      method: 'POST',
+      headers: { 'Content-Type': request.headers.get('content-type') || 'application/json' },
+      body: enrollmentBody,
+    });
+    const responseHeaders = new Headers();
+    const responseType = enrollmentResponse.headers.get('content-type');
+    if (responseType) responseHeaders.set('content-type', responseType);
+    responseHeaders.set('Cache-Control', 'no-store, max-age=0');
+    return new NextResponse(await enrollmentResponse.arrayBuffer(), {
+      status: enrollmentResponse.status,
+      headers: responseHeaders,
+    });
+  }
+
   const body = ['GET', 'HEAD'].includes(method) ? undefined : await request.arrayBuffer();
   let access = request.cookies.get(ACCESS_COOKIE)?.value;
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value;

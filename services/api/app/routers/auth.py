@@ -30,7 +30,7 @@ class TokenResponse(BaseModel):
 REFRESH_EXPIRE_DAYS = 7
 
 async def _issue_tokens(user: User, db: AsyncSession, admin_mfa_verified: bool = False) -> TokenResponse:
-    access = create_access_token({"sub": str(user.id), "role": user.role})
+    access = create_access_token({"sub": str(user.id), "role": user.role, "admin_mfa_verified": bool(admin_mfa_verified)})
     raw_refresh, token_hash = create_refresh_token()
     expires = datetime.utcnow() + timedelta(days=REFRESH_EXPIRE_DAYS)
     rt = RefreshToken(user_id=user.id, token_hash=token_hash, expires_at=expires, admin_mfa_verified=admin_mfa_verified)

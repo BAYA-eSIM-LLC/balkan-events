@@ -202,3 +202,24 @@ async def test_superadmin_step_up_reset_revokes_admin_sessions_and_audits(
     )
     audit = audit_result.scalar_one()
     assert audit.user_id == superadmin.id
+
+
+@pytest.mark.asyncio
+async def test_admin_login_rate_limit_allows_eight_failures_then_blocks(client: AsyncClient, db_session):
+    admin = User(
+        email="admin-rate-limit@example.com",
+        password_hash=hash_password("strong-password-123"),
+        role=UserRole.ADMIN.value,
+        is_active=True,
+    )
+    db_session.add(admin)
+    await db_session.commit()
+
+    credentials = {"email": admin.email, "password": "wrong-password"}
+    for _ in range(8):
+        response = await client.post("/admin/auth/login", json=credentials)
+        assert response.status_code == 401
+
+    blocked = await client.post("/admin/auth/login", json=credentials)
+    assert blocked.status_code == 429
+    assert "Too many" in blocked.json()["detail"]

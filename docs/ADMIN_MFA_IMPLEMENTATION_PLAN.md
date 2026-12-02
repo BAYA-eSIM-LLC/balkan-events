@@ -68,3 +68,24 @@ Date: 2026-12-02
 ## Current decision
 
 This file is a design plan only. No MFA endpoint, schema migration, package dependency, or production configuration has been changed by this plan. Production cutover remains blocked until the plan is implemented and tested, or an explicit risk-acceptance decision is made by the owner.
+
+## Verified current-code blockers (2026-12-02)
+
+The following were confirmed by reading the current branch source; they are not assumptions about the live server:
+
+1. `apps/admin/app/login/page.tsx` currently sends Admin credentials to the shared `POST /auth/login` endpoint.
+2. `services/api/app/routers/auth.py` currently calls `_issue_tokens()` immediately after password verification. It does not check whether the user is an Admin role and does not require MFA. Therefore an Admin access token is issued before any second-factor challenge. A frontend-only MFA prompt would not close this gap.
+3. `services/api/app/routers/auth.py` also exposes the same refresh endpoint to every account; the Admin refresh path must not be allowed to bypass an incomplete or revoked MFA enrollment.
+4. `apps/admin/lib/auth.ts` stores both access and refresh tokens in browser `localStorage`. This is a separate session-hardening issue; do not claim MFA alone mitigates token theft.
+5. `services/api/app/main.py` configures CORS with `allow_origins=["*"]` and `allow_credentials=True`. This should be reviewed and replaced with an explicit production allowlist as a separately tested API configuration change.
+6. `services/api/app/config.py` contains a fallback `SECRET_KEY="change-me-in-production"`. The source alone cannot establish what production environment variables are set. Before release, verify that the deployed API has a strong, unique secret configured; never print or commit its value.
+
+### Release-blocking acceptance criteria
+
+- Admin-role accounts cannot obtain access or refresh tokens from the shared password-only login route.
+- Admin login and refresh require a completed MFA state enforced by the API, not merely by the browser.
+- Public user and organizer login behavior remains unchanged and is regression-tested.
+- Production CORS allowlist is explicit and includes only the intended public and Admin origins.
+- Deployment configuration is checked for a non-default secret without revealing the secret itself.
+- Admin token storage is either moved to Secure, HttpOnly, SameSite cookies with CSRF protection, or formally accepted as a documented residual risk by the owner.
+- No production rollout until the above are tested in isolated staging and an explicit release approval is given.

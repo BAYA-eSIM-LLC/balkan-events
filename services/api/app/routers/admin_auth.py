@@ -155,10 +155,6 @@ async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Dep
     credential = await db.get(AdminMFACredential, user.id)
     if not credential or not credential.is_enabled:
         raise HTTPException(status_code=403, detail="Admin MFA enrollment is required")
-    try:
-        secret = _fernet().decrypt(credential.secret_encrypted.encode()).decode()
-    except (InvalidToken, ValueError):
-        raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
     if bool(data.code) == bool(data.recovery_code):
         await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
@@ -179,6 +175,10 @@ async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Dep
             await _record_failed_attempt(db, attempt_key)
             raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     else:
+        try:
+            secret = _fernet().decrypt(credential.secret_encrypted.encode()).decode()
+        except (InvalidToken, ValueError):
+            raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
         matched_step = _matched_totp_step(secret, data.code)
         if matched_step is None:
             await _record_failed_attempt(db, attempt_key)

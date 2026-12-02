@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { setTokens, logoutAdmin } from '@/lib/auth';
+import { logoutAdmin } from '@/lib/auth';
 
 export default function AdminLoginPage() {
   const [email,setEmail]=useState('');
@@ -13,12 +13,11 @@ export default function AdminLoginPage() {
   const [busy,setBusy]=useState(false);
   const [enrollment,setEnrollment]=useState<{secret:string;uri:string}|null>(null);
   const [enrollmentMode,setEnrollmentMode]=useState(false);
-  const api=process.env.NEXT_PUBLIC_API_URL || 'https://balkanevents.org/api';
 
   async function startEnrollment() {
     setBusy(true); setError('');
     try {
-      const response=await fetch(api+'/admin/auth/enroll/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password})});
+      const response=await fetch('/api/admin/auth/enroll/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'Nije moguće pokrenuti MFA aktivaciju.');
       setEnrollment({secret:data.secret,uri:data.otpauth_uri});
@@ -30,7 +29,7 @@ export default function AdminLoginPage() {
   async function verifyEnrollment() {
     setBusy(true); setError('');
     try {
-      const response=await fetch(api+'/admin/auth/enroll/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,code})});
+      const response=await fetch('/api/admin/auth/enroll/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,code})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'MFA potvrda nije uspjela.');
       setEnrollmentMode(false); setEnrollment(null); setCode('');
@@ -43,7 +42,7 @@ export default function AdminLoginPage() {
   async function submit(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const response=await fetch(api+'/admin/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,...(useRecovery?{recovery_code:recoveryCode}:{code})})});
+      const response=await fetch('/api/admin/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,...(useRecovery?{recovery_code:recoveryCode}:{code})})});
       const data=await response.json().catch(()=>({}));
       if(response.status===403 && data.detail==='Admin MFA enrollment is required') {
         setEnrollmentMode(true);
@@ -51,9 +50,8 @@ export default function AdminLoginPage() {
         return;
       }
       if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'Prijava nije uspjela.');
-      if(!data.access_token || !data.refresh_token) throw new Error('Server nije vratio valjane pristupne podatke.');
-      setTokens(data.access_token,data.refresh_token);
-      const me=await fetch(api+'/admin/me',{headers:{Authorization:'Bearer '+data.access_token}});
+      if(data.authenticated !== true) throw new Error('Server nije potvrdio administratorsku sesiju.');
+      const me=await fetch('/api/admin/admin/me',{credentials:'same-origin',cache:'no-store'});
       if(!me.ok) { await logoutAdmin(); throw new Error('Ovaj račun nema administratorske ovlasti.'); }
       const requestedNext=new URLSearchParams(window.location.search).get('next');
       let destination='/admin';

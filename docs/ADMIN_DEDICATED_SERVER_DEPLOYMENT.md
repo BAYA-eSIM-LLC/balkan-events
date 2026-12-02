@@ -3,7 +3,8 @@
 ## Target architecture
 
 - App: `apps/admin`
-- Public host: `admin.balkanevents.org` (reuse the existing admin hostname; do not create another)
+- Intended production Admin host after approval: `admin.balkanevents.org`.
+- Staging host: use a separate hostname such as `admin-staging.balkanevents.org`; do not repoint `admin.balkanevents.org` during staging because it currently serves the storefront.
 - Dedicated Hetzner target: `2.29.199.6` (BALKAN-EVENTS-DEV; configure `ADMIN_DEPLOY_HOST` with this value after confirming the SSH host key)
 - Container: `balkan-events-admin`
 - Docker network: `balkan-admin-gateway_admin_net` (shared with the existing gateway Nginx container)
@@ -28,7 +29,7 @@ These observations are read-only and do not authorize changing the gateway, test
 
 ## Admin authentication security review (2026-12-02)
 
-The Admin frontend currently authenticates through the shared production API:
+The current production Admin deployment uses the shared production API. The feature branches add MFA and BFF session handling, but those changes are not active until their coordinated API and Admin releases are approved and deployed. The existing production Admin frontend currently authenticates through the shared production API:
 
 - `POST /auth/login` issues access and refresh tokens after password verification.
 - `GET /admin/me` verifies that the authenticated account has one of the configured Admin roles.
@@ -80,6 +81,10 @@ location / {
 ```
 
 Validate with `nginx -t` and reload Nginx only after confirming the hostname/server block is the intended admin vhost. Do not replace the public website's Nginx configuration.
+
+## Staging gate
+
+The repository does not currently provide an isolated Admin staging deployment workflow or a staging API deployment workflow. The existing manual workflow is production-release-only: it requires `main`, targets `2.29.199.6`, and starts the Admin container. Do not use it for staging or while either PR remains Draft. Before staging, provision a separate staging hostname, TLS vhost, staging API runtime, disposable PostgreSQL database, and staging-only secrets. Confirm the staging Nginx route without changing the existing `admin.balkanevents.org` storefront vhost.
 
 ## Deploy
 

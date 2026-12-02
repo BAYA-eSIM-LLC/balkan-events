@@ -35,7 +35,7 @@ class AdminLogin(AdminCredentials):
 
 class AdminMFAReset(BaseModel):
     target_user_id: int
-    code: str = Field(pattern=r"^\\d{6}$")
+    code: str = Field(pattern=r"^\d{6}$")
     reason: str = Field(min_length=12, max_length=500)
 
 def _fernet() -> Fernet:

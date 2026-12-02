@@ -18,6 +18,14 @@ Date: 2026-12-02
 - Every Admin API request requires an MFA-proven access token and an active MFA credential; resetting MFA invalidates existing Admin access tokens.
 - Super Admin MFA reset requires a fresh one-time TOTP step-up code, a reason, writes an audit-log entry, removes the target credential and recovery codes, and revokes the target refresh sessions.
 
+## Admin BFF runtime configuration
+
+The Admin Next.js server now requires an explicit `ADMIN_API_URL` environment variable. The BFF deliberately returns HTTP 503 when it is absent; it does not fall back to a hard-coded production API URL or a build-time public variable. Configure it only in the Admin server runtime:
+- Production Admin container: `https://balkanevents.org/api`
+- Staging Admin container: the matching staging API base URL, never production by default
+
+The dedicated Admin deployment workflow must pass the `ADMIN_API_URL` repository secret at container runtime. Keep the secret/environment value aligned with the target environment and verify it before any deployment.
+
 ## Required configuration
 
 Before deploying this API version to any environment, configure `ADMIN_MFA_ENCRYPTION_KEY` as a secret. Generate a unique key in a secure environment:
@@ -63,8 +71,9 @@ This example is documentation, not an instruction to change the live API environ
 8. Test with multiple API workers to confirm PostgreSQL-backed rate limiting, TOTP replay prevention, and one-time recovery-code consumption.
 9. Validate `CORS_ORIGINS` parsing and preflight behavior with the exact staging origins.
 10. Verify the Admin BFF uses `ADMIN_API_URL` for the intended environment and does not expose access or refresh tokens in browser responses.
-11. Test Admin cookie flags, same-origin checks, CSRF rejection, token refresh/rotation, and logout in a real browser on the staging hostname.
-12. Stage on a separate hostname and disposable database before any production migration.
+11. Confirm missing `ADMIN_API_URL` fails closed with HTTP 503 and the staging value points only to the staging API.
+12. Test Admin cookie flags, same-origin checks, CSRF rejection, token refresh/rotation, and logout in a real browser on the staging hostname.
+13. Stage on a separate hostname and disposable database before any production migration.
 
 ## Production guardrails
 

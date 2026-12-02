@@ -1,8 +1,10 @@
 import time
-from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException
+import hashlib
+from datetime import datetime, timedelta
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select, update
+from sqlalchemy import select, update, delete, case
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from cryptography.fernet import Fernet, InvalidToken
 import pyotp
@@ -10,7 +12,7 @@ import pyotp
 from app.config import settings
 from app.database import get_db
 from app.models.user import User, ADMIN_ROLES
-from app.models.admin_mfa import AdminMFACredential
+from app.models.admin_mfa import AdminMFACredential, AdminAuthAttempt
 from app.security import verify_password
 from app.routers.auth import _issue_tokens, TokenResponse
 
@@ -35,13 +37,47 @@ def _fernet() -> Fernet:
     except Exception:
         raise HTTPException(status_code=503, detail="Admin MFA encryption configuration is invalid")
 
-async def _admin_for_credentials(data: AdminCredentials, db: AsyncSession) -> User:
+RATE_LIMIT_ATTEMPTS = 8
+RATE_LIMIT_WINDOW = timedelta(minutes=15)
+
+def _attempt_key(email: str, request: Request) -> str:
+    client_ip = request.client.host if request.client else "unknown"
+    return hashlib.sha256(f"{email}|{client_ip}".encode()).hexdigest()
+
+async def _check_rate_limit(db: AsyncSession, key: str):
+    attempt = await db.get(AdminAuthAttempt, key)
+    if attempt and attempt.window_started_at > datetime.utcnow() - RATE_LIMIT_WINDOW and attempt.attempts >= RATE_LIMIT_ATTEMPTS:
+        raise HTTPException(status_code=429, detail="Too many authentication attempts. Try again later.")
+
+async def _record_failed_attempt(db: AsyncSession, key: str):
+    now = datetime.utcnow()
+    expired = AdminAuthAttempt.window_started_at < now - RATE_LIMIT_WINDOW
+    stmt = pg_insert(AdminAuthAttempt).values(key_hash=key, window_started_at=now, attempts=1)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=[AdminAuthAttempt.key_hash],
+        set_={
+            "attempts": case((expired, 1), else_=AdminAuthAttempt.attempts + 1),
+            "window_started_at": case((expired, now), else_=AdminAuthAttempt.window_started_at),
+        },
+    )
+    await db.execute(stmt)
+    await db.commit()
+    await _check_rate_limit(db, key)
+
+async def _clear_attempts(db: AsyncSession, key: str):
+    await db.execute(delete(AdminAuthAttempt).where(AdminAuthAttempt.key_hash == key))
+    await db.commit()
+
+async def _admin_for_credentials(data: AdminCredentials, request: Request, db: AsyncSession) -> tuple[User, str]:
     email = str(data.email).strip().lower()
+    key = _attempt_key(email, request)
+    await _check_rate_limit(db, key)
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
     if not user or not user.is_active or user.role not in ADMIN_ROLES or not verify_password(data.password, user.password_hash):
+        await _record_failed_attempt(db, key)
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
-    return user
+    return user, key
 
 def _matched_totp_step(secret: str, code: str) -> int | None:
     totp = pyotp.TOTP(secret)
@@ -52,8 +88,8 @@ def _matched_totp_step(secret: str, code: str) -> int | None:
     return None
 
 @router.post("/enroll/start")
-async def enroll_start(data: AdminCredentials, db: AsyncSession = Depends(get_db)):
-    user = await _admin_for_credentials(data, db)
+async def enroll_start(data: AdminCredentials, request: Request, db: AsyncSession = Depends(get_db)):
+    user, attempt_key = await _admin_for_credentials(data, request, db)
     existing = await db.get(AdminMFACredential, user.id)
     if existing and existing.is_enabled:
         raise HTTPException(status_code=409, detail="MFA is already enabled")
@@ -66,12 +102,13 @@ async def enroll_start(data: AdminCredentials, db: AsyncSession = Depends(get_db
     else:
         db.add(AdminMFACredential(user_id=user.id, secret_encrypted=encrypted, is_enabled=False, last_totp_step=-1))
     await db.commit()
+    await _clear_attempts(db, attempt_key)
     uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="BALKAN EVENTS Admin")
     return {"secret": secret, "otpauth_uri": uri, "message": "Skenirajte QR kod u autentifikacijskoj aplikaciji i potvrdite kod."}
 
 @router.post("/enroll/verify")
-async def enroll_verify(data: AdminEnrollVerify, db: AsyncSession = Depends(get_db)):
-    user = await _admin_for_credentials(data, db)
+async def enroll_verify(data: AdminEnrollVerify, request: Request, db: AsyncSession = Depends(get_db)):
+    user, attempt_key = await _admin_for_credentials(data, request, db)
     credential = await db.get(AdminMFACredential, user.id)
     if not credential or credential.is_enabled:
         raise HTTPException(status_code=409, detail="MFA enrollment is not pending")
@@ -81,15 +118,17 @@ async def enroll_verify(data: AdminEnrollVerify, db: AsyncSession = Depends(get_
         raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
     matched_step = _matched_totp_step(secret, data.code)
     if matched_step is None:
+        await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Invalid verification code")
     credential.is_enabled = True
     credential.last_totp_step = matched_step
     await db.commit()
+    await _clear_attempts(db, attempt_key)
     return {"mfa_enabled": True, "message": "MFA je uspješno aktiviran."}
 
 @router.post("/login", response_model=TokenResponse)
-async def admin_login(data: AdminLogin, db: AsyncSession = Depends(get_db)):
-    user = await _admin_for_credentials(data, db)
+async def admin_login(data: AdminLogin, request: Request, db: AsyncSession = Depends(get_db)):
+    user, attempt_key = await _admin_for_credentials(data, request, db)
     credential = await db.get(AdminMFACredential, user.id)
     if not credential or not credential.is_enabled:
         raise HTTPException(status_code=403, detail="Admin MFA enrollment is required")
@@ -101,6 +140,7 @@ async def admin_login(data: AdminLogin, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     matched_step = _matched_totp_step(secret, data.code)
     if matched_step is None:
+        await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     # Atomic compare-and-set prevents reuse of the same time-based code across concurrent requests.
     result = await db.execute(
@@ -114,6 +154,8 @@ async def admin_login(data: AdminLogin, db: AsyncSession = Depends(get_db)):
     )
     if result.rowcount != 1:
         await db.rollback()
+        await _record_failed_attempt(db, attempt_key)
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     await db.commit()
+    await _clear_attempts(db, attempt_key)
     return await _issue_tokens(user, db, admin_mfa_verified=True)

@@ -62,6 +62,21 @@ Do not use the production-only Admin deployment workflow as a staging workflow. 
 
 The feature branch now contains MFA and the Admin BFF cookie-session implementation. The earlier live-server security observations below describe the pre-feature deployment/current production state, not a claim that the new MFA/BFF code is already deployed or active.
 
+## Coordinated API and Admin release order
+
+The Admin frontend/BFF and the MFA API are separate deployable components. Deploying only the Admin image does not activate server-enforced MFA. The API branch contains the new routes, token provenance checks, database migrations, and encryption-key requirement; the Admin branch contains the login/enrollment UI and BFF session handling.
+
+For isolated staging only, use this order:
+1. Provision a disposable staging PostgreSQL database and a staging API runtime; never point the test stack at production data.
+2. Configure a unique staging JWT secret, `ADMIN_MFA_ENCRYPTION_KEY`, and explicit staging `CORS_ORIGINS`; verify the API runtime receives them without printing secret values.
+3. Apply Alembic migrations through revision 011 to the disposable staging database and verify the schema.
+4. Deploy the matching API build to the staging API hostname and verify health, CORS preflight, and normal USER/ORGANIZER authentication.
+5. Build and run the Admin app with `ADMIN_API_URL` set only to that staging API base.
+6. Test initial Admin enrollment, TOTP and recovery-code login, refresh/rotation, CSRF rejection, logout, role permissions, and browser network/console behavior.
+7. Record results and rollback steps. Do not copy staging secrets or migration commands to production.
+
+The existing Admin-only manual workflow is not an API deployment workflow and must not be used to deploy the MFA API or run database migrations. Production release requires a separate reviewed API rollout, secret provisioning, migration/backup plan, and explicit approval after staging acceptance.
+
 ## Important limitations before production approval
 
 - Recovery codes are one-time emergency login credentials; users must store them securely. There is no self-service MFA reset. A different Super Admin must perform the audited reset.

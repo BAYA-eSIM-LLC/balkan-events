@@ -35,7 +35,7 @@ export default function AdminLoginPage() {
       if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'MFA potvrda nije uspjela.');
       setEnrollmentMode(false); setEnrollment(null); setCode('');
       setRecoveryCodes(Array.isArray(data.recovery_codes)?data.recovery_codes:[]);
-      setError('MFA je aktiviran. Sačuvajte rezervne kodove prije nastavka.');
+      setError('');
     } catch(err:any) { setError(err?.message || 'Greška pri potvrdi MFA.'); }
     finally { setBusy(false); }
   }

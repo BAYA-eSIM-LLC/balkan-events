@@ -82,6 +82,18 @@ location / {
 
 Validate with `nginx -t` and reload Nginx only after confirming the hostname/server block is the intended admin vhost. Do not replace the public website's Nginx configuration.
 
+## MFA API runtime configuration
+
+The integrated Admin release requires the matching API release and database migrations. Before deploying that API release to any environment:
+
+- Set `ADMIN_MFA_ENCRYPTION_KEY` in that environment's API runtime secret store. Generate a unique Fernet key with `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Never commit the key, put it in a GitHub variable, print it in deployment logs, or reuse the production key in staging.
+- Set `CORS_ORIGINS` to a comma-separated allowlist of the exact browser origins that directly call the API. Do not leave the wildcard default in a hardened production configuration. Determine the complete allowlist from the actual storefront origins before changing the shared API; do not guess or omit existing legitimate clients.
+- Keep `ADMIN_API_URL` on the Admin app server-side only. For staging it must point to the staging API, never the production API.
+- Apply Alembic migrations only to the target environment's database after a verified backup and staging rehearsal. The Admin app does not own or create a database.
+- Confirm the API runtime actually receives the new variables after deployment. The Admin login must fail closed with a service-unavailable response if the MFA encryption key is absent or invalid; do not bypass MFA to make login work.
+
+The production API workflow is manual-only. A merge or push to `main` must not trigger an API deployment. Production API deployment requires an explicit manual workflow dispatch from `main` after separate approval.
+
 ## Staging gate
 
 The repository does not currently provide an isolated Admin staging deployment workflow or a staging API deployment workflow. The existing manual workflow is production-release-only: it requires `main`, targets `2.29.199.6`, and starts the Admin container. Do not use it for staging or while either PR remains Draft. Before staging, provision a separate staging hostname, TLS vhost, staging API runtime, disposable PostgreSQL database, and staging-only secrets. Confirm the staging Nginx route without changing the existing `admin.balkanevents.org` storefront vhost.

@@ -12,6 +12,20 @@
 - API: `https://balkanevents.org/api`
 - Authentication and data remain in the existing API/database. The Admin app has no database of its own.
 
+## Live server inspection (2026-12-02)
+
+Read-only checks on the dedicated host confirmed:
+
+- Hostname resolves to `2.29.199.6`; the server reports the expected dedicated-host IP.
+- Docker is available and the shared network `balkan-admin-gateway_admin_net` exists.
+- The gateway container `balkan-admin-gateway-nginx-1` is attached to that network.
+- `admin.balkanevents.org` resolves to `2.29.199.6` and HTTPS returns HTTP 200 with a valid TLS verification result.
+- The current response title is the public storefront title, not the standalone Admin login title.
+- The active Admin virtual host currently proxies its root location to `http://live_web`; it has not yet been switched to `http://balkan-events-admin:3000`.
+- An existing test stack is present (`balkan-admin-test-web-1`, `balkan-admin-test-api-1`, `balkan-admin-test-postgres-1`, and `balkan-admin-test-redis-1`). Its web container is bound to host loopback port 13000 and is attached to the gateway network.
+
+These observations are read-only and do not authorize changing the gateway, test stack, public web, API, database, Redis, or Stripe. **Deployment is not ready yet.** Before public Admin cutover, independently verify the SSH host fingerprint in Hetzner Console, confirm the deployment user and repository secrets, and plan a narrowly scoped change to the existing `admin.balkanevents.org` virtual host only. Preserve the public `balkanevents.org` virtual host and all existing test containers. After the Admin container is healthy, change only the Admin vhost root proxy to `http://balkan-events-admin:3000`, run `nginx -t`, then reload the gateway Nginx container and verify the Admin login page and public storefront separately. Do not point the Admin vhost at `127.0.0.1:3100` from inside Nginx; that loopback belongs to the host, not the Nginx container.
+
 ## Required GitHub Actions secrets
 
 Configure these repository secrets before running the manual workflow:

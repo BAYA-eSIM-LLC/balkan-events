@@ -49,12 +49,25 @@ CORS_ORIGINS=https://balkanevents.org,https://admin.balkanevents.org
 
 This example is documentation, not an instruction to change the live API environment. Confirm the full client inventory and test CORS preflight from each hostname before using an allowlist in any environment.
 
+## Dedicated-server and staging status
+
+The dedicated host `2.29.199.6` has previously been inspected read-only. The existing `admin.balkanevents.org` virtual host currently serves the storefront through the `live_web` upstream; it is not yet routed to the standalone Admin container. A separate test stack exists on that host, but this does not by itself prove that an isolated Admin staging hostname, TLS route, API endpoint, and disposable data set are ready.
+
+Do not use the production-only Admin deployment workflow as a staging workflow. It is restricted to approved `main` releases and the dedicated host. Before any staging test:
+- Confirm a separate staging hostname and its DNS/TLS configuration; do not repoint `admin.balkanevents.org` while it still serves the existing storefront.
+- Confirm a staging API base URL and disposable database/data set. Never use production API/data by accident.
+- Confirm the staging Admin container has its own `ADMIN_API_URL`, `ADMIN_MFA_ENCRYPTION_KEY`, and secrets, separate from production.
+- Verify the staging Nginx vhost and Docker network route without changing the existing Admin/storefront vhost.
+- Run login, first-time MFA enrollment, TOTP, recovery-code, refresh/rotation, logout, CSRF rejection, role-based module access, and browser-console/network checks.
+
+The feature branch now contains MFA and the Admin BFF cookie-session implementation. The earlier live-server security observations below describe the pre-feature deployment/current production state, not a claim that the new MFA/BFF code is already deployed or active.
+
 ## Important limitations before production approval
 
 - Recovery codes are one-time emergency login credentials; users must store them securely. There is no self-service MFA reset. A different Super Admin must perform the audited reset.
 - Rate limiting currently keys by normalized email plus the direct client IP. Behind a reverse proxy, confirm the API's observed client IP and trusted proxy configuration; do not blindly trust user-supplied forwarded headers.
 - MFA enrollment secret is displayed once to the Admin browser. Recovery codes are displayed once after enrollment; the administrator must store them securely before proceeding.
-- Admin browser sessions are now routed through a same-origin Next.js BFF. Access and refresh tokens are stored in `HttpOnly`, `SameSite=Strict` cookies; mutating authenticated requests require a matching CSRF cookie/header pair and same-origin `Origin`. JavaScript no longer reads or stores Admin bearer tokens. This implementation is new and must pass Admin TypeScript/build plus staging browser tests (login, MFA enrollment, recovery-code login, token refresh/rotation, logout, CSRF rejection, and expired-session handling) before approval.
+- Admin browser sessions on this feature branch are routed through a same-origin Next.js BFF. Access and refresh tokens are stored in `HttpOnly`, `SameSite=Strict` cookies; mutating authenticated requests require a matching CSRF cookie/header pair and same-origin `Origin`. JavaScript no longer reads or stores Admin bearer tokens. This implementation is new and must pass Admin TypeScript/build plus staging browser tests (login, MFA enrollment, recovery-code login, token refresh/rotation, logout, CSRF rejection, and expired-session handling) before approval.
 - The Admin BFF requires the server-side `ADMIN_API_URL` to point to the API base (for example `https://balkanevents.org/api` in production, or the matching staging API base in staging). It does not use `NEXT_PUBLIC_API_URL` as a fallback. Missing configuration fails closed with HTTP 503. Never point staging at production unintentionally.
 - Shared API CORS is now configurable through `CORS_ORIGINS` (comma-separated exact origins). For backwards compatibility the code default remains `*`; production and staging must explicitly set the complete allowlist before approval. Include every legitimate public web, Admin, mobile-webview, and other client origin required by the deployment. Do not guess or narrow the list before inventorying clients; test preflight and authentication from each allowed origin. The wildcard default is not production security approval.
 - Legacy Admin access tokens without the MFA claim are rejected. Admin access tokens are also rejected immediately if the active MFA credential is removed. Admin refresh tokens issued before MFA are marked unverified by the migration and cannot refresh; coordinate a controlled Admin re-login after MFA enrollment.

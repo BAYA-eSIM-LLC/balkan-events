@@ -28,8 +28,19 @@ export default function AdminLoginPage() {
         await logoutAdmin();
         throw new Error('Ovaj račun nema administratorske ovlasti.');
       }
-      const next=new URLSearchParams(window.location.search).get('next');
-      window.location.assign(next && next.startsWith('/') ? next : '/admin');
+      const requestedNext=new URLSearchParams(window.location.search).get('next');
+      let destination='/admin';
+      if(requestedNext) {
+        try {
+          const target=new URL(requestedNext,window.location.origin);
+          if(target.origin===window.location.origin) {
+            destination=target.pathname+target.search+target.hash;
+          }
+        } catch {
+          // Ignore malformed or external redirect targets.
+        }
+      }
+      window.location.assign(destination);
     } catch(err:any) {
       setError(err?.message || 'Greška pri prijavi.');
     } finally {

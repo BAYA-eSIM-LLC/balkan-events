@@ -1,90 +1,46 @@
-const API = process.env.NEXT_PUBLIC_API_URL || '/api';
-let refreshPromise: Promise<string | null> | null = null;
-
-export function getAccessToken(): string | null {
-  return typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-}
-
-export function getRefreshToken(): string | null {
-  return typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
-}
-
-export function setTokens(access: string, refresh: string) {
-  localStorage.setItem('token', access);
-  localStorage.setItem('refresh_token', refresh);
+function csrfToken(): string | null {
+  if (typeof document === 'undefined') return null;
+  const item = document.cookie.split('; ').find((value) => value.startsWith('be_admin_csrf='));
+  return item ? decodeURIComponent(item.slice('be_admin_csrf='.length)) : null;
 }
 
 export function clearTokens() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('refresh_token');
-}
-
-async function doRefresh(): Promise<string | null> {
-  const rt = getRefreshToken();
-  if (!rt) return null;
-  try {
-    const r = await fetch(`${API}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: rt }),
-    });
-    if (!r.ok) return null;
-    const d = await r.json();
-    setTokens(d.access_token, d.refresh_token);
-    return d.access_token;
-  } catch {
-    return null;
-  }
-}
-
-export async function refreshAccessToken(): Promise<string | null> {
-  if (refreshPromise) return refreshPromise;
-  refreshPromise = doRefresh().finally(() => { refreshPromise = null; });
-  return refreshPromise;
+  // Session tokens are HttpOnly cookies and cannot be read or cleared by JavaScript.
+  // The server clears them through the logout endpoint or after refresh failure.
 }
 
 export async function authFetch(path: string, options: RequestInit = {}): Promise<Response> {
-  let token = getAccessToken();
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...options.headers,
-  };
-  let res = await fetch(`${API}${path}`, { ...options, headers });
-  if (res.status === 401) {
-    const newToken = await refreshAccessToken();
-    if (newToken) {
-      const retryHeaders: HeadersInit = {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${newToken}`,
-        ...options.headers,
-      };
-      res = await fetch(`${API}${path}`, { ...options, headers: retryHeaders });
-    } else {
-      clearTokens();
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
-      }
-    }
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = new Headers(options.headers || {});
+  if (options.body && !headers.has('Content-Type') && !(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
   }
-  return res;
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const csrf = csrfToken();
+    if (csrf) headers.set('X-CSRF-Token', csrf);
+  }
+
+  const normalizedPath = path.startsWith('/') ? path : '/' + path;
+  return fetch('/api/admin' + normalizedPath, {
+    ...options,
+    method,
+    headers,
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
 }
 
-/** Revoke the server-side refresh token before clearing the local admin session. */
+/** Admin session credentials are HttpOnly; the same-origin BFF rotates refresh tokens. */
 export async function logoutAdmin(): Promise<void> {
-  const refresh = getRefreshToken();
+  const csrf = csrfToken();
   try {
-    if (refresh) {
-      await fetch(`${API}/auth/logout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refresh }),
-        keepalive: true,
-      });
-    }
+    await fetch('/api/admin/auth/logout', {
+      method: 'POST',
+      headers: csrf ? { 'X-CSRF-Token': csrf } : {},
+      credentials: 'same-origin',
+      keepalive: true,
+    });
   } catch {
-    // Always clear the local session even if the API cannot be reached.
-  } finally {
-    clearTokens();
+    // The server-side session will expire; do not expose tokens to JavaScript.
   }
 }

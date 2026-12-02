@@ -1,11 +1,13 @@
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import text
+from sqlalchemy import text, select
+from app.models.user import User
+from tests.conftest import login_admin_with_mfa
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.user import UserRole
 
 @pytest.mark.asyncio
-async def test_rbac_roles(client: AsyncClient, db_session: AsyncSession):
+async def test_rbac_roles(client: AsyncClient, db_session: AsyncSession, monkeypatch):
     # Create users with different roles
     await db_session.execute(text("INSERT INTO users (id, email, password_hash, full_name, role) VALUES (500, 'admin@test.com', 'hash', 'Admin', 'admin') ON CONFLICT DO NOTHING"))
     await db_session.execute(text("INSERT INTO users (id, email, password_hash, full_name, role) VALUES (501, 'user@test.com', 'hash', 'User', 'user') ON CONFLICT DO NOTHING"))
@@ -25,10 +27,10 @@ async def test_rbac_roles(client: AsyncClient, db_session: AsyncSession):
     # Update to admin and retry (in real system via DB)
     await db_session.execute(text("UPDATE users SET role = 'admin' WHERE email = 'rbacuser@example.com'"))
     await db_session.commit()
-    # Need new token after role change
-    login = await client.post("/auth/login", json={"email": "rbacuser@example.com", "password": "pass123456"})
-    admin_token = login.json()["access_token"]
-    resp = await client.get("/admin/users", headers={"Authorization": f"Bearer {admin_token}"})
+    # Admin accounts must enroll MFA and use the dedicated Admin login route.
+    admin_user = (await db_session.execute(select(User).where(User.email == "rbacuser@example.com"))).scalar_one()
+    admin_headers = await login_admin_with_mfa(client, db_session, admin_user, monkeypatch)
+    resp = await client.get("/admin/users", headers=admin_headers)
     assert resp.status_code == 200
 
 @pytest.mark.asyncio

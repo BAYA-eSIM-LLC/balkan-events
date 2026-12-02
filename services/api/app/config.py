@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "change-me-in-production"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     ALGORITHM: str = "HS256"
+    ADMIN_MFA_ENCRYPTION_KEY: str = ""
 
     class Config:
         env_file = ".env"

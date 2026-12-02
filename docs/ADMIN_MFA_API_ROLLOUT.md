@@ -36,7 +36,7 @@ The current production Compose configuration does not declare this variable. Do 
 - Rate limiting currently keys by normalized email plus the direct client IP. Behind a reverse proxy, confirm the API's observed client IP and trusted proxy configuration; do not blindly trust user-supplied forwarded headers.
 - MFA enrollment secret is displayed once to the Admin browser. Recovery codes are displayed once after enrollment; the administrator must store them securely before proceeding.
 - Admin tokens still use the existing browser `localStorage` mechanism. This remains an XSS exposure; a Secure, HttpOnly, SameSite cookie/BFF migration with CSRF protection is a separate required security decision.
-- Shared API CORS still uses the existing broad configuration and must be replaced with an explicit environment-specific allowlist before production approval.
+- Shared API CORS is now configurable through `CORS_ORIGINS` (comma-separated exact origins). For backwards compatibility the code default remains `*`; production and staging must explicitly set the complete allowlist before approval. Include every legitimate public web, Admin, mobile-webview, and other client origin required by the deployment. Do not guess or narrow the list before inventorying clients; test preflight and authentication from each allowed origin. The wildcard default is not production security approval.
 - Legacy Admin access tokens without the MFA claim are rejected. Admin access tokens are also rejected immediately if the active MFA credential is removed. Admin refresh tokens issued before MFA are marked unverified by the migration and cannot refresh; coordinate a controlled Admin re-login after MFA enrollment.
 
 ## Validation required

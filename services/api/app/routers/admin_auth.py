@@ -24,7 +24,7 @@ class AdminEnrollVerify(AdminCredentials):
     code: str = Field(pattern=r"^\d{6}$")
 
 class AdminLogin(AdminCredentials):
-    code: str | None = Field(default=None, pattern=r"^\\d{6}$")
+    code: str | None = Field(default=None, pattern=r"^\d{6}$")
 
 def _fernet() -> Fernet:
     key = settings.ADMIN_MFA_ENCRYPTION_KEY
@@ -79,8 +79,6 @@ async def enroll_verify(data: AdminEnrollVerify, db: AsyncSession = Depends(get_
         secret = _fernet().decrypt(credential.secret_encrypted.encode()).decode()
     except (InvalidToken, ValueError):
         raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
-    if not data.code:
-        raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     matched_step = _matched_totp_step(secret, data.code)
     if matched_step is None:
         raise HTTPException(status_code=401, detail="Invalid verification code")
@@ -99,6 +97,8 @@ async def admin_login(data: AdminLogin, db: AsyncSession = Depends(get_db)):
         secret = _fernet().decrypt(credential.secret_encrypted.encode()).decode()
     except (InvalidToken, ValueError):
         raise HTTPException(status_code=503, detail="Stored MFA credential cannot be decrypted")
+    if not data.code:
+        raise HTTPException(status_code=401, detail="Invalid administrator credentials")
     matched_step = _matched_totp_step(secret, data.code)
     if matched_step is None:
         raise HTTPException(status_code=401, detail="Invalid administrator credentials")

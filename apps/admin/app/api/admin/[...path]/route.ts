@@ -46,18 +46,20 @@ async function refreshSession(refreshToken: string) {
 
 async function handle(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
-  const upstreamPath = '/' + path.join('/');
+  const rawPath = '/' + path.join('/');
+  const upstreamPath = path[0] === 'auth' ? '/admin' + rawPath : rawPath;
   const method = request.method.toUpperCase();
   const mutating = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+  const publicEnrollment = upstreamPath === '/admin/auth/enroll/start' || upstreamPath === '/admin/auth/enroll/verify';
 
-  if (!originAllowed(request)) {
+  if (mutating && !originAllowed(request)) {
     return NextResponse.json({ detail: 'Origin not allowed' }, { status: 403 });
   }
-  if (mutating && upstreamPath !== '/auth/login' && !csrfAllowed(request)) {
+  if (mutating && upstreamPath !== '/admin/auth/login' && !publicEnrollment && !csrfAllowed(request)) {
     return NextResponse.json({ detail: 'CSRF validation failed' }, { status: 403 });
   }
 
-  if (upstreamPath === '/auth/login' && method === 'POST') {
+  if (upstreamPath === '/admin/auth/login' && method === 'POST') {
     const body = await request.text();
     const login = await upstream('/admin/auth/login', {
       method: 'POST',
@@ -75,7 +77,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     return response;
   }
 
-  if (upstreamPath === '/auth/logout' && method === 'POST') {
+  if (upstreamPath === '/admin/auth/logout' && method === 'POST') {
     const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
     if (refreshToken) {
       await upstream('/auth/logout', {
@@ -89,13 +91,14 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     return response;
   }
 
+  const body = ['GET', 'HEAD'].includes(method) ? undefined : await request.arrayBuffer();
   let access = request.cookies.get(ACCESS_COOKIE)?.value;
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!access && refresh) {
     const rotated = await refreshSession(refresh);
     if (rotated) {
       access = rotated.access_token;
-      const response = await proxyWithAccess(request, upstreamPath, access);
+      const response = await proxyWithAccess(request, upstreamPath, access, body);
       setSessionCookies(response, rotated.access_token, rotated.refresh_token, request.cookies.get(CSRF_COOKIE)?.value || csrfToken());
       return response;
     }
@@ -107,11 +110,11 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     return response;
   }
 
-  let response = await proxyWithAccess(request, upstreamPath, access);
+  let response = await proxyWithAccess(request, upstreamPath, access, body);
   if (response.status === 401 && refresh) {
     const rotated = await refreshSession(refresh);
     if (rotated) {
-      response = await proxyWithAccess(request, upstreamPath, rotated.access_token);
+      response = await proxyWithAccess(request, upstreamPath, rotated.access_token, body);
       setSessionCookies(response, rotated.access_token, rotated.refresh_token, request.cookies.get(CSRF_COOKIE)?.value || csrfToken());
     } else {
       clearSessionCookies(response);
@@ -120,12 +123,11 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
   return response;
 }
 
-async function proxyWithAccess(request: NextRequest, path: string, access: string) {
+async function proxyWithAccess(request: NextRequest, path: string, access: string, body?: ArrayBuffer) {
   const headers = new Headers();
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('content-type', contentType);
   headers.set('authorization', 'Bearer ' + access);
-  const body = ['GET', 'HEAD'].includes(request.method) ? undefined : await request.arrayBuffer();
   const upstreamResponse = await upstream(path + request.nextUrl.search, {
     method: request.method,
     headers,

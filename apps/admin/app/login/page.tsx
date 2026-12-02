@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
   async function verifyEnrollment() {
     setBusy(true); setError('');
     try {
-      const response=await fetch(api+'/admin/auth/enroll/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,...(useRecovery?{recovery_code:recoveryCode}:{code})})});
+      const response=await fetch(api+'/admin/auth/enroll/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,code})});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'MFA potvrda nije uspjela.');
       setEnrollmentMode(false); setEnrollment(null); setCode('');
@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
   async function submit(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      const response=await fetch(api+'/admin/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,code})});
+      const response=await fetch(api+'/admin/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password,...(useRecovery?{recovery_code:recoveryCode}:{code})})});
       const data=await response.json().catch(()=>({}));
       if(response.status===403 && data.detail==='Admin MFA enrollment is required') {
         setEnrollmentMode(true);

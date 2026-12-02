@@ -17,3 +17,4 @@ from app.models.performer import Performer, EventPerformer, EventSchedule
 from app.models.org_extended import OrgDocument, OrgNotification
 from app.models.support import SupportTicket, AdminNote
 from app.models.admin_mfa import AdminMFACredential
+from app.models.admin_mfa import AdminMFACredential, AdminAuthAttempt

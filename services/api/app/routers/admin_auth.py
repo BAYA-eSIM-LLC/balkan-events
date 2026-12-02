@@ -31,7 +31,7 @@ class AdminEnrollVerify(AdminCredentials):
 
 class AdminLogin(AdminCredentials):
     code: str | None = Field(default=None, pattern=r"^\d{6}$")
-    recovery_code: str | None = Field(default=None, pattern=r"^[A-F0-9]{4}(-[A-F0-9]{4}){2}$")
+    recovery_code: str | None = Field(default=None, pattern=r"^[A-F0-9]{4}(-[A-F0-9]{4}){7}$")
 
 class AdminMFAReset(BaseModel):
     target_user_id: int
@@ -132,7 +132,7 @@ async def enroll_verify(data: AdminEnrollVerify, request: Request, db: AsyncSess
         raise HTTPException(status_code=401, detail="Invalid verification code")
     credential.is_enabled = True
     credential.last_totp_step = matched_step
-    recovery_codes = [secrets.token_hex(6).upper() for _ in range(10)]
+    recovery_codes = [secrets.token_hex(16).upper() for _ in range(10)]
     await db.execute(delete(AdminMFARecoveryCode).where(AdminMFARecoveryCode.user_id == user.id))
     db.add_all([
         AdminMFARecoveryCode(
@@ -145,7 +145,7 @@ async def enroll_verify(data: AdminEnrollVerify, request: Request, db: AsyncSess
     await _clear_attempts(db, attempt_key)
     return {
         "mfa_enabled": True,
-        "recovery_codes": [f"{code[:4]}-{code[4:8]}-{code[8:]}" for code in recovery_codes],
+        "recovery_codes": ["-".join(code[i:i + 4] for i in range(0, len(code), 4)) for code in recovery_codes],
         "message": "MFA je aktiviran. Recovery kodove sačuvajte izvan ovog uređaja; prikazuju se samo jednom.",
     }
 

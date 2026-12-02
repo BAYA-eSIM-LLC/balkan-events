@@ -9,6 +9,7 @@ from app.models.venue import Venue
 from app.models.user import User
 from app.models.user_extended import UserFavorite
 from app.security import hash_password
+from tests.conftest import login_admin_with_mfa
 
 @pytest.mark.asyncio
 async def test_search_by_title_and_diacritics(client: AsyncClient, db_session: AsyncSession):
@@ -56,13 +57,12 @@ async def test_popular_only_published(client: AsyncClient, db_session: AsyncSess
     assert "draft-1" not in slugs
 
 @pytest.mark.asyncio
-async def test_admin_venue_crud(client: AsyncClient, db_session: AsyncSession):
+async def test_admin_venue_crud(client: AsyncClient, db_session: AsyncSession, monkeypatch):
     admin = User(email="adminv@example.com", password_hash=hash_password("pass123456"), full_name="Admin", role="admin")
     db_session.add(admin)
     await db_session.commit()
 
-    login = await client.post("/auth/login", json={"email": "adminv@example.com", "password": "pass123456"})
-    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    headers = await login_admin_with_mfa(client, db_session, admin, monkeypatch)
 
     create = await client.post("/admin/venues", headers=headers, json={"name": "Test Venue", "capacity": 500})
     assert create.status_code == 200
@@ -76,13 +76,12 @@ async def test_admin_venue_crud(client: AsyncClient, db_session: AsyncSession):
     assert deact.status_code == 200
 
 @pytest.mark.asyncio
-async def test_admin_performer_crud(client: AsyncClient, db_session: AsyncSession):
+async def test_admin_performer_crud(client: AsyncClient, db_session: AsyncSession, monkeypatch):
     admin = User(email="adminp@example.com", password_hash=hash_password("pass123456"), full_name="AdminP", role="admin")
     db_session.add(admin)
     await db_session.commit()
 
-    login = await client.post("/auth/login", json={"email": "adminp@example.com", "password": "pass123456"})
-    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    headers = await login_admin_with_mfa(client, db_session, admin, monkeypatch)
 
     create = await client.post("/admin/performers", headers=headers, json={"name": "Test Band", "performer_type": "band"})
     assert create.status_code == 200

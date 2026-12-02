@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.user import User
 from app.models.organization import Organization, OrganizationMember, OrgRole
 from app.security import hash_password
+from tests.conftest import login_admin_with_mfa
 
 @pytest.mark.asyncio
 async def test_create_org_and_isolation(client: AsyncClient, db_session: AsyncSession):
@@ -31,7 +32,7 @@ async def test_create_org_and_isolation(client: AsyncClient, db_session: AsyncSe
     assert get1.status_code == 200
 
 @pytest.mark.asyncio
-async def test_verification_flow(client: AsyncClient, db_session: AsyncSession):
+async def test_verification_flow(client: AsyncClient, db_session: AsyncSession, monkeypatch):
     user = User(email="ver@example.com", password_hash=hash_password("pass123456"), full_name="Ver", role="organizer")
     admin = User(email="admver@example.com", password_hash=hash_password("pass123456"), full_name="Adm", role="admin")
     db_session.add_all([user, admin])
@@ -46,8 +47,7 @@ async def test_verification_flow(client: AsyncClient, db_session: AsyncSession):
     assert sub.status_code == 200
     assert sub.json()["verification_status"] == "PENDING_REVIEW"
 
-    login_a = await client.post("/auth/login", json={"email": "admver@example.com", "password": "pass123456"})
-    ha = {"Authorization": f"Bearer {login_a.json()['access_token']}"}
+    ha = await login_admin_with_mfa(client, db_session, admin, monkeypatch)
     approve = await client.post(f"/admin/organizations/{oid}/approve", headers=ha)
     assert approve.status_code == 200
     assert approve.json()["verification_status"] == "VERIFIED"

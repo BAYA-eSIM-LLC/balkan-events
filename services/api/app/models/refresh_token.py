@@ -9,6 +9,7 @@ class RefreshToken(Base):
     token_hash = Column(String(255), unique=True, nullable=False)
     expires_at = Column(DateTime, nullable=False)
     is_revoked = Column(Boolean, default=False)
+    admin_mfa_verified = Column(Boolean, nullable=False, default=False, server_default="false")
     created_at = Column(DateTime, default=datetime.utcnow)
     __table_args__ = (
         Index("ix_refresh_user", "user_id"),

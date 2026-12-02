@@ -13,7 +13,7 @@ Date: 2026-12-02
 - The existing `/auth/login` endpoint rejects Admin-role accounts; non-admin login behavior is unchanged.
 - Refresh-token rows record whether the session was issued after MFA. Legacy password-only Admin refresh tokens are rejected after the migration.
 - Failed Admin authentication attempts are tracked in PostgreSQL and limited to 8 per 15-minute window per normalized email and client IP pair.
-- Enrollment creates ten one-time recovery codes; only SHA-256 hashes are stored and each code is atomically consumed once.
+- Enrollment creates ten one-time 128-bit recovery codes; only SHA-256 hashes are stored and each code is atomically consumed once.
 - Admin login UI displays recovery codes once and supports recovery-code login.
 - Every Admin API request requires an MFA-proven access token and an active MFA credential; resetting MFA invalidates existing Admin access tokens.
 - Super Admin MFA reset requires a fresh one-time TOTP step-up code, a reason, writes an audit-log entry, removes the target credential and recovery codes, and revokes the target refresh sessions.

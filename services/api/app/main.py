@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
 from app.routers import auth, events, admin, profile, payments
 from app.routers.admin_auth import router as admin_auth_router
 from app.routers.locations import router as locations_router, categories_router, admin_router as locations_admin_router
@@ -11,9 +12,13 @@ from app.routers.admin_system import router as admin_system_router, public_suppo
 
 app = FastAPI(title="Balkan Events API", version="0.1.0")
 
+cors_origins = [origin.strip() for origin in settings.CORS_ORIGINS.split(",") if origin.strip()]
+if not cors_origins:
+    raise RuntimeError("CORS_ORIGINS must contain at least one allowed origin")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

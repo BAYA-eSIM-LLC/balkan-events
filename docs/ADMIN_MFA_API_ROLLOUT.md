@@ -30,6 +30,17 @@ Do not commit the generated key, print it into logs, or reuse the JWT `SECRET_KE
 
 The current production Compose configuration does not declare this variable. Do not deploy the API migration until the secret is installed in the API runtime environment and verified without revealing its value.
 
+
+### Staging CORS configuration
+
+The Admin frontend is intended to run at `https://admin.balkanevents.org` and calls the shared API at `https://balkanevents.org/api`. The public storefront origin is `https://balkanevents.org`. For a staging deployment, use the exact staging hostnames confirmed by the infrastructure owner; do not copy production origins blindly. Set `CORS_ORIGINS` as a comma-separated list of exact scheme + host + optional port origins (no paths), including every browser client that must call the API. Example for the known production browser origins only:
+
+```env
+CORS_ORIGINS=https://balkanevents.org,https://admin.balkanevents.org
+```
+
+This example is documentation, not an instruction to change the live API environment. Confirm the full client inventory and test CORS preflight from each hostname before using an allowlist in any environment.
+
 ## Important limitations before production approval
 
 - Recovery codes are one-time emergency login credentials; users must store them securely. There is no self-service MFA reset. A different Super Admin must perform the audited reset.

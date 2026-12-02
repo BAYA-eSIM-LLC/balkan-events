@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const API_BASE = (process.env.ADMIN_API_URL || process.env.NEXT_PUBLIC_API_URL || 'https://balkanevents.org/api').replace(/\/+$/, '');
+const API_BASE = (process.env.ADMIN_API_URL || '').replace(/\/+$/, '');
 const ACCESS_COOKIE = 'be_admin_access';
 const REFRESH_COOKIE = 'be_admin_refresh';
 const CSRF_COOKIE = 'be_admin_csrf';
@@ -35,6 +35,7 @@ function clearSessionCookies(response: NextResponse) {
   }
 }
 async function upstream(path: string, init: RequestInit) {
+  if (!API_BASE) throw new Error('ADMIN_API_URL is not configured');
   return fetch(API_BASE + path, { ...init, cache: 'no-store' });
 }
 async function refreshSession(refreshToken: string) {
@@ -48,6 +49,7 @@ async function refreshSession(refreshToken: string) {
 }
 
 async function handle(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  if (!API_BASE) return jsonNoStore({ detail: 'Admin API is not configured on this server' }, 503);
   const { path } = await context.params;
   const rawPath = '/' + path.join('/');
   const upstreamPath = path[0] === 'auth' ? '/admin' + rawPath : rawPath;

@@ -11,6 +11,14 @@ jobs:
   deploy-admin:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify dedicated Admin target
+        env:
+          ADMIN_DEPLOY_HOST: ${{ secrets.ADMIN_DEPLOY_HOST }}
+        run: |
+          if [ "$ADMIN_DEPLOY_HOST" != "2.29.199.6" ]; then
+            echo "::error::Refusing deployment: ADMIN_DEPLOY_HOST must be the dedicated Admin server 2.29.199.6."
+            exit 1
+          fi
       - name: Checkout approved admin release
         uses: actions/checkout@v4
         with:
@@ -52,6 +60,7 @@ jobs:
             command -v docker >/dev/null
             docker info >/dev/null
             test -f "$RELEASE_DIR/admin.tar.gz"
+            rm -rf "$APP_DIR"
             mkdir -p "$APP_DIR"
             tar -xzf "$RELEASE_DIR/admin.tar.gz" -C "$APP_DIR"
             rm -f "$RELEASE_DIR/admin.tar.gz"

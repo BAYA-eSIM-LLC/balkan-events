@@ -4,7 +4,7 @@ from sqlalchemy import select, update
 from pydantic import BaseModel, EmailStr
 from datetime import datetime, timedelta
 from app.database import get_db
-from app.models.user import User
+from app.models.user import User, ADMIN_ROLES
 from app.models.refresh_token import RefreshToken
 from app.security import hash_password, verify_password, create_access_token, create_refresh_token, hash_refresh_token
 
@@ -29,11 +29,11 @@ class TokenResponse(BaseModel):
 
 REFRESH_EXPIRE_DAYS = 7
 
-async def _issue_tokens(user: User, db: AsyncSession) -> TokenResponse:
-    access = create_access_token({"sub": str(user.id), "role": user.role})
+async def _issue_tokens(user: User, db: AsyncSession, admin_mfa_verified: bool = False) -> TokenResponse:
+    access = create_access_token({"sub": str(user.id), "role": user.role, "admin_mfa_verified": bool(admin_mfa_verified)})
     raw_refresh, token_hash = create_refresh_token()
     expires = datetime.utcnow() + timedelta(days=REFRESH_EXPIRE_DAYS)
-    rt = RefreshToken(user_id=user.id, token_hash=token_hash, expires_at=expires)
+    rt = RefreshToken(user_id=user.id, token_hash=token_hash, expires_at=expires, admin_mfa_verified=admin_mfa_verified)
     db.add(rt)
     await db.commit()
     return TokenResponse(access_token=access, refresh_token=raw_refresh)
@@ -57,6 +57,8 @@ async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)):
     user = result.scalar_one_or_none()
     if not user or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    if user.role in ADMIN_ROLES:
+        raise HTTPException(status_code=403, detail="Administrators must use /admin/auth/login with MFA")
     return await _issue_tokens(user, db)
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -73,8 +75,13 @@ async def refresh(data: RefreshRequest, db: AsyncSession = Depends(get_db)):
     user = await db.get(User, rt.user_id)
     if not user or not user.is_active:
         raise HTTPException(status_code=401, detail="User inactive")
+    if user.role in ADMIN_ROLES and not rt.admin_mfa_verified:
+        rt.is_revoked = True
+        await db.commit()
+        raise HTTPException(status_code=401, detail="Admin session requires MFA re-authentication")
+    mfa_verified = bool(rt.admin_mfa_verified)
     await db.commit()
-    return await _issue_tokens(user, db)
+    return await _issue_tokens(user, db, admin_mfa_verified=mfa_verified)
 
 @router.post("/logout")
 async def logout(data: RefreshRequest, db: AsyncSession = Depends(get_db)):

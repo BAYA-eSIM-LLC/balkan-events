@@ -49,7 +49,8 @@ The current production Compose configuration does not declare this variable. Do 
 6. Verify MFA enrollment, recovery-code display and one-time consumption, valid login, invalid code, TOTP replay, inactive account, and rate limiting.
 7. Verify Super Admin step-up reset, audit-log record, refresh-token revocation, and immediate rejection of the target Admin access token.
 8. Test with multiple API workers to confirm PostgreSQL-backed rate limiting, TOTP replay prevention, and one-time recovery-code consumption.
-9. Stage on a separate hostname and disposable database before any production migration.
+9. Validate `CORS_ORIGINS` parsing and preflight behavior with the exact staging origins.
+10. Stage on a separate hostname and disposable database before any production migration.
 
 ## Production guardrails
 

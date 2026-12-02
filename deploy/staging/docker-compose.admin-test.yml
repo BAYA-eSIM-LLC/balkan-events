@@ -11,7 +11,7 @@ services:
     environment:
       NODE_ENV: production
       # This hostname is the existing disposable test API container, not live_api.
-      ADMIN_API_URL: ${ADMIN_TEST_API_URL:-http://balkan-admin-test-api-1:8000}
+      ADMIN_API_URL: http://balkan-admin-test-api-1:8000
     ports:
       - "127.0.0.1:13100:3000"
     networks:

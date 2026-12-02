@@ -28,6 +28,7 @@ class AdminEnrollVerify(AdminCredentials):
 
 class AdminLogin(AdminCredentials):
     code: str | None = Field(default=None, pattern=r"^\d{6}$")
+    recovery_code: str | None = Field(default=None, pattern=r"^[A-F0-9]{4}(-[A-F0-9]{4}){2}$")
 
 def _fernet() -> Fernet:
     key = settings.ADMIN_MFA_ENCRYPTION_KEY

@@ -19,6 +19,20 @@ jobs:
             echo "::error::Refusing deployment: ADMIN_DEPLOY_HOST must be the dedicated Admin server 2.29.199.6."
             exit 1
           fi
+      - name: Verify all dedicated Admin deployment secrets
+        env:
+          ADMIN_DEPLOY_HOST: ${{ secrets.ADMIN_DEPLOY_HOST }}
+          ADMIN_DEPLOY_USER: ${{ secrets.ADMIN_DEPLOY_USER }}
+          ADMIN_DEPLOY_KEY: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          ADMIN_DEPLOY_FINGERPRINT: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
+        run: |
+          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required repository secret: $name"
+              exit 1
+            fi
+          done
+
       - name: Checkout approved admin release
         uses: actions/checkout@v4
         with:

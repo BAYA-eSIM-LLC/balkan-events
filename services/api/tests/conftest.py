@@ -39,7 +39,7 @@ async def client():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
 
-async def login_admin_with_mfa(client, db_session, user, monkeypatch):
+async def login_admin_with_mfa(client, db_session, user, monkeypatch, password="pass123456"):
     from cryptography.fernet import Fernet
     import pyotp
     from app.config import settings
@@ -58,7 +58,7 @@ async def login_admin_with_mfa(client, db_session, user, monkeypatch):
     code = pyotp.TOTP(secret).now()
     response = await client.post("/admin/auth/login", json={
         "email": user.email,
-        "password": "pass123456",
+        "password": password,
         "code": code,
     })
     assert response.status_code == 200, response.text

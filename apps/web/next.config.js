@@ -1,5 +1,20 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Keep the Admin Control Center on its dedicated hostname.
+  async redirects() {
+    return [
+      {
+        source: '/admin',
+        destination: 'https://admin.balkanevents.org/admin',
+        permanent: false,
+      },
+      {
+        source: '/admin/:path*',
+        destination: 'https://admin.balkanevents.org/admin/:path*',
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },

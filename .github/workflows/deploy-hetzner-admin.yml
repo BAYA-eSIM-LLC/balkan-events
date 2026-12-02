@@ -31,8 +31,9 @@ jobs:
           ADMIN_DEPLOY_USER: ${{ secrets.ADMIN_DEPLOY_USER }}
           ADMIN_DEPLOY_KEY: ${{ secrets.ADMIN_DEPLOY_KEY }}
           ADMIN_DEPLOY_FINGERPRINT: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
+          ADMIN_API_URL: ${{ secrets.ADMIN_API_URL }}
         run: |
-          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT; do
+          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT ADMIN_API_URL; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing required repository secret: $name"
               exit 1
@@ -97,7 +98,7 @@ jobs:
               printf '%s\n' "$OLD_IMAGE_ID" > "$RELEASE_DIR/previous-image.txt"
             fi
 
-            docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://balkanevents.org/api -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
+            docker build --pull -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
 
             if docker inspect "$CONTAINER" >/dev/null 2>&1; then
               docker rm -f "$CONTAINER"
@@ -113,6 +114,7 @@ jobs:
                   --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
                   -p 127.0.0.1:3100:3000 \
                   -e NODE_ENV=production \
+                  -e ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}" \
                   "$OLD_IMAGE_ID"
                 echo "Previous Admin image has been restored."
               else
@@ -125,6 +127,7 @@ jobs:
               --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
               -p 127.0.0.1:3100:3000 \
               -e NODE_ENV=production \
+              -e ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}" \
               "$IMAGE"; then
               rollback_admin
               exit 1

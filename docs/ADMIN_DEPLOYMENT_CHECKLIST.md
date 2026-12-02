@@ -14,7 +14,7 @@ in `apps/web`; the Admin app calls the existing API at
 - [ ] Confirm Docker network `balkan-admin-gateway_admin_net` exists and is shared with gateway Nginx.
 - [ ] Configure the admin TLS vhost to proxy to `http://balkan-events-admin:3000` (not container-local `127.0.0.1`).
 - [ ] Verify the Admin host can reach the existing public API over HTTPS.
-- [ ] Add dedicated GitHub repository secrets `ADMIN_DEPLOY_HOST`, `ADMIN_DEPLOY_USER`, `ADMIN_DEPLOY_KEY`, and verified `ADMIN_DEPLOY_FINGERPRINT`.
+- [ ] Add dedicated GitHub repository secrets `ADMIN_DEPLOY_HOST`, `ADMIN_DEPLOY_USER`, `ADMIN_DEPLOY_KEY`, verified `ADMIN_DEPLOY_FINGERPRINT`, and explicit runtime `ADMIN_API_URL` for the intended environment.
 - [ ] Verify the deployment workflow uses only these dedicated Admin secrets and never the public web/API `DEPLOY_*` target.
 - [ ] Run the Admin app CI (TypeScript and Next.js production build) on the exact release commit.
 - [ ] Perform smoke tests for login, MFA, /admin/me, role-specific navigation, logout, and each API-backed admin module.

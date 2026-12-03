@@ -21,8 +21,8 @@ Read-only checks on the dedicated host confirmed:
 - Docker is available and the shared network `balkan-admin-gateway_admin_net` exists.
 - The gateway container `balkan-admin-gateway-nginx-1` is attached to that network.
 - `admin.balkanevents.org` resolves to `2.29.199.6` and HTTPS returns HTTP 200 with a valid TLS verification result.
-- The current response title is the public storefront title, not the standalone Admin login title.
-- The active Admin virtual host currently proxies its root location to `http://live_web`; it has not yet been switched to `http://balkan-events-admin:3000`.
+- The inspected response title at that time was the public storefront title, not the standalone Admin login title. A later user-provided report says the Admin hostname was changed to a test Admin UI upstream; this report is not an independently verified production release.
+- The active Admin virtual host at inspection time proxied its root location to `http://live_web`. Later routing changes were reported by the operator, but the current upstream must be verified before a production cutover.
 - An existing test stack is present (`balkan-admin-test-web-1`, `balkan-admin-test-api-1`, `balkan-admin-test-postgres-1`, and `balkan-admin-test-redis-1`). Its web container is bound to host loopback port 13000 and is attached to the gateway network.
 
 These observations are read-only and do not authorize changing the gateway, test stack, public web, API, database, Redis, or Stripe. **Deployment is not ready yet.** Before public Admin cutover, independently verify the SSH host fingerprint in Hetzner Console, confirm the deployment user and repository secrets, and plan a narrowly scoped change to the existing `admin.balkanevents.org` virtual host only. Preserve the public `balkanevents.org` virtual host and all existing test containers. After the Admin container is healthy, change only the Admin vhost root proxy to `http://balkan-events-admin:3000`, run `nginx -t`, then reload the gateway Nginx container and verify the Admin login page and public storefront separately. Do not point the Admin vhost at `127.0.0.1:3100` from inside Nginx; that loopback belongs to the host, not the Nginx container.
@@ -84,13 +84,13 @@ Validate with `nginx -t` and reload Nginx only after confirming the hostname/ser
 
 ## Staging gate
 
-The repository does not currently provide an isolated Admin staging deployment workflow or a staging API deployment workflow. The existing manual workflow is production-release-only: it requires `main`, targets `2.29.199.6`, and starts the Admin container. Do not use it for staging or while either PR remains Draft. Before staging, provision a separate staging hostname, TLS vhost, staging API runtime, disposable PostgreSQL database, and staging-only secrets. Confirm the staging Nginx route without changing the existing `admin.balkanevents.org` storefront vhost.
+The Admin deployment workflow is manual-only (`workflow_dispatch`); pushes to `main` never deploy Admin automatically. It requires `main`, targets `2.29.199.6`, and starts only the dedicated Admin container. It requires an explicit `ADMIN_API_URL` secret so the API target is visible and intentional. Do not use it for staging. Before staging, provision a separate staging hostname, TLS vhost, staging API runtime, disposable PostgreSQL database, and staging-only secrets. Confirm the staging Nginx route without changing the existing `admin.balkanevents.org` storefront vhost.
 
 ## Deploy
 
 After the server prerequisites and all five secrets are verified (`ADMIN_DEPLOY_HOST`, `ADMIN_DEPLOY_USER`, `ADMIN_DEPLOY_KEY`, `ADMIN_DEPLOY_FINGERPRINT`, and `ADMIN_API_URL`), and after the approved release has been merged to protected `main`, run GitHub Actions → **Deploy BALKAN EVENTS Admin to dedicated Hetzner server** → Run workflow. The workflow rejects any ref other than `main` and rejects any deployment host other than `2.29.199.6`.
 
-The workflow is manual only. It first verifies the gateway Docker network exists, then builds and replaces only the `balkan-events-admin` container, attaches it to that network with alias `balkan-events-admin`, and checks `/login` returns HTTP 200. It does not deploy the API or modify the database, Redis, Stripe or public website.
+The workflow is manual only. It first verifies the gateway Docker network exists and requires an explicit `ADMIN_API_URL`, then builds and replaces only the `balkan-events-admin` container, attaches it to that network with alias `balkan-events-admin`, and checks `/login` returns HTTP 200. The active Nginx Admin vhost must proxy to `http://balkan-events-admin:3000` from within that Docker network; do not assume the temporary `admin_ui` test upstream is the production target. It does not deploy the API or modify the database, Redis, Stripe or public website.
 
 ## Post-deploy acceptance checks
 

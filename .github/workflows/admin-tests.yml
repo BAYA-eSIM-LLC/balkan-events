@@ -5,7 +5,7 @@ on:
       - 'apps/admin/**'
       - '.github/workflows/admin-tests.yml'
   push:
-    branches: [feat/admin-app-separation]
+    branches: [main, feat/admin-app-separation]
     paths:
       - 'apps/admin/**'
       - '.github/workflows/admin-tests.yml'

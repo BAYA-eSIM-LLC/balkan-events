@@ -1,0 +1,27 @@
+name: Admin App Tests
+on:
+  pull_request:
+    paths:
+      - 'apps/admin/**'
+      - '.github/workflows/admin-tests.yml'
+  push:
+    branches: [feat/admin-app-separation]
+    paths:
+      - 'apps/admin/**'
+      - '.github/workflows/admin-tests.yml'
+jobs:
+  admin-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: apps/admin/package.json
+      - run: npm install
+      - run: npx tsc --noEmit
+      - run: npm run build

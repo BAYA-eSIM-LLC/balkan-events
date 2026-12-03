@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 from datetime import datetime
 from app.database import get_db
 from app.deps import get_current_user, require_role
@@ -10,6 +10,8 @@ from app.models.event import Event, EventStatus
 from app.models.audit import AuditLog
 from app.models.support import SupportTicket, AdminNote
 from app.models.ledger import LedgerEntry
+from app.models.order import Order
+from app.models.ticket import Ticket, TicketType
 
 router = APIRouter(prefix="/admin", tags=["admin-system"])
 public_support = APIRouter(prefix="/support", tags=["support"])
@@ -43,6 +45,8 @@ async def dashboard(user: User = Depends(require_admin_role(*ADMIN_ONLY)), db: A
     published = await db.scalar(select(func.count(Event.id)).where(Event.status == EventStatus.PUBLISHED.value))
     pending_orgs = await db.scalar(select(func.count(Organization.id)).where(Organization.verification_status == "SUBMITTED"))
     open_tickets = await db.scalar(select(func.count(SupportTicket.id)).where(SupportTicket.status == "OPEN"))
+    orders_count = await db.scalar(select(func.count(Order.id)))
+    tickets_count = await db.scalar(select(func.count(Ticket.id)))
     return {
         "users": users_count or 0,
         "organizations": orgs_count or 0,
@@ -50,6 +54,8 @@ async def dashboard(user: User = Depends(require_admin_role(*ADMIN_ONLY)), db: A
         "published_events": published or 0,
         "pending_verifications": pending_orgs or 0,
         "open_support_tickets": open_tickets or 0,
+        "orders": orders_count or 0,
+        "issued_tickets": tickets_count or 0,
         "note": "Real counts from database only. No estimated or fake financial data."
     }
 
@@ -59,6 +65,7 @@ async def list_users(
     page_size: int = Query(20, ge=1, le=100),
     role: str = None,
     active: bool = None,
+    search: str = Query(None, alias="q", max_length=255),
     user: User = Depends(require_admin_role(*ADMIN_ONLY)),
     db: AsyncSession = Depends(get_db)
 ):
@@ -68,6 +75,13 @@ async def list_users(
         q = q.where(User.role == role)
     if active is not None:
         q = q.where(User.is_active == active)
+    if search:
+        search_term = search.strip()
+        if search_term:
+            filters = [User.email.ilike(f"%{search_term}%"), User.full_name.ilike(f"%{search_term}%")]
+            if search_term.isdigit():
+                filters.append(User.id == int(search_term))
+            q = q.where(or_(*filters))
     total = await db.scalar(select(func.count()).select_from(q.subquery()))
     q = q.offset((page - 1) * page_size).limit(page_size)
     result = await db.execute(q)
@@ -76,19 +90,23 @@ async def list_users(
         "total": total or 0,
         "page": page,
         "page_size": page_size,
-        "items": [{"id": u.id, "email": u.email, "role": u.role, "is_active": u.is_active, "created_at": u.created_at.isoformat() if u.created_at else None} for u in users]
+        "items": [{"id": u.id, "email": u.email, "full_name": u.full_name, "role": u.role, "is_active": u.is_active, "created_at": u.created_at.isoformat() if u.created_at else None} for u in users]
     }
 
 @router.patch("/users/{user_id}/role")
 async def change_user_role(user_id: int, new_role: str, user: User = Depends(require_admin_role(UserRole.SUPERADMIN)), db: AsyncSession = Depends(get_db)):
     if new_role not in [r.value for r in UserRole]:
         raise HTTPException(400, "Invalid role")
-    if user_id == user.id and new_role not in ADMIN_ROLES:
-        raise HTTPException(403, "Cannot demote self from admin roles")
+    if user_id == user.id:
+        raise HTTPException(403, "Cannot change your own role")
     target = await db.get(User, user_id)
     if not target:
         raise HTTPException(404, "User not found")
     old_role = target.role
+    if old_role == UserRole.SUPERADMIN.value and new_role != UserRole.SUPERADMIN.value:
+        superadmin_count = await db.scalar(select(func.count(User.id)).where(User.role == UserRole.SUPERADMIN.value))
+        if (superadmin_count or 0) <= 1:
+            raise HTTPException(409, "Cannot demote the last Super Admin")
     target.role = new_role
     await db.commit()
     await log_audit(db, user.id, "user.role_changed", "user", user_id, {"from": old_role, "to": new_role})
@@ -101,6 +119,12 @@ async def set_user_active(user_id: int, active: bool, user: User = Depends(requi
     target = await db.get(User, user_id)
     if not target:
         raise HTTPException(404, "User not found")
+    if target.role == UserRole.SUPERADMIN.value and not active:
+        if user.role != UserRole.SUPERADMIN.value:
+            raise HTTPException(403, "Only a Super Admin can deactivate another Super Admin")
+        active_superadmins = await db.scalar(select(func.count(User.id)).where(User.role == UserRole.SUPERADMIN.value, User.is_active == True))
+        if (active_superadmins or 0) <= 1:
+            raise HTTPException(409, "Cannot deactivate the last active Super Admin")
     target.is_active = active
     await db.commit()
     await log_audit(db, user.id, "user.active_changed", "user", user_id, {"active": active})
@@ -110,7 +134,7 @@ async def set_user_active(user_id: int, active: bool, user: User = Depends(requi
 async def pending_organizations(user: User = Depends(require_admin_role(*REVIEWER_ROLES)), db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Organization).where(Organization.verification_status == "SUBMITTED"))
     orgs = result.scalars().all()
-    return [{"id": o.id, "name": o.name, "verification_status": o.verification_status, "submitted_at": o.verification_submitted_at.isoformat() if o.verification_submitted_at else None} for o in orgs]
+    return [{"id": o.id, "name": o.name, "slug": o.slug, "email": o.email, "phone": o.phone, "legal_form": o.legal_form, "registration_number": o.registration_number, "vat_number": o.vat_number, "address": o.address, "postal_code": o.postal_code, "website": o.website, "description": o.description, "contact_person": o.contact_person, "org_type": o.org_type, "verification_status": o.verification_status, "submitted_at": o.verification_submitted_at.isoformat() if o.verification_submitted_at else None} for o in orgs]
 
 @router.post("/organizations/{org_id}/approve")
 async def approve_organization(org_id: int, user: User = Depends(require_admin_role(*REVIEWER_ROLES)), db: AsyncSession = Depends(get_db)):
@@ -120,6 +144,8 @@ async def approve_organization(org_id: int, user: User = Depends(require_admin_r
     org.verification_status = "VERIFIED"
     org.verified_at = datetime.utcnow()
     org.verified_by = user.id
+    org.is_verified = True
+    org.rejection_reason = None
     await db.commit()
     await log_audit(db, user.id, "org.approved", "organization", org_id)
     return {"id": org.id, "verification_status": org.verification_status}
@@ -129,8 +155,11 @@ async def reject_organization(org_id: int, reason: str, user: User = Depends(req
     org = await db.get(Organization, org_id)
     if not org:
         raise HTTPException(404, "Organization not found")
+    if not reason or not reason.strip():
+        raise HTTPException(400, "Rejection reason is required")
     org.verification_status = "REJECTED"
-    org.rejection_reason = reason
+    org.is_verified = False
+    org.rejection_reason = reason.strip()
     await db.commit()
     await log_audit(db, user.id, "org.rejected", "organization", org_id, {"reason": reason})
     return {"id": org.id, "verification_status": org.verification_status}
@@ -150,6 +179,11 @@ async def change_event_status(event_id: int, new_status: str, user: User = Depen
         raise HTTPException(404, "Event not found")
     old = event.status
     event.status = new_status
+    if new_status == EventStatus.PUBLISHED.value:
+        event.is_published = True
+        event.published_at = event.published_at or datetime.utcnow()
+    elif new_status in {EventStatus.SUSPENDED.value, EventStatus.CANCELLED.value}:
+        event.is_published = False
     await db.commit()
     await log_audit(db, user.id, "event.status_changed", "event", event_id, {"from": old, "to": new_status})
     return {"id": event.id, "status": event.status}
@@ -175,7 +209,7 @@ async def list_tickets(
         "total": total or 0,
         "page": page,
         "page_size": page_size,
-        "items": [{"id": t.id, "subject": t.subject, "status": t.status, "user_id": t.user_id, "assigned_to": t.assigned_to, "created_at": t.created_at.isoformat() if t.created_at else None} for t in tickets]
+        "items": [{"id": t.id, "subject": t.subject, "body": t.body, "status": t.status, "priority": t.priority, "user_id": t.user_id, "assigned_to": t.assigned_to, "created_at": t.created_at.isoformat() if t.created_at else None, "updated_at": t.updated_at.isoformat() if t.updated_at else None} for t in tickets]
     }
 
 @router.post("/support/tickets/{ticket_id}/status")
@@ -183,9 +217,10 @@ async def update_ticket_status(ticket_id: int, status: str, user: User = Depends
     ticket = await db.get(SupportTicket, ticket_id)
     if not ticket:
         raise HTTPException(404, "Ticket not found")
+    if status not in {"OPEN", "IN_PROGRESS", "CLOSED"}:
+        raise HTTPException(400, "Invalid ticket status")
     ticket.status = status
-    if status == "CLOSED":
-        ticket.closed_at = datetime.utcnow()
+    ticket.closed_at = datetime.utcnow() if status == "CLOSED" else None
     await db.commit()
     await log_audit(db, user.id, "ticket.status_changed", "support_ticket", ticket_id, {"status": status})
     return {"id": ticket.id, "status": ticket.status}
@@ -290,6 +325,99 @@ async def audit_log(
         "page_size": page_size,
         "items": [{"id": l.id, "user_id": l.user_id, "action": l.action, "entity_type": l.entity_type, "entity_id": l.entity_id, "details": l.details, "created_at": l.created_at.isoformat() if l.created_at else None} for l in logs]
     }
+
+# --- Read-only commerce operations ---
+@router.get("/orders")
+async def admin_orders(
+    status: str = None,
+    q: str = Query(None, max_length=100),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(25, ge=1, le=100),
+    user: User = Depends(require_admin_role(*ADMIN_ONLY)),
+    db: AsyncSession = Depends(get_db)
+):
+    page, page_size = paginate(page, page_size)
+    base = select(Order.id, User.email).join(User, User.id == Order.user_id)
+    if status:
+        base = base.where(Order.status == status)
+    if q:
+        term = q.strip()
+        if term:
+            filters = [User.email.ilike(f"%{term}%")]
+            if term.isdigit():
+                filters.append(Order.id == int(term))
+            base = base.where(or_(*filters))
+    total = await db.scalar(select(func.count()).select_from(base.subquery()))
+    rows = await db.execute(
+        select(Order, User.email)
+        .join(User, User.id == Order.user_id)
+        .where(Order.id.in_(select(base.subquery().c.id)))
+        .order_by(Order.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    return {
+        "total": total or 0,
+        "page": page,
+        "page_size": page_size,
+        "items": [{
+            "id": order.id,
+            "user_email": email,
+            "status": order.status,
+            "total_amount": str(order.total_amount),
+            "currency": order.currency,
+            "created_at": order.created_at.isoformat() if order.created_at else None,
+            "reserved_until": order.reserved_until.isoformat() if order.reserved_until else None
+        } for order, email in rows.all()]
+    }
+
+
+@router.get("/tickets")
+async def admin_tickets(
+    used: bool = None,
+    q: str = Query(None, max_length=100),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(25, ge=1, le=100),
+    user: User = Depends(require_admin_role(*ADMIN_ONLY)),
+    db: AsyncSession = Depends(get_db)
+):
+    page, page_size = paginate(page, page_size)
+    base = select(Ticket.id).join(TicketType, TicketType.id == Ticket.ticket_type_id).join(Event, Event.id == TicketType.event_id)
+    if used is not None:
+        base = base.where(Ticket.is_used == used)
+    if q:
+        term = q.strip()
+        if term:
+            filters = [Event.title.ilike(f"%{term}%"), TicketType.name.ilike(f"%{term}%")]
+            if term.isdigit():
+                filters.append(Ticket.id == int(term))
+            base = base.where(or_(*filters))
+    total = await db.scalar(select(func.count()).select_from(base.subquery()))
+    rows = await db.execute(
+        select(Ticket, TicketType.name, Event.title)
+        .join(TicketType, TicketType.id == Ticket.ticket_type_id)
+        .join(Event, Event.id == TicketType.event_id)
+        .where(Ticket.id.in_(select(base.subquery().c.id)))
+        .order_by(Ticket.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    return {
+        "total": total or 0,
+        "page": page,
+        "page_size": page_size,
+        "items": [{
+            "id": ticket.id,
+            "code_suffix": ticket.code[-4:] if ticket.code else None,
+            "ticket_type": type_name,
+            "event_title": event_title,
+            "is_used": ticket.is_used,
+            "used_at": ticket.used_at.isoformat() if ticket.used_at else None,
+            "used_by": ticket.used_by,
+            "created_at": ticket.created_at.isoformat() if ticket.created_at else None
+        } for ticket, type_name, event_title in rows.all()]
+    }
+
 
 @router.get("/finance/overview")
 async def finance_overview(user: User = Depends(require_admin_role(*FINANCE_ROLES)), db: AsyncSession = Depends(get_db)):

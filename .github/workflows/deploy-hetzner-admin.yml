@@ -1,0 +1,154 @@
+name: Deploy BALKAN EVENTS Admin to dedicated Hetzner server
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: balkanevents-admin-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require an approved main-branch release
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Refusing deployment: Admin releases may only be deployed from the protected main branch after PR approval and merge."
+            exit 1
+          fi
+      - name: Verify dedicated Admin target
+        env:
+          ADMIN_DEPLOY_HOST: ${{ secrets.ADMIN_DEPLOY_HOST }}
+        run: |
+          if [ "$ADMIN_DEPLOY_HOST" != "2.29.199.6" ]; then
+            echo "::error::Refusing deployment: ADMIN_DEPLOY_HOST must be the dedicated Admin server 2.29.199.6."
+            exit 1
+          fi
+      - name: Verify all dedicated Admin deployment secrets
+        env:
+          ADMIN_DEPLOY_HOST: ${{ secrets.ADMIN_DEPLOY_HOST }}
+          ADMIN_DEPLOY_USER: ${{ secrets.ADMIN_DEPLOY_USER }}
+          ADMIN_DEPLOY_KEY: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          ADMIN_DEPLOY_FINGERPRINT: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
+          ADMIN_API_URL: ${{ secrets.ADMIN_API_URL }}
+        run: |
+          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT ADMIN_API_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required repository secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Checkout approved admin release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: apps/admin
+          sparse-checkout-cone-mode: true
+
+      - name: Package admin app
+        run: tar -czf admin.tar.gz -C apps/admin .
+
+      - name: Upload admin app to dedicated server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.ADMIN_DEPLOY_HOST }}
+          username: ${{ secrets.ADMIN_DEPLOY_USER }}
+          key: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          fingerprint: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
+          source: admin.tar.gz
+          target: ./balkan-admin-release/
+
+      - name: Build and start admin container only
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.ADMIN_DEPLOY_HOST }}
+          username: ${{ secrets.ADMIN_DEPLOY_USER }}
+          key: ${{ secrets.ADMIN_DEPLOY_KEY }}
+          fingerprint: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
+          command_timeout: 30m
+          script: |
+            set -eu
+            RELEASE_DIR="$HOME/balkan-admin-release"
+            APP_DIR="$RELEASE_DIR/app"
+            RELEASE_TAG="${{ github.sha }}"
+            IMAGE="balkan-events-admin:$RELEASE_TAG"
+            RELEASE_ALIAS="balkan-events-admin:release"
+            PREVIOUS_IMAGE="balkan-events-admin:previous"
+            CONTAINER="balkan-events-admin"
+            ADMIN_DOCKER_NETWORK="balkan-admin-gateway_admin_net"
+
+            command -v docker >/dev/null
+            docker info >/dev/null
+            docker network inspect "$ADMIN_DOCKER_NETWORK" >/dev/null
+            test -f "$RELEASE_DIR/admin.tar.gz"
+            rm -rf "$APP_DIR"
+            mkdir -p "$APP_DIR"
+            tar -xzf "$RELEASE_DIR/admin.tar.gz" -C "$APP_DIR"
+            rm -f "$RELEASE_DIR/admin.tar.gz"
+            test -f "$APP_DIR/Dockerfile.prod"
+            test -f "$APP_DIR/package.json"
+
+            OLD_IMAGE_ID=""
+            if docker inspect "$CONTAINER" >/dev/null 2>&1; then
+              OLD_IMAGE_ID=$(docker inspect "$CONTAINER" --format '{{.Image}}')
+              test -n "$OLD_IMAGE_ID"
+              docker image tag "$OLD_IMAGE_ID" "$PREVIOUS_IMAGE"
+              printf '%s\n' "$OLD_IMAGE_ID" > "$RELEASE_DIR/previous-image.txt"
+            fi
+
+            docker build --pull -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
+
+            if docker inspect "$CONTAINER" >/dev/null 2>&1; then
+              docker rm -f "$CONTAINER"
+            fi
+
+            rollback_admin() {
+              echo "Admin release failed; removing the failed container..."
+              docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+              if [ -n "$OLD_IMAGE_ID" ]; then
+                echo "Restoring previous admin image..."
+                docker run -d --name "$CONTAINER" --restart unless-stopped \
+                  --label com.balkanevents.service=admin \
+                  --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
+                  -p 127.0.0.1:3100:3000 \
+                  -e NODE_ENV=production \
+                  -e ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}" \
+                  "$OLD_IMAGE_ID"
+                echo "Previous Admin image has been restored."
+              else
+                echo "No previous Admin image exists; this was the first deployment."
+              fi
+            }
+
+            if ! docker run -d --name "$CONTAINER" --restart unless-stopped \
+              --label com.balkanevents.service=admin \
+              --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
+              -p 127.0.0.1:3100:3000 \
+              -e NODE_ENV=production \
+              -e ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}" \
+              "$IMAGE"; then
+              rollback_admin
+              exit 1
+            fi
+
+            HEALTH_OK=0
+            for attempt in $(seq 1 30); do
+              if docker exec "$CONTAINER" node -e 'fetch("http://127.0.0.1:3000/login").then(r=>{console.log("Admin login HTTP:",r.status);process.exit(r.status===200?0:1)}).catch(e=>{console.error(e);process.exit(1)})'; then
+                HEALTH_OK=1
+                break
+              fi
+              sleep 3
+            done
+
+            if [ "$HEALTH_OK" -ne 1 ]; then
+              docker logs --tail 200 "$CONTAINER" || true
+              rollback_admin
+              exit 1
+            fi
+
+            docker image tag "$IMAGE" "$RELEASE_ALIAS"
+            echo "Admin app is healthy on the dedicated Docker network and 127.0.0.1:3100."
+            echo "Nginx admin vhost must proxy to http://balkan-events-admin:3000."
+            echo "Only the dedicated admin container was changed. Public web, API, database, Redis and Stripe were not touched."

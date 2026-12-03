@@ -1,6 +1,12 @@
 name: Deploy BALKAN EVENTS Admin to dedicated Hetzner server
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/admin/**'
+      - '.github/workflows/deploy-hetzner-admin.yml'
   workflow_dispatch:
 
 concurrency:

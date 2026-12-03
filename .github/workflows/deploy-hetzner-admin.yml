@@ -70,6 +70,7 @@ jobs:
           command_timeout: 30m
           script: |
             set -eu
+            ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}"
             RELEASE_DIR="$HOME/balkan-admin-release"
             APP_DIR="$RELEASE_DIR/app"
             RELEASE_TAG="${{ github.sha }}"
@@ -98,7 +99,7 @@ jobs:
               printf '%s\n' "$OLD_IMAGE_ID" > "$RELEASE_DIR/previous-image.txt"
             fi
 
-            docker build --pull -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
+            docker build --pull --build-arg NEXT_PUBLIC_API_URL="$ADMIN_API_URL" -f "$APP_DIR/Dockerfile.prod" -t "$IMAGE" "$APP_DIR"
 
             if docker inspect "$CONTAINER" >/dev/null 2>&1; then
               docker rm -f "$CONTAINER"

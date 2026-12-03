@@ -231,8 +231,8 @@ async def assign_ticket(ticket_id: int, assignee_id: int, user: User = Depends(r
     if not ticket:
         raise HTTPException(404, "Ticket not found")
     assignee = await db.get(User, assignee_id)
-    if not assignee or assignee.role not in ADMIN_ROLES:
-        raise HTTPException(400, "Assignee must be an admin")
+    if not assignee or assignee.role not in ADMIN_ROLES or not assignee.is_active:
+        raise HTTPException(400, "Assignee must be an active admin")
     ticket.assigned_to = assignee_id
     await db.commit()
     await log_audit(db, user.id, "ticket.assigned", "support_ticket", ticket_id, {"assignee_id": assignee_id})

@@ -55,7 +55,7 @@ async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)):
     email = str(data.email).strip().lower()
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
-    if not user or not verify_password(data.password, user.password_hash):
+    if not user or not user.is_active or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     return await _issue_tokens(user, db)
 

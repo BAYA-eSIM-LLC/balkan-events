@@ -1,6 +1,8 @@
 import pytest
 from httpx import AsyncClient
 from app.security import decode_token
+from sqlalchemy import update
+from app.models.user import User
 
 @pytest.mark.asyncio
 async def test_register_and_login(client: AsyncClient):
@@ -43,3 +45,23 @@ async def test_login_invalid(client: AsyncClient):
         "password": "wrong"
     })
     assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_inactive_user_cannot_login(client: AsyncClient, db_session):
+    await client.post("/auth/register", json={
+        "email": "inactive@example.com",
+        "password": "securepass123",
+        "full_name": "Inactive User"
+    })
+    await db_session.execute(
+        update(User).where(User.email == "inactive@example.com").values(is_active=False)
+    )
+    await db_session.commit()
+
+    response = await client.post("/auth/login", json={
+        "email": "inactive@example.com",
+        "password": "securepass123"
+    })
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid credentials"

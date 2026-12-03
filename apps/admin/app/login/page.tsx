@@ -1,20 +1,19 @@
 'use client';
 import { useState } from 'react';
-import { setTokens, logoutAdmin } from '@/lib/auth';
+import { API_BASE_URL, setTokens, logoutAdmin } from '@/lib/auth';
 
 export default function AdminLoginPage() {
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
-  const api=process.env.NEXT_PUBLIC_API_URL || 'https://balkanevents.org/api';
 
   async function submit(e:React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
     try {
-      const response=await fetch(api+'/auth/login',{
+      const response=await fetch(API_BASE_URL+'/auth/login',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({email:email.trim().toLowerCase(),password})
@@ -23,7 +22,7 @@ export default function AdminLoginPage() {
       if(!response.ok) throw new Error(typeof data.detail==='string'?data.detail:'Prijava nije uspjela.');
       if(!data.access_token || !data.refresh_token) throw new Error('Server nije vratio valjane pristupne podatke.');
       setTokens(data.access_token,data.refresh_token);
-      const me=await fetch(api+'/admin/me',{headers:{Authorization:'Bearer '+data.access_token}});
+      const me=await fetch(API_BASE_URL+'/admin/me',{headers:{Authorization:'Bearer '+data.access_token}});
       if(!me.ok) {
         await logoutAdmin();
         throw new Error('Ovaj račun nema administratorske ovlasti.');

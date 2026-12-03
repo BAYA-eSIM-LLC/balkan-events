@@ -1,4 +1,14 @@
-const API = process.env.NEXT_PUBLIC_API_URL || '/api';
+const configuredApi = process.env.NEXT_PUBLIC_API_URL || 'https://balkanevents.org/api';
+
+// The base URL must be the API root, never the /api/admin router itself.
+function normalizeApiBase(value: string): string {
+  let base = value.trim();
+  while (base.endsWith('/')) base = base.slice(0, -1);
+  if (base.toLowerCase().endsWith('/api/admin')) base = base.slice(0, -6);
+  return base;
+}
+
+export const API_BASE_URL = normalizeApiBase(configuredApi);
 let refreshPromise: Promise<string | null> | null = null;
 
 export function getAccessToken(): string | null {
@@ -23,7 +33,7 @@ async function doRefresh(): Promise<string | null> {
   const rt = getRefreshToken();
   if (!rt) return null;
   try {
-    const r = await fetch(`${API}/auth/refresh`, {
+    const r = await fetch(`${API_BASE_URL}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token: rt }),
@@ -50,7 +60,7 @@ export async function authFetch(path: string, options: RequestInit = {}): Promis
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
-  let res = await fetch(`${API}${path}`, { ...options, headers });
+  let res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
   if (res.status === 401) {
     const newToken = await refreshAccessToken();
     if (newToken) {
@@ -59,7 +69,7 @@ export async function authFetch(path: string, options: RequestInit = {}): Promis
         Authorization: `Bearer ${newToken}`,
         ...options.headers,
       };
-      res = await fetch(`${API}${path}`, { ...options, headers: retryHeaders });
+      res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers: retryHeaders });
     } else {
       clearTokens();
       if (typeof window !== 'undefined') {
@@ -75,7 +85,7 @@ export async function logoutAdmin(): Promise<void> {
   const refresh = getRefreshToken();
   try {
     if (refresh) {
-      await fetch(`${API}/auth/logout`, {
+      await fetch(`${API_BASE_URL}/auth/logout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh_token: refresh }),

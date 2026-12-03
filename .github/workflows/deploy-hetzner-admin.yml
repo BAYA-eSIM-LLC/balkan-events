@@ -1,12 +1,6 @@
 name: Deploy BALKAN EVENTS Admin to dedicated Hetzner server
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'apps/admin/**'
-      - '.github/workflows/deploy-hetzner-admin.yml'
   workflow_dispatch:
 
 concurrency:
@@ -37,8 +31,9 @@ jobs:
           ADMIN_DEPLOY_USER: ${{ secrets.ADMIN_DEPLOY_USER }}
           ADMIN_DEPLOY_KEY: ${{ secrets.ADMIN_DEPLOY_KEY }}
           ADMIN_DEPLOY_FINGERPRINT: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
+          ADMIN_API_URL: ${{ secrets.ADMIN_API_URL }}
         run: |
-          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT; do
+          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT ADMIN_API_URL; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing required repository secret: $name"
               exit 1
@@ -67,15 +62,18 @@ jobs:
 
       - name: Build and start admin container only
         uses: appleboy/ssh-action@v1.2.0
+        env:
+          ADMIN_API_URL: ${{ secrets.ADMIN_API_URL }}
         with:
           host: ${{ secrets.ADMIN_DEPLOY_HOST }}
           username: ${{ secrets.ADMIN_DEPLOY_USER }}
           key: ${{ secrets.ADMIN_DEPLOY_KEY }}
           fingerprint: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
           command_timeout: 30m
+          envs: ADMIN_API_URL
           script: |
             set -eu
-            ADMIN_API_URL="https://balkanevents.org/api"
+            : "${ADMIN_API_URL:?ADMIN_API_URL was not forwarded to the remote shell}"
             RELEASE_DIR="$HOME/balkan-admin-release"
             APP_DIR="$RELEASE_DIR/app"
             RELEASE_TAG="${{ github.sha }}"
@@ -88,6 +86,8 @@ jobs:
             command -v docker >/dev/null
             docker info >/dev/null
             docker network inspect "$ADMIN_DOCKER_NETWORK" >/dev/null
+            echo "Verified gateway network: $ADMIN_DOCKER_NETWORK"
+            echo "Admin API target: $ADMIN_API_URL"
             test -f "$RELEASE_DIR/admin.tar.gz"
             rm -rf "$APP_DIR"
             mkdir -p "$APP_DIR"
@@ -120,7 +120,7 @@ jobs:
                   --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
                   -p 127.0.0.1:3100:3000 \
                   -e NODE_ENV=production \
-                  -e ADMIN_API_URL="https://balkanevents.org/api" \
+                  -e ADMIN_API_URL="$ADMIN_API_URL" \
                   "$OLD_IMAGE_ID"
                 echo "Previous Admin image has been restored."
               else
@@ -133,7 +133,7 @@ jobs:
               --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
               -p 127.0.0.1:3100:3000 \
               -e NODE_ENV=production \
-              -e ADMIN_API_URL="https://balkanevents.org/api" \
+              -e ADMIN_API_URL="$ADMIN_API_URL" \
               "$IMAGE"; then
               rollback_admin
               exit 1

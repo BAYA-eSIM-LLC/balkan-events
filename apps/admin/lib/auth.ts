@@ -2,7 +2,10 @@ const configuredApi = process.env.NEXT_PUBLIC_API_URL || 'https://balkanevents.o
 
 // The base URL must be the API root, never the /api/admin router itself.
 function normalizeApiBase(value: string): string {
-  return value.trim().replace(/\\/+$/, '').replace(/\\/api\\/admin$/i, '/api');
+  let base = value.trim();
+  while (base.endsWith('/')) base = base.slice(0, -1);
+  if (base.toLowerCase().endsWith('/api/admin')) base = base.slice(0, -6);
+  return base;
 }
 
 export const API_BASE_URL = normalizeApiBase(configuredApi);

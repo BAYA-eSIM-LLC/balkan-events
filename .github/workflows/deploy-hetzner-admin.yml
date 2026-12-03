@@ -37,9 +37,8 @@ jobs:
           ADMIN_DEPLOY_USER: ${{ secrets.ADMIN_DEPLOY_USER }}
           ADMIN_DEPLOY_KEY: ${{ secrets.ADMIN_DEPLOY_KEY }}
           ADMIN_DEPLOY_FINGERPRINT: ${{ secrets.ADMIN_DEPLOY_FINGERPRINT }}
-          ADMIN_API_URL: ${{ secrets.ADMIN_API_URL }}
         run: |
-          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT ADMIN_API_URL; do
+          for name in ADMIN_DEPLOY_HOST ADMIN_DEPLOY_USER ADMIN_DEPLOY_KEY ADMIN_DEPLOY_FINGERPRINT; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing required repository secret: $name"
               exit 1
@@ -76,7 +75,7 @@ jobs:
           command_timeout: 30m
           script: |
             set -eu
-            ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}"
+            ADMIN_API_URL="https://balkanevents.org/api"
             RELEASE_DIR="$HOME/balkan-admin-release"
             APP_DIR="$RELEASE_DIR/app"
             RELEASE_TAG="${{ github.sha }}"
@@ -121,7 +120,7 @@ jobs:
                   --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
                   -p 127.0.0.1:3100:3000 \
                   -e NODE_ENV=production \
-                  -e ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}" \
+                  -e ADMIN_API_URL="https://balkanevents.org/api" \
                   "$OLD_IMAGE_ID"
                 echo "Previous Admin image has been restored."
               else
@@ -134,7 +133,7 @@ jobs:
               --network "$ADMIN_DOCKER_NETWORK" --network-alias balkan-events-admin \
               -p 127.0.0.1:3100:3000 \
               -e NODE_ENV=production \
-              -e ADMIN_API_URL="${{ secrets.ADMIN_API_URL }}" \
+              -e ADMIN_API_URL="https://balkanevents.org/api" \
               "$IMAGE"; then
               rollback_admin
               exit 1

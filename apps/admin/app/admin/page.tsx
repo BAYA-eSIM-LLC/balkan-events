@@ -128,7 +128,7 @@ export default function AdminDashboard() {
 
     {error && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</div>}
 
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {metrics.map((metric) => <Link href={metric.href} key={metric.key} className="group rounded-2xl border border-white/[0.09] bg-[#121d30] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-amber-300/30 hover:bg-[#17243a]">
         <div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-400">{metric.label}</span><span className={'grid h-10 w-10 place-items-center rounded-xl border text-lg ' + toneClasses[metric.tone]}>{metric.glyph}</span></div>
         <div className="mt-4 flex items-end justify-between"><span className="text-3xl font-black tracking-tight tabular-nums">{busy && !stats ? '…' : number(stats?.[metric.key])}</span><span className="pb-1 text-xs text-slate-600 transition group-hover:text-amber-200">Pregled →</span></div>

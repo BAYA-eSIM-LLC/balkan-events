@@ -15,6 +15,8 @@ type Overview = {
 };
 type Day = { date: string; tickets: number; revenue: number };
 type EventRow = { event_id?: number; title?: string; orders?: number; revenue?: number };
+type EventListItem = { country?: string; city?: string };
+type OrgRow = { organization_id?: number; name?: string; orders?: number; revenue?: number };
 type Audit = { id?: number; action?: string; event?: string; created_at?: string };
 
 const ACTION_LABEL: Record<string, string> = {
@@ -74,6 +76,8 @@ export default function AdminDashboard() {
   const [days, setDays] = useState<Day[]>([]);
   const [events, setEvents] = useState<EventRow[]>([]);
   const [audit, setAudit] = useState<Audit[]>([]);
+  const [countries, setCountries] = useState<{ name: string; count: number }[]>([]);
+  const [orgs, setOrgs] = useState<OrgRow[]>([]);
   const [period, setPeriod] = useState('30d');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(true);
@@ -87,6 +91,8 @@ export default function AdminDashboard() {
       adminFetch(`/analytics/daily?period=${period}`),
       adminFetch('/analytics/by-event'),
       adminFetch('/audit?page=1&page_size=8'),
+      adminFetch('/events?page=1&page_size=100'),
+      adminFetch('/analytics/by-organizer'),
     ]).then(r => {
       if (!live) return;
       if (r[0].status === 'fulfilled') setStats(r[0].value);
@@ -95,6 +101,13 @@ export default function AdminDashboard() {
       if (r[2].status === 'fulfilled') setDays(r[2].value?.days || []);
       if (r[3].status === 'fulfilled') setEvents(Array.isArray(r[3].value) ? r[3].value : (r[3].value?.items || []));
       if (r[4].status === 'fulfilled') setAudit(r[4].value?.items || r[4].value || []);
+      if (r[5].status === 'fulfilled') {
+        const items: EventListItem[] = r[5].value?.items || [];
+        const map: Record<string, number> = {};
+        items.forEach(e => { const c = (e.country || 'Nepoznato').trim() || 'Nepoznato'; map[c] = (map[c] || 0) + 1; });
+        setCountries(Object.entries(map).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count));
+      }
+      if (r[6].status === 'fulfilled') setOrgs(Array.isArray(r[6].value) ? r[6].value : []);
     }).finally(() => { if (live) setBusy(false); });
     return () => { live = false; };
   }, [period]);
@@ -185,6 +198,34 @@ export default function AdminDashboard() {
 
       <section className="grid gap-3 lg:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-[#111c2e] p-4">
+          <h2 className="text-sm font-bold">Događaji po državi</h2>
+          <div className="mt-3 space-y-2">
+            {countries.slice(0, 8).map(c => (
+              <div key={c.name} className="flex items-center justify-between text-sm">
+                <span>{c.name}</span>
+                <span className="font-bold text-amber-200">{c.count}</span>
+              </div>
+            ))}
+            {!countries.length && <p className="text-sm text-slate-500">Nema podataka o državama.</p>}
+          </div>
+          <p className="mt-3 text-[10px] text-slate-500">Broj događaja iz stvarne liste. Karta nije dostupna jer nema geo-agregata.</p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-[#111c2e] p-4">
+          <h2 className="text-sm font-bold">Top organizatori</h2>
+          <div className="mt-3 space-y-2">
+            {orgs.slice(0, 6).map((o, i) => (
+              <div key={o.organization_id ?? i} className="flex items-center justify-between gap-3 text-sm">
+                <span className="truncate">{o.name || `Org #${o.organization_id}`}</span>
+                <span className="shrink-0 font-bold text-amber-200">{money(o.revenue)}</span>
+              </div>
+            ))}
+            {!orgs.length && <p className="text-sm text-slate-500">Nema podataka o organizatorima.</p>}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-3 lg:grid-cols-2">
+        <div className="rounded-2xl border border-white/10 bg-[#111c2e] p-4">
           <h2 className="text-sm font-bold">Top događaji po prometu</h2>
           <div className="mt-3 space-y-2">
             {events.slice(0, 8).map((e, i) => (
@@ -214,10 +255,6 @@ export default function AdminDashboard() {
             {!audit.length && <p className="py-4 text-sm text-slate-500">Nema zapisa.</p>}
           </div>
         </div>
-      </section>
-
-      <section className="rounded-2xl border border-dashed border-white/10 bg-[#111c2e]/60 p-4 text-sm text-slate-400">
-        Geografska karta po državama nije prikazana jer API trenutno ne vraća agregate po državi. Nema izmišljenih brojeva.
       </section>
     </div>
   );

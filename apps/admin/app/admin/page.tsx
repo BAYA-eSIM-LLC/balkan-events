@@ -17,6 +17,11 @@ type Day = { date: string; tickets: number; revenue: number };
 type EventRow = { event_id?: number; title?: string; orders?: number; revenue?: number };
 type EventListItem = { country?: string; city?: string };
 type OrgRow = { organization_id?: number; name?: string; orders?: number; revenue?: number };
+type Finance = {
+  gross_revenue?: number; platform_fee?: number; stripe_fee?: number;
+  stripe_fee_unavailable?: number; total_refunds?: number; net_revenue?: number;
+  orders_paid?: number; payments_count?: number; note?: string;
+};
 type Audit = { id?: number; action?: string; event?: string; created_at?: string };
 
 const ACTION_LABEL: Record<string, string> = {
@@ -73,6 +78,7 @@ function Donut({ parts, center }: { parts: { value: number; color: string; label
 export default function AdminDashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [overview, setOverview] = useState<Overview | null>(null);
+  const [finance, setFinance] = useState<Finance | null>(null);
   const [days, setDays] = useState<Day[]>([]);
   const [events, setEvents] = useState<EventRow[]>([]);
   const [audit, setAudit] = useState<Audit[]>([]);
@@ -93,6 +99,7 @@ export default function AdminDashboard() {
       adminFetch('/audit?page=1&page_size=8'),
       adminFetch('/events?page=1&page_size=100'),
       adminFetch('/analytics/by-organizer'),
+      adminFetch(`/finance/overview?period=${period === "this_month" ? "30d" : period}`),
     ]).then(r => {
       if (!live) return;
       if (r[0].status === 'fulfilled') setStats(r[0].value);
@@ -108,6 +115,7 @@ export default function AdminDashboard() {
         setCountries(Object.entries(map).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count));
       }
       if (r[6].status === 'fulfilled') setOrgs(Array.isArray(r[6].value) ? r[6].value : []);
+      if (r[7].status === 'fulfilled') setFinance(r[7].value);
     }).finally(() => { if (live) setBusy(false); });
     return () => { live = false; };
   }, [period]);
@@ -173,12 +181,13 @@ export default function AdminDashboard() {
             <Link href="/admin/finance" className="text-xs text-amber-300">Detalji →</Link>
           </div>
           <div className="mt-4 space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-slate-400">Bruto promet</span><span className="font-bold">{money(overview?.gross_revenue)}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Web</span><span>{money(overview?.web_revenue)}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">POS</span><span>{money(overview?.pos_revenue)}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Ulaznice</span><span>{overview?.tickets_issued ?? '—'}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Bruto promet</span><span className="font-bold">{money(finance?.gross_revenue ?? overview?.gross_revenue)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Provizija platforme</span><span>{money(finance?.platform_fee)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Stripe naknade</span><span>{finance?.stripe_fee_unavailable ? `${money(finance.stripe_fee)} (${finance.stripe_fee_unavailable} nedostupno)` : money(finance?.stripe_fee)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Povrati</span><span>{money(finance?.total_refunds)}</span></div>
+            <div className="flex justify-between border-t border-white/10 pt-2"><span className="text-slate-300">Neto</span><span className="font-bold text-amber-200">{money(finance?.net_revenue)}</span></div>
           </div>
-          <p className="mt-3 text-[10px] text-slate-500">{overview?.note || 'Samo stvarni podaci iz baze.'}</p>
+          <p className="mt-3 text-[10px] text-slate-500">{finance?.note || 'Samo stvarni podaci iz baze. Nedostupne Stripe naknade nisu prikazane kao nula.'}</p>
         </div>
       </section>
 
